@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>《诡秘》秘境联机全流程 · 界面示意</title>
+<style>
+  :root{
+    --gold:#c8b98f; --gold-dim:#8f825f; --gold-line:rgba(200,185,143,.42);
+    --ice:#a9c4d6; --panel:rgba(14,16,20,.86); --panel-2:rgba(20,23,28,.94);
+    --ink:#e8e2d4; --ink-dim:#9a9488; --ready:#7fd6a8; --warn:#d9b26a;
+    --danger:#c96a5a; --empty:rgba(255,255,255,.05);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:#050608;color:var(--ink);overflow:hidden;
+    font-family:"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .frame{
+    position:relative;width:min(96vw,calc(94vh * 16 / 9));aspect-ratio:16/9;
+    background:url("assets/暗黑写实奇幻风格的动作游戏概念背景图_超宽横向构图_画面左侧_2026-11-22T06-38-29.png") center/cover no-repeat;
+    overflow:hidden;box-shadow:0 0 0 1px #000,0 30px 80px rgba(0,0,0,.8);user-select:none;
+  }
+  .frame::before{
+    content:"";position:absolute;inset:0;pointer-events:none;z-index:1;
+    background:linear-gradient(180deg,rgba(0,0,0,.6),rgba(0,0,0,.15) 20%,rgba(0,0,0,.15) 65%,rgba(0,0,0,.85)),
+               radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 28%,rgba(0,0,0,.5) 100%);
+  }
+  /* 阶段进度条 */
+  .stepper{
+    position:absolute;top:0;left:0;right:0;height:8%;z-index:8;
+    display:flex;align-items:center;justify-content:center;gap:0;
+    background:linear-gradient(180deg,rgba(0,0,0,.85),rgba(0,0,0,.2));
+    border-bottom:1px solid rgba(200,185,143,.18);
+  }
+  .step{
+    padding:0 2.2%;font-size:clamp(8px,.92vw,13px);letter-spacing:.14em;
+    color:rgba(255,255,255,.32);position:relative;white-space:nowrap;
+  }
+  .step::after{content:"›";position:absolute;right:-.7em;color:rgba(200,185,143,.3)}
+  .step:last-child::after{display:none}
+  .step.done{color:var(--gold-dim)}
+  .step.now{color:var(--gold);text-shadow:0 0 14px rgba(200,185,143,.5)}
+  .step.now::before{content:"";position:absolute;left:15%;right:25%;bottom:-2px;height:2px;background:var(--gold)}
+
+  /* 通用屏 */
+  .screen{position:absolute;inset:0;z-index:4;display:none;flex-direction:column;padding:9% 4% 6%}
+  .screen.active{display:flex;animation:fade .45s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .s-head{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:2.4%}
+  .s-head h2{font-family:"Songti SC","SimSun",serif;font-weight:400;letter-spacing:.3em;font-size:clamp(14px,1.9vw,28px);text-shadow:0 2px 12px #000}
+  .s-head p{margin-top:.6em;font-size:clamp(8px,.9vw,13px);color:var(--ink-dim);letter-spacing:.1em}
+  .clock{font-size:clamp(13px,1.7vw,25px);color:var(--gold);font-variant-numeric:tabular-nums;letter-spacing:.05em}
+  .clock.warn{color:var(--danger);animation:blink 1s infinite}
+  @keyframes blink{50%{opacity:.45}}
+  .clock small{display:block;font-size:.42em;color:var(--ink-dim);letter-spacing:.12em;text-align:center;margin-top:.2em}
+  .roomtag{position:absolute;top:9.5%;right:4%;font-size:clamp(8px,.9vw,13px);color:var(--ink-dim);letter-spacing:.08em;z-index:5}
+  .roomtag b{color:var(--gold);font-weight:400}
+
+  /* ── 集结 ── */
+  .slots{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:1.6%;min-height:0}
+  .slot{position:relative;background:var(--panel);border:1px solid rgba(200,185,143,.22);
+    display:flex;flex-direction:column;align-items:center;padding:6% 3% 4%;overflow:hidden;transition:.25s}
+  .slot::before,.slot::after{content:"";position:absolute;width:12px;height:12px;border-color:var(--gold-dim);border-style:solid;opacity:.5}
+  .slot::before{top:5px;left:5px;border-width:1px 0 0 1px}
+  .slot::after{bottom:5px;right:5px;border-width:0 1px 1px 0}
+  .slot.filled{border-color:var(--gold-line);background:linear-gradient(180deg,rgba(28,30,34,.94),rgba(10,12,15,.94))}
+  .slot-num{position:absolute;top:6%;left:8%;font-family:"Songti SC","SimSun",serif;font-size:clamp(10px,1.1vw,16px);color:var(--gold-dim)}
+  .host-tag{position:absolute;top:6%;right:7%;font-size:clamp(7px,.7vw,10px);letter-spacing:.1em;color:#0e1014;background:var(--gold);padding:.28em .6em}
+  .portrait{flex:1 1 0;min-height:0;width:auto;max-width:56%;aspect-ratio:1/1;margin:2% 0 4%;border:1px solid var(--gold-line);
+    background:radial-gradient(circle at 50% 35%,#2b2f36,#0d0f12 72%);display:flex;align-items:center;justify-content:center}
+  .portrait svg{width:56%;height:56%;fill:none;stroke:var(--ice);stroke-width:5;opacity:.85}
+  .slot.empty .portrait{border-style:dashed;border-color:rgba(255,255,255,.16);background:rgba(255,255,255,.025);cursor:pointer}
+  .slot.empty .portrait svg{stroke:rgba(255,255,255,.2);width:32%;height:32%}
+  .slot.empty .portrait:hover{border-color:var(--gold-dim);background:rgba(200,185,143,.06)}
+  .pname{font-size:clamp(10px,1.1vw,16px);letter-spacing:.08em;text-align:center}
+  .prole{margin-top:.6em;font-size:clamp(8px,.85vw,12px);color:var(--ice);letter-spacing:.12em}
+  .slot.empty .pname,.slot.empty .prole{color:var(--ink-dim)}
+  .status{margin-top:0;width:100%;text-align:center;padding:.55em 0;font-size:clamp(8px,.88vw,12px);letter-spacing:.14em;border-top:1px solid rgba(200,185,143,.14);flex:none}
+  .status.ready{color:var(--ready)} .status.wait{color:var(--ink-dim)}
+  .status .dot{display:inline-block;width:.48em;height:.48em;border-radius:50%;margin-right:.55em;vertical-align:middle}
+  .status.ready .dot{background:var(--ready);box-shadow:0 0 8px var(--ready)} .status.wait .dot{background:var(--ink-dim)}
+  /* 玩家等级角标 */
+  .lv{position:absolute;top:6%;left:8%;font-size:clamp(8px,.82vw,12px);letter-spacing:.02em;color:var(--gold);
+    background:rgba(0,0,0,.55);border:1px solid var(--gold-line);padding:.15em .5em}
+  .slot.filled .slot-num{top:auto;bottom:26%;right:8%;left:auto;font-size:clamp(8px,.85vw,12px);opacity:.5}
+  .host-tag{display:none}
+  /* 语音标识 */
+  .voice{position:absolute;top:6%;right:7%;width:1.5em;height:1.5em;display:flex;align-items:center;justify-content:center;
+    cursor:pointer;color:var(--ready);background:rgba(0,0,0,.5);border:1px solid rgba(127,214,168,.4)}
+  .voice svg{width:.95em;height:.95em;fill:none;stroke:currentColor;stroke-width:2}
+  .voice.off{color:var(--ink-dim);border-color:rgba(255,255,255,.15)}
+  .voice.typing{color:var(--warn);border-color:rgba(217,178,106,.5)}
+  /* 空位加号弹出的两个小选项 */
+  .slot-menu{display:none;position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);z-index:6;
+    flex-direction:column;gap:.35em;min-width:8em;background:rgba(8,10,13,.97);border:1px solid var(--gold-line);
+    padding:.45em;box-shadow:0 8px 24px #000}
+  .slot-menu.show{display:flex}
+  .slot-menu div{padding:.5em .7em;font-size:clamp(8px,.85vw,12px);letter-spacing:.08em;color:var(--ink);
+    cursor:pointer;white-space:nowrap;text-align:center;transition:.15s}
+  .slot-menu div:hover{background:rgba(200,185,143,.15);color:var(--gold)}
+  /* 房主退出按钮（与准备一行，样式弱化） */
+  .btn.quit{color:#c98a7a;border-color:rgba(201,138,122,.4)}
+  .btn.quit:hover{color:#e6a08e;border-color:#c98a7a}
+  /* 标题右侧的小号召集按钮 */
+  .btn.mini{padding:.45em 1em;font-size:clamp(8px,.85vw,12px);min-width:0;letter-spacing:.1em}
+  /* 左下角语音条：团队发言 + 键盘 + 麦克风 */
+  .voicebar{display:flex;align-items:center;gap:.5em;margin-top:.9em}
+  .voicebar .vb{display:flex;align-items:center;gap:.55em;padding:.45em .85em;cursor:pointer;
+    background:rgba(0,0,0,.5);border:1px solid var(--gold-line);color:var(--ink);
+    font-size:clamp(8px,.85vw,12px);letter-spacing:.08em;transition:.2s}
+  .voicebar .vb:hover{border-color:var(--gold);background:rgba(200,185,143,.1)}
+  .voicebar .vb svg{width:1.15em;height:1.15em;fill:none;stroke:var(--gold);stroke-width:2}
+  .voicebar .vi{width:2.1em;height:2.1em;display:flex;align-items:center;justify-content:center;cursor:pointer;
+    background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.18);color:var(--ink-dim);transition:.2s}
+  .voicebar .vi svg{width:1.05em;height:1.05em;fill:none;stroke:currentColor;stroke-width:2}
+  .voicebar .vi:hover{border-color:var(--gold);color:var(--gold)}
+  .voicebar .vi.on{color:var(--ready);border-color:rgba(127,214,168,.5)}
+  .voicebar .vi.typing{color:var(--warn);border-color:rgba(217,178,106,.5)}
+
+  /* ── 大厅召集弹窗 ── */
+  .modal{position:absolute;inset:0;background:rgba(0,0,0,.78);z-index:20;display:none;align-items:center;justify-content:center}
+  .modal.show{display:flex}
+  .m-panel{width:66%;max-height:88%;overflow:auto;background:var(--panel-2);border:1px solid var(--gold-line);padding:2.4% 3%;box-shadow:0 20px 60px #000}
+  .m-head{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(200,185,143,.2);padding-bottom:1.4%;margin-bottom:2%}
+  .m-head h3{font-family:"Songti SC","SimSun",serif;font-weight:400;letter-spacing:.26em;font-size:clamp(13px,1.6vw,23px);color:var(--gold)}
+  .m-head .x{cursor:pointer;color:var(--ink-dim);font-size:clamp(14px,1.6vw,22px);line-height:1}
+  .m-head .x:hover{color:var(--gold)}
+  .filters{display:grid;grid-template-columns:repeat(2,1fr);gap:1.6% 3%}
+  .fl{font-size:clamp(8px,.85vw,12px);color:var(--ink-dim);letter-spacing:.08em}
+  .fl .lbl{display:block;margin-bottom:.7em;color:var(--ice)}
+  .fl .row{display:flex;gap:.6em;align-items:center;flex-wrap:wrap}
+  .fl select,.fl input[type=number]{background:rgba(0,0,0,.55);border:1px solid var(--gold-line);color:var(--ink);
+    padding:.45em .7em;font-size:clamp(9px,.92vw,13px);font-family:inherit;outline:none}
+  .fl input[type=number]{width:5em}
+  .fl .chip{font-size:clamp(8px,.85vw,12px);padding:.35em .8em;border:1px solid var(--gold-line);color:var(--ink-dim);cursor:pointer;transition:.2s}
+  .fl .chip:hover{color:var(--gold)}
+  .fl .chip.on{background:var(--gold);color:#0e1014;border-color:var(--gold)}
+  .m-results{margin-top:2.4%;border-top:1px solid rgba(200,185,143,.2);padding-top:1.8%}
+  .m-results .rt{font-size:clamp(8px,.88vw,12px);color:var(--ink-dim);letter-spacing:.1em;margin-bottom:1.2%}
+  .plist{display:flex;flex-direction:column;gap:.6em;max-height:26%;overflow:auto}
+  .prow{display:flex;align-items:center;gap:1.2em;padding:.7em 1em;background:rgba(255,255,255,.03);border:1px solid rgba(200,185,143,.14);font-size:clamp(8px,.88vw,12px)}
+  .prow .pn{color:var(--ink);min-width:6em;letter-spacing:.06em}
+  .prow .pm{color:var(--ink-dim)}
+  .prow .pm b{color:var(--gold);font-weight:400}
+  .prow button{margin-left:auto;background:transparent;border:1px solid var(--gold-line);color:var(--gold);
+    padding:.4em 1.1em;font-size:clamp(8px,.85vw,12px);cursor:pointer;letter-spacing:.08em}
+  .prow button:hover{background:var(--gold);color:#0e1014}
+  .prow.invited{opacity:.4;pointer-events:none}
+
+  /* ── 选角 ── */
+  .tabs{display:flex;gap:1%;height:8%;flex:none}
+  .tab{flex:1;cursor:pointer;position:relative;
+    background:linear-gradient(180deg,rgba(122,92,58,.94),rgba(78,56,32,.94));
+    border:1px solid rgba(200,160,110,.55);color:#efe4cf;
+    font-family:"Songti SC","SimSun",serif;font-size:clamp(9px,1vw,14px);letter-spacing:.14em;
+    display:flex;align-items:center;justify-content:center;transition:.2s;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 3px 10px rgba(0,0,0,.5)}
+  .tab:hover{filter:brightness(1.15)}
+  .tab.on{background:linear-gradient(180deg,rgba(200,185,143,.96),rgba(150,132,90,.96));color:#141414;border-color:var(--gold);font-weight:600}
+  .tab.all{flex:1.2;font-size:clamp(11px,1.2vw,17px);letter-spacing:.18em}  /* 全部：放大 20% */
+  /* 名字搜索框 */
+  .search{display:flex;align-items:center;gap:.5em;background:rgba(0,0,0,.55);border:1px solid var(--gold-line);
+    padding:.5em .8em;margin-top:1.2%;flex:none}
+  .search svg{width:1.05em;height:1.05em;fill:none;stroke:var(--gold);stroke-width:2;flex:none}
+  .search input{background:transparent;border:0;outline:0;color:var(--ink);font-family:inherit;
+    font-size:clamp(9px,.95vw,14px);letter-spacing:.08em;width:100%}
+  .search input::placeholder{color:var(--ink-dim)}
+  .pick-body{flex:1;display:flex;gap:2%;min-height:0;margin-top:1.2%}
+  .pick-seats{width:19%;display:flex;flex-direction:column;gap:1.4%}
+  .pseat{flex:1;background:var(--panel);border:1px solid rgba(200,185,143,.18);display:flex;align-items:center;gap:8%;padding:0 7%;position:relative}
+  .pseat.now{border-color:var(--gold);box-shadow:inset 0 0 24px rgba(200,185,143,.12)}
+  .pseat.now::before{content:"";position:absolute;left:-1px;top:0;bottom:0;width:3px;background:var(--gold)}
+  .pseat .no{font-family:"Songti SC","SimSun",serif;font-size:clamp(11px,1.25vw,18px);color:var(--gold-dim)}
+  .pseat .who{font-size:clamp(9px,1vw,14px);letter-spacing:.08em;line-height:1.7}
+  .pseat .who small{display:block;color:var(--ink-dim);font-size:.78em}
+  .pseat.now .who small{color:var(--gold)}
+  .pool{flex:1;display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:1fr;gap:1.1%;align-content:start}
+  .char{background:var(--panel);border:1px solid rgba(200,185,143,.22);position:relative;cursor:pointer;
+    display:flex;flex-direction:column;overflow:hidden;transition:.2s}
+  .char:hover:not(.taken){border-color:var(--gold);transform:translateY(-3px)}
+  .char .pic{flex:1;min-height:0;margin:6% 6% 3%;border:1px solid var(--gold-line);
+    background:radial-gradient(circle at 50% 30%,#3a3f47,#0d0f12 75%);display:flex;align-items:center;justify-content:center}
+  .char .pic svg{width:52%;height:52%;fill:none;stroke:var(--ice);stroke-width:5}
+  .char .meta{text-align:center;padding:0 4% 8%}
+  .char .meta b{font-size:clamp(9px,.95vw,14px);font-weight:500;letter-spacing:.05em;display:block}
+  .char .meta span{display:block;margin-top:.35em;font-size:clamp(7px,.74vw,10px);color:var(--ink-dim);line-height:1.3}
+  .char.taken{opacity:.3;cursor:not-allowed;filter:grayscale(1)}
+  .char.taken::after{content:"已被选";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-size:clamp(10px,1.1vw,16px);letter-spacing:.2em;color:#fff;background:rgba(0,0,0,.55)}
+
+  /* ── 备战 ── */
+  .prep-body{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:1.6%;min-height:0}
+  .pcard{background:var(--panel);border:1px solid rgba(200,185,143,.2);padding:5% 4%;display:flex;flex-direction:column;gap:5%}
+  .pcard .top{display:flex;align-items:center;gap:8%}
+  .pcard .top .pic{width:26%;aspect-ratio:1/1;border:1px solid var(--gold-line);background:radial-gradient(circle,#2b2f36,#0d0f12);display:flex;align-items:center;justify-content:center}
+  .pcard .top .pic svg{width:60%;height:60%;fill:none;stroke:var(--ice);stroke-width:5}
+  .pcard .top b{font-size:clamp(10px,1.05vw,15px);font-weight:500;letter-spacing:.06em;display:block}
+  .pcard .top span{font-size:clamp(7px,.78vw,11px);color:var(--ice);letter-spacing:.1em}
+  .opt{border-top:1px solid rgba(200,185,143,.14);padding-top:5%}
+  .opt .lbl{font-size:clamp(8px,.82vw,12px);color:var(--ink-dim);letter-spacing:.14em;margin-bottom:.7em}
+  .opt .val{display:flex;align-items:center;justify-content:space-between;
+    border:1px solid var(--gold-line);padding:.55em .8em;font-size:clamp(9px,.95vw,14px);letter-spacing:.08em;cursor:pointer}
+  .opt .val:hover{background:rgba(200,185,143,.1)}
+  .opt .val .arrow{color:var(--gold-dim)}
+
+  /* ── 备战：角色配置结构 ── */
+  .pcard{gap:0}
+  .pcard .slot{display:flex;align-items:center;justify-content:space-between;gap:6%;
+    border-top:1px solid rgba(200,185,143,.14);padding:.42em 0;font-size:clamp(7px,.76vw,11px)}
+  .pcard .slot .k{color:var(--ink-dim);letter-spacing:.1em;white-space:nowrap}
+  .pcard .slot .v{color:var(--ink);letter-spacing:.05em;border:1px solid var(--gold-line);
+    padding:.3em .6em;cursor:pointer;white-space:nowrap}
+  .pcard .slot .v:hover{background:rgba(200,185,143,.1)}
+  .pcard .lbl2{font-size:clamp(7px,.74vw,10.5px);color:var(--ink-dim);letter-spacing:.1em;margin:.42em 0 .35em}
+  .rgroup{display:flex;align-items:center;gap:.55em;margin:.28em 0;font-size:clamp(7px,.73vw,10px)}
+  .rgroup .big{border:1px solid;padding:.22em .5em;min-width:5.6em;letter-spacing:.05em}
+  .rgroup .small{letter-spacing:.2em}
+  .lock-a .big,.lock-a .small{color:#e8d9a0;border-color:#b8a86a}
+  .lock-b .big,.lock-b .small{color:#bca6dd;border-color:#8a74b0}
+  .lock-c .big,.lock-c .small{color:#a9d0a1;border-color:#6f9c68}
+  .gear .cells{display:flex;gap:.45em}
+  .gear .cells i{flex:1;text-align:center;border:1px solid var(--gold-line);padding:.3em 0;
+    font-style:normal;font-size:clamp(7px,.73vw,10px);color:var(--ink-dim);letter-spacing:.05em}
+  .pcard .preset{margin-top:auto;display:flex;justify-content:space-between;align-items:center;
+    border:1px solid var(--gold-line);padding:.38em .6em;font-size:clamp(7px,.75vw,10px);color:var(--gold);cursor:pointer}
+
+  /* ── 战斗 ── */
+  .battle-top{display:flex;flex-direction:column;align-items:center;gap:1.4%;margin:1% 0 3%}
+  .boss-name{font-family:"Songti SC","SimSun",serif;letter-spacing:.34em;font-size:clamp(13px,1.7vw,25px);color:var(--danger)}
+  .bar{width:52%;height:1.5%;background:rgba(0,0,0,.7);border:1px solid rgba(200,185,143,.35);position:relative;overflow:hidden}
+  .bar i{position:absolute;inset:0;transform-origin:left;transition:transform .8s}
+  .bar.hp i{background:linear-gradient(90deg,#8e2f28,#c96a5a)}
+  .bar.tough i{background:linear-gradient(90deg,#b08a3c,#e0c674)}
+  .barlabel{width:52%;display:flex;justify-content:space-between;font-size:clamp(7px,.75vw,11px);color:var(--ink-dim);letter-spacing:.1em;margin-top:-.8%}
+  .battle-mid{flex:1;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1.4em}
+  .battle-mid .big{font-family:"Songti SC","SimSun",serif;font-size:clamp(20px,3vw,45px);letter-spacing:.3em;color:var(--ink);text-shadow:0 4px 24px #000}
+  .battle-mid .sub{font-size:clamp(9px,1vw,14px);color:var(--gold);letter-spacing:.16em}
+  .battle-mid .tick{font-size:clamp(8px,.88vw,12px);color:var(--ink-dim);letter-spacing:.1em}
+  .party{display:flex;gap:1%;margin-top:2%}
+  .pchip{background:var(--panel);border:1px solid rgba(200,185,143,.2);padding:.6em 1.2em;font-size:clamp(8px,.88vw,12px);letter-spacing:.08em;display:flex;align-items:center;gap:.6em}
+  .pchip .dot{width:.5em;height:.5em;border-radius:50%;background:var(--ready)}
+
+  /* ── 结算 ── */
+  .result-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3%}
+  .rank{font-family:"Songti SC","SimSun",serif;font-size:clamp(40px,7vw,105px);line-height:1;color:var(--gold);text-shadow:0 0 50px rgba(200,185,143,.4)}
+  .result-body .verdict{font-family:"Songti SC","SimSun",serif;font-size:clamp(15px,2vw,30px);letter-spacing:.36em}
+  .loot{display:flex;gap:1.4%;margin-top:1%}
+  .loot div{background:var(--panel);border:1px solid var(--gold-line);padding:1.2em 1.8em;text-align:center;font-size:clamp(8px,.9vw,13px);letter-spacing:.08em;min-width:7em}
+  .loot div b{display:block;color:var(--gold);font-size:1.5em;margin-bottom:.4em;font-weight:500}
+  .loot div span{color:var(--ink-dim)}
+
+  /* 底部栏（集结/选角/备战共用） */
+  .foot{display:flex;align-items:flex-end;justify-content:space-between;margin-top:2.4%;gap:2%}
+  .foot .info .req{font-family:"Songti SC","SimSun",serif;font-size:clamp(11px,1.25vw,18px);letter-spacing:.12em}
+  .foot .info .req b{color:var(--gold);font-weight:400}
+  .foot .info .desc{margin-top:.5em;font-size:clamp(8px,.88vw,12px);color:var(--ink-dim);letter-spacing:.08em}
+  .acts{display:flex;gap:.9em;align-items:center}
+  .btn{min-width:7.5em;padding:.8em 1.5em;font-size:clamp(9px,1vw,14px);letter-spacing:.14em;
+    background:transparent;color:var(--ink-dim);border:1px solid var(--gold-line);cursor:pointer;transition:.2s;white-space:nowrap}
+  .btn:hover{color:var(--gold);border-color:var(--gold)}
+  .btn.primary{background:linear-gradient(180deg,#c8b98f,#9c8c62);color:#0e1014;border-color:var(--gold);font-weight:600}
+  .btn.primary:hover{filter:brightness(1.12)}
+  .btn.primary:disabled{background:rgba(255,255,255,.04);color:rgba(255,255,255,.26);border-color:rgba(255,255,255,.14);cursor:not-allowed;font-weight:400}
+
+  /* 提示 */
+  .toast{position:absolute;top:11%;left:50%;transform:translateX(-50%) translateY(-10px);
+    background:rgba(10,12,15,.94);border:1px solid var(--gold-line);padding:.75em 1.7em;
+    font-size:clamp(9px,1vw,14px);letter-spacing:.1em;color:var(--gold);opacity:0;pointer-events:none;transition:.35s;z-index:12}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .hint{position:absolute;bottom:1.2%;left:0;right:0;text-align:center;font-size:clamp(7px,.75vw,10px);color:rgba(255,255,255,.28);letter-spacing:.1em;z-index:9}
+
+  /* 成员管理浮层：好友列表 / 队友详情 / 剔除与退队 */
+  .wb-veil{position:absolute;inset:0;z-index:30;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.74)}
+  .wb-veil.show{display:flex}
+  .wb-card{width:min(580px,88%);max-height:82%;overflow:auto;background:#14161c;border:1px solid rgba(200,185,143,.45);border-radius:10px;padding:16px 20px;color:#e8e2d4;font-size:clamp(10px,1vw,14px)}
+  .wb-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(200,185,143,.25);padding-bottom:9px;margin-bottom:11px}
+  .wb-head h3{font-size:clamp(13px,1.4vw,20px);font-weight:500;letter-spacing:.1em;color:#c8b98f}
+  .wb-x{cursor:pointer;color:#9a9488;font-size:20px;line-height:1}
+  .wb-row{display:flex;align-items:center;gap:9px;padding:8px 8px;border-bottom:1px solid rgba(255,255,255,.07);flex-wrap:wrap}
+  .wb-row .nm{flex:1;min-width:96px;color:#e8e2d4}
+  .wb-tag{color:#9a9488;font-size:.9em}
+  .wb-off{color:#6f6a60}
+  .wb-btn{background:#2a2e38;color:#e8e2d4;border:1px solid rgba(200,185,143,.4);border-radius:5px;padding:5px 11px;cursor:pointer;font-size:.92em;white-space:nowrap}
+  .wb-btn:hover{background:#3a3f4b}
+  .wb-btn.danger{border-color:#c96a5a;color:#e8b0a6}
+  .wb-btn:disabled{opacity:.4;cursor:not-allowed}
+  .wb-kv{display:grid;grid-template-columns:88px 1fr;gap:5px 12px;margin-bottom:13px}
+  .wb-kv .k{color:#9a9488}
+  .wb-kv .v{color:#e8e2d4;line-height:1.65}
+  .wb-note{color:#9a9488;font-size:.9em;line-height:1.75;margin-top:10px}
+  .wb-more{text-align:right;color:#c8b98f;font-size:.85em;margin-top:5px;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="frame" id="frame">
+
+  <!-- 阶段条 -->
+  <div class="stepper" id="stepper"></div>
+  <div class="roomtag">房间号 <b>#7F3A21</b>　·　混沌灵域</div>
+
+  <!-- ① 集结 -->
+  <div class="screen active" id="s0">
+    <div class="s-head">
+      <div><h2>秘境集结 <button class="btn mini" onclick="openHall()" style="margin-left:1.2em;vertical-align:middle">大厅召集</button></h2><p>满 4 人且全员准备后，由房主开始</p></div>
+      <div class="clock" id="c0">04:59<small>房间剩余</small></div>
+    </div>
+    <div class="slots" id="slots"></div>
+    <div class="foot">
+      <div class="info">
+        <div class="req">当前 <b id="cnt">1</b> / 4 人　·　已准备 <b id="rdy">1</b> / 4</div>
+        <div class="voicebar">
+          <div class="vb" onclick="toast('团队发言频道（示意）')">
+            <svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H7l-4 3V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/></svg>团队发言
+          </div>
+          <div class="vi" id="viKey" title="打字" onclick="setVoice('typing')">
+            <svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h1M10 10h1M14 10h1M18 10h1M7 14h10"/></svg>
+          </div>
+          <div class="vi on" id="viMic" title="麦克风" onclick="setVoice('on')">
+            <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg>
+          </div>
+        </div>
+      </div>
+      <div class="acts">
+        <button class="btn quit" onclick="quitRoom()">退出房间</button>
+        <button class="btn" id="readyBtn" onclick="toggleReady()">准备</button>
+        <button class="btn primary" id="startBtn" disabled onclick="go(1)">开始挑战</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ② 选角 -->
+  <div class="screen" id="s1">
+    <div class="s-head">
+      <div><h2>选择角色</h2><p>从 1 号位起依次选，每人 30 秒 · 四人角色不可重复 · 超时系统随机</p></div>
+      <div class="clock" id="c1">30<small id="who1">1 号位 夜行客</small></div>
+    </div>
+    <div class="tabs" id="tabs"></div>
+    <div class="search">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <input id="charSearch" type="text" placeholder="输入角色名字搜索，例如：静影" oninput="renderPick()" autocomplete="off">
+    </div>
+    <div class="pick-body">
+      <div class="pick-seats" id="pickSeats"></div>
+      <div class="pool" id="pool"></div>
+    </div>
+    <div class="foot">
+      <div class="info">
+        <div class="req">已选 <b id="picked">0</b> / 4</div>
+        <div class="voicebar">
+          <div class="vb" onclick="toast('团队发言频道（示意）')">
+            <svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H7l-4 3V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/></svg>团队发言
+          </div>
+          <div class="vi" data-vi="key" title="打字" onclick="setVoice('typing')">
+            <svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h1M10 10h1M14 10h1M18 10h1M7 14h10"/></svg>
+          </div>
+          <div class="vi on" data-vi="mic" title="麦克风" onclick="setVoice('on')">
+            <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ③ 备战 -->
+  <div class="screen" id="s2">
+    <div class="s-head">
+      <div><h2>备战调整</h2><p>全员共享 90 秒 · 各自配置武器 / 被动 / 战技终结技 / 符文 / 装备 · 倒计时归零自动开战</p></div>
+      <div class="clock" id="c2">90<small>共享倒计时（秒）</small></div>
+    </div>
+    <div class="prep-body" id="prepBody"></div>
+    <div class="foot">
+      <div class="info"><div class="req">这些配置<b>会改变战斗数值与招式</b></div><div class="desc">每人只能改自己那张卡 · 点选项循环切换 · 符文与装备可套用预设</div></div>
+      <div class="acts"><button class="btn primary" onclick="go(3)">全员就绪 · 进入战斗</button></div>
+    </div>
+  </div>
+
+  <!-- ④ 战斗 -->
+  <div class="screen" id="s3">
+    <div class="battle-top">
+      <div class="boss-name">穷奇 · 裂界形态</div>
+      <div class="bar hp"><i id="hpBar"></i></div>
+      <div class="barlabel"><span>生命值</span><span id="hpTxt">100%</span></div>
+      <div class="bar tough"><i id="tgBar"></i></div>
+      <div class="barlabel"><span>韧性</span><span id="tgTxt">满</span></div>
+    </div>
+    <div class="battle-mid">
+      <div class="big">正式战斗</div>
+      <div class="sub">读前摇走位 · 打空韧性开启处决窗口</div>
+      <div class="tick">战斗计时 <span id="btTime">00:00</span>　·　此处为界面示意，战斗判定见 v0.54 规则正文</div>
+      <div class="party" id="party"></div>
+    </div>
+    <div class="foot">
+      <div class="info"><div class="req">胜负判定<b>按规则结算</b></div><div class="desc">倒地 / 救援 / 处决 / 复活等规则见正文</div></div>
+      <div class="acts"><button class="btn primary" onclick="go(4)">判定胜利 · 进入结算</button></div>
+    </div>
+  </div>
+
+  <!-- ⑤ 结算 -->
+  <div class="screen" id="s4">
+    <div class="result-body">
+      <div class="verdict">讨伐成功</div>
+      <div class="rank">S</div>
+      <div class="loot">
+        <div><b>1200</b><span>秘境经验</span></div>
+        <div><b>×3</b><span>首领素材</span></div>
+        <div><b>×1</b><span>符文奖励</span></div>
+        <div><b>+40</b><span>灵契点数</span></div>
+      </div>
+      <div class="tick" style="color:var(--ink-dim);font-size:clamp(8px,.9vw,13px);letter-spacing:.1em">奖励名额按开战 4 人锁定 · 断线重连照常发放</div>
+    </div>
+    <div class="foot">
+      <div class="info"><div class="req">结算完成</div><div class="desc">本示意到此结束，可返回集结再来一局</div></div>
+      <div class="acts"><button class="btn primary" onclick="resetAll()">返回集结 · 再来一局</button></div>
+    </div>
+  </div>
+
+  <!-- 大厅召集弹窗 -->
+  <div class="modal" id="hallModal">
+    <div class="m-panel">
+      <div class="m-head"><h3>大厅召集</h3><span class="x" onclick="closeHall()">×</span></div>
+      <div class="filters">
+        <div class="fl"><span class="lbl">玩家等级（上限 30 级）</span>
+          <div class="row">最低 <input type="number" id="fLv" min="1" max="30" value="1"> 级 — 最高 <input type="number" id="fLvMax" min="1" max="30" value="30"> 级</div></div>
+        <div class="fl"><span class="lbl">拥有角色数</span>
+          <div class="row">至少 <input type="number" id="fCh" min="1" max="10" value="1"> 名</div></div>
+        <div class="fl"><span class="lbl">是否通关过该难度秘境</span>
+          <div class="row" id="fClear">
+            <span class="chip on" data-v="all" onclick="chipOn(this,'fClear')">不限</span>
+            <span class="chip" data-v="yes" onclick="chipOn(this,'fClear')">已通关</span>
+            <span class="chip" data-v="no" onclick="chipOn(this,'fClear')">未通关</span>
+          </div></div>
+        <div class="fl"><span class="lbl">常玩职位（可多选）</span>
+          <div class="row" id="fJob"></div></div>
+      </div>
+      <div class="m-results">
+        <div class="rt">符合条件的玩家 · <span id="fCount">0</span> 人（点击邀请加入房间）</div>
+        <div class="plist" id="pList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 好友列表：邀请来源是好友，不是队友 -->
+  <div class="wb-veil" id="friendsModal">
+    <div class="wb-card">
+      <div class="wb-head"><h3>好友列表 · 选择要邀请的人</h3><span class="wb-x" onclick="closeM2()">×</span></div>
+      <div id="friendRows"></div>
+      <p class="wb-note">邀请来源是好友列表：先选人，再发邀请，对方接受后占一个空席。「大厅召集」是按条件找陌生玩家的另一条入口，两条都要有。离线好友也能邀请，上线后收到。PC 用鼠标点选、移动端用点按，两端房间与好友数据互通。</p>
+    </div>
+  </div>
+
+  <!-- 队友详情：等级 / 装备 / 战力 / 搭配 -->
+  <div class="wb-veil" id="memberModal">
+    <div class="wb-card">
+      <div class="wb-head"><h3 id="memTitle">成员信息</h3><span class="wb-x" onclick="closeM2()">×</span></div>
+      <div id="memBody"></div>
+      <p class="wb-note">剔除由房主单方决定，不需要投票；成员本人随时可自行退队。席位空出后回到空位，可由好友或 AI 补入，退出者的准备状态一并清空。房主退出后的房主归属按正文房间规则裁定。</p>
+    </div>
+  </div>
+
+  <div class="hint">界面示意 · 非游戏实际画面　|　PC 与移动端多端互通　|　五阶段：集结 → 选角 → 备战 → 战斗 → 结算　|　点击已入队席位查看信息</div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+  const ICON={
+    user:'<svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21c0-5 3.5-8 8-8s8 3 8 8"/></svg>',
+    bow:'<svg viewBox="0 0 24 24"><path d="M5 3c8 2 11 8 8 15M5 3c-2 8 1 14 8 15M5 3l0 15M13 18l6 3M13 18l-4 3"/></svg>',
+    sword:'<svg viewBox="0 0 24 24"><path d="M14 3l7 0-9 9M12 12l-7 7M4 16l4 4M3 21l3-3"/></svg>',
+    staff:'<svg viewBox="0 0 24 24"><path d="M12 21V8M12 8a4 4 0 1 1 0-5 4 4 0 0 1 0 5zM6 5l2 1M18 5l-2 1"/></svg>',
+    shield:'<svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 8-8 11-4.5-3-8-6-8-11V5z"/></svg>',
+    spear:'<svg viewBox="0 0 24 24"><path d="M12 22V6M12 2l3 4h-6zM8 10h8"/></svg>',
+    plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>'
+  };
+  // 角色池：5 职业 × 2 名角色（职业命名：重装 / 刺杀 / 秘法 / 射击 / 支援）
+  const CHARS=[
+    {name:'镇岳', job:'重装', desc:'格挡弹反 · 扛仇恨', icon:'shield'},
+    {name:'玄甲', job:'重装', desc:'群体减伤 · 护盾', icon:'shield'},
+    {name:'逐影', job:'刺杀', desc:'削韧破防 · 高机动', icon:'sword'},
+    {name:'断生', job:'刺杀', desc:'背刺爆发 · 处决强化', icon:'sword'},
+    {name:'引雷', job:'秘法', desc:'爆发伤害 · 范围压制', icon:'staff'},
+    {name:'焚天', job:'秘法', desc:'持续灼烧 · 异常', icon:'staff'},
+    {name:'织影', job:'射击', desc:'持续输出 · 打弱点', icon:'bow'},
+    {name:'贯星', job:'射击', desc:'破韧远程 · 高机动', icon:'bow'},
+    {name:'回春', job:'支援', desc:'治疗复活 · 增益', icon:'staff'},
+    {name:'静影', job:'支援', desc:'净化解控 · 护盾', icon:'staff'}
+  ];
+  const JOBS=['全部','重装','刺杀','秘法','射击','支援'];
+  let curJob='全部';
+  const PLAYERS=[
+    {name:'夜行客',host:true},{name:'拾荒者'},{name:'孤鸿'},{name:'无咎'}
+  ];
+  let seats=[
+    {filled:true,host:true,ready:true,name:'夜行客',lv:28,voice:'on'},
+    {filled:false},{filled:false},{filled:false}
+  ];
+  const IC_MIC='<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg>';
+  const IC_MUTE='<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M3 3l18 18"/></svg>';
+  const IC_TYPE='<svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h1M10 10h1M14 10h1M18 10h1M7 14h10"/></svg>';
+  const voiceIcon=v=>v==='on'?IC_MIC:v==='off'?IC_MUTE:IC_TYPE;
+  const nextVoice=v=>v==='on'?'off':v==='off'?'typing':'on';
+  const newNames=['拾荒者','孤鸿','山鬼','无咎'];
+  let picked=[null,null,null,null], pickIdx=0, pickLeft=30, timers={};
+  let prepLeft=90, btLeft=0;
+  // 角色配置结构（界面示意；具体选项名、符文属性系与数值待角色案 / 配置表确定）
+  const PREP={
+    weapons:['塔罗牌','驱魔左轮','渡魂灯','长剑'],
+    passives:['星轨','速射','魂引','稳固'],
+    skills:['命运之轮','连射','引魂','盾击'],
+    ults:['谢礼','齐射','度魂','山崩'],
+    runeSys:['圣光系','暗影系','自然系'],
+    preset:['方案 1 · 输出','方案 2 · 生存','方案 3 · 破韧']
+  };
+  let prepSel=[0,0,0,0], presetSel=[0,0,0,0];
+
+  function go(n){
+    Object.values(timers).forEach(clearInterval); timers={};
+    document.querySelectorAll('.screen').forEach((e,i)=>e.classList.toggle('active',i===n));
+    const names=['秘境集结','选择角色','备战调整','正式战斗','奖励结算'];
+    const st=document.getElementById('stepper');
+    st.innerHTML=names.map((x,i)=>`<div class="step ${i<n?'done':i===n?'now':''}">${x}</div>`).join('');
+    if(n===0){renderSeats();roomClock();}
+    if(n===1){pickIdx=0;picked=[null,null,null,null];pickLeft=30;renderPick();pickClock();}
+    if(n===2){prepLeft=90;renderPrep();prepClock();}
+    if(n===3){btLeft=0;renderParty();battleClock();}
+  }
+  function toast(m){const e=document.getElementById('toast');e.textContent=m;e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),1900);}
+  let tt;
+
+  /* ① 集结 */
+  function renderSeats(){
+    document.getElementById('slots').innerHTML=seats.map((s,i)=>s.filled?`
+      <div class="slot filled" onclick="openMember(${i})">
+        <div class="lv">${s.host?'房主 · ':''}Lv.${s.lv}</div>
+        <div class="voice ${s.voice==='on'?'':'off'} ${s.voice==='typing'?'typing':''}" onclick="toggleVoice(${i})" title="语音状态">${voiceIcon(s.voice)}</div>
+        <div class="slot-num">0${i+1}</div>
+        <div class="portrait">${ICON.user}</div>
+        <div class="pname">${s.name}</div><div class="prole">角色待选</div>
+        <div class="status ${s.ready?'ready':'wait'}"><span class="dot"></span>${s.ready?'已准备':'未准备'}</div>
+        <div class="wb-more">查看信息 ›</div>
+      </div>`:`
+      <div class="slot empty">
+        <div class="slot-num">0${i+1}</div>
+        <div class="portrait" onclick="toggleSlotMenu(${i})">${ICON.plus}</div>
+        <div class="slot-menu" id="sm${i}">
+          <div onclick="openFriends()">邀请好友 · 从列表选</div>
+          <div onclick="joinAI(${i})">添加 AI</div>
+        </div>
+        <div class="pname">等待玩家加入</div>
+        <div class="status wait"><span class="dot"></span>未加入</div>
+      </div>`).join('');
+    const c=seats.filter(x=>x.filled).length,r=seats.filter(x=>x.filled&&x.ready).length;
+    document.getElementById('cnt').textContent=c;document.getElementById('rdy').textContent=r;
+    document.getElementById('readyBtn').textContent=seats[0].ready?'取消准备':'准备';
+    document.getElementById('startBtn').disabled=!(c===4&&r===4);
+    syncVoiceBar();
+  }
+  function toggleSlotMenu(i){
+    const el=document.getElementById('sm'+i);if(!el)return;
+    const willShow=!el.classList.contains('show');
+    document.querySelectorAll('.slot-menu').forEach(m=>m.classList.remove('show'));
+    if(willShow)el.classList.add('show');
+  }
+  function join(i,lv,isAI){
+    if(seats[i].filled)return;
+    const n=isAI?'AI·'+newNames[i-1]:newNames[i-1];
+    seats[i]={filled:true,ready:false,name:n,lv:lv||(12+i*5),voice:'on',ai:!!isAI,
+      power:1800+i*430, build:isAI?'按预设配置':'未配置符文',
+      gear:isAI?['AI 制式武器 · 普通','AI 制式护腕 · 普通','AI 制式胫甲 · 普通','AI 制式指环 · 普通']
+               :['制式武器 · 普通','制式护腕 · 普通','制式胫甲 · 普通','制式指环 · 普通']};
+    renderSeats();toast(n+' 加入了房间 · Lv.'+seats[i].lv);
+    setTimeout(()=>{if(seats[i].filled){seats[i].ready=true;renderSeats();toast(n+' 已准备');}},650);
+  }
+  function joinAI(i){join(i,undefined,true);}
+  function toggleVoice(i){seats[i].voice=nextVoice(seats[i].voice);renderSeats();syncVoiceBar();
+    toast(seats[i].name+(seats[i].voice==='on'?' 已开麦':seats[i].voice==='off'?' 已静音':' 正在打字'));}
+  /* 左下角语音条：键盘=打字，麦克风=开麦发言（与房主卡片状态联动） */
+  function setVoice(v){seats[0].voice=v;renderSeats();syncVoiceBar();
+    toast(v==='typing'?'你正在打字':v==='on'?'你正在通过麦克风发言':'你已静音');}
+  function syncVoiceBar(){
+    // 两条语音条同步：集结屏用 id，选角屏用 data-vi
+    const bars=[
+      [document.getElementById('viKey'),document.getElementById('viMic')],
+      [document.querySelector('#s1 [data-vi="key"]'),document.querySelector('#s1 [data-vi="mic"]')]
+    ];
+    bars.forEach(function(pair){
+      const k=pair[0],m=pair[1];
+      if(k)k.className='vi'+(seats[0].voice==='typing'?' typing':'');
+      if(m)m.className='vi'+(seats[0].voice==='on'?' on':'');
+    });
+  }
+  function toggleReady(){seats[0].ready=!seats[0].ready;renderSeats();toast(seats[0].ready?'你已准备':'你取消了准备');}
+  function quitRoom(){seats[0]={filled:false};renderSeats();closeM2();toast('已退出房间 · 席位空出，准备状态清空');}
+
+  /* 大厅召集 */
+  const HALL=[
+    {name:'拾荒者',lv:26,chars:6,cleared:true, mainJob:'射击'},
+    {name:'孤鸿',lv:19,chars:4,cleared:false,mainJob:'刺杀'},
+    {name:'山鬼',lv:30,chars:9,cleared:true, mainJob:'重装'},
+    {name:'无咎',lv:22,chars:5,cleared:false,mainJob:'支援'},
+    {name:'白刃',lv:14,chars:3,cleared:true, mainJob:'秘法'},
+    {name:'观星',lv:28,chars:8,cleared:false,mainJob:'秘法'}
+  ];
+  function openHall(){
+    document.getElementById('fJob').innerHTML=JOBS.slice(1).map(j=>
+      `<span class="chip" data-v="${j}" onclick="chipOn(this,'fJob')">${j}</span>`).join('');
+    filterHall();document.getElementById('hallModal').classList.add('show');
+  }
+  function closeHall(){document.getElementById('hallModal').classList.remove('show');}
+  function chipOn(el,box){
+    const multi=box==='fJob';
+    if(multi){el.classList.toggle('on');}
+    else{el.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));el.classList.add('on');}
+    filterHall();
+  }
+  function selOf(box){return [...document.querySelectorAll('#'+box+' .chip.on')].map(c=>c.dataset.v);}
+  function filterHall(){
+    const lo=+document.getElementById('fLv').value||1, hi=+document.getElementById('fLvMax').value||30;
+    const ch=+document.getElementById('fCh').value||1;
+    const clr=selOf('fClear')[0]||'all';
+    const jobs=selOf('fJob');
+    const ok=HALL.filter(p=>p.lv>=lo&&p.lv<=hi&&p.chars>=ch&&
+      (clr==='all'||(clr==='yes'?p.cleared:!p.cleared))&&
+      (!jobs.length||jobs.includes(p.mainJob)));
+    document.getElementById('fCount').textContent=ok.length;
+    document.getElementById('pList').innerHTML=ok.length?ok.map((p,i)=>`
+      <div class="prow" id="pr${i}"><span class="pn">${p.name}</span>
+        <span class="pm">等级 <b>Lv.${p.lv}</b></span><span class="pm">角色 <b>${p.chars}</b></span>
+        <span class="pm">该难度 <b>${p.cleared?'已通关':'未通关'}</b></span><span class="pm">常玩 <b>${p.mainJob}</b></span>
+        <button onclick="inviteHall(${i},'${p.name}',${p.lv})">邀请</button></div>`).join('')
+      :'<div class="prow"><span class="pm">没有符合条件的玩家，试着放宽筛选</span></div>';
+  }
+  function inviteHall(idx,name,lv){
+    const free=seats.findIndex(s=>!s.filled);
+    if(free<0){toast('房间已满');return;}
+    join(free,lv);
+    const el=document.getElementById('pr'+idx);if(el)el.classList.add('invited');
+    toast('已邀请 '+name+'（Lv.'+lv+'）加入房间');
+  }
+  function roomClock(){let t=299;const e=document.getElementById('c0');
+    timers.room=setInterval(()=>{if(t<=0)return;t--;const m=String(Math.floor(t/60)).padStart(2,'0'),s=String(t%60).padStart(2,'0');e.childNodes[0].nodeValue=m+':'+s;},1000);}
+
+  /* ② 选角 */
+  function renderPick(){
+    document.getElementById('pickSeats').innerHTML=PLAYERS.map((p,i)=>`
+      <div class="pseat ${i===pickIdx?'now':''}">
+        <div class="no">0${i+1}</div>
+        <div class="who">${p.name}<small>${picked[i]!==null?'已选 · '+CHARS[picked[i]].name:(i===pickIdx?'正在选择':'等待选择')}</small></div>
+      </div>`).join('');
+    document.getElementById('tabs').innerHTML=JOBS.map(j=>
+      `<div class="tab ${j==='全部'?'all':''} ${j===curJob?'on':''}" onclick="setJob('${j}')">${j}</div>`).join('');
+    const kw=(document.getElementById('charSearch')?.value||'').trim();
+    const shown=CHARS.map((c,i)=>({c,i})).filter(x=>
+      (curJob==='全部'||x.c.job===curJob) && (!kw || x.c.name.indexOf(kw)>=0));
+    document.getElementById('pool').innerHTML=shown.map(({c,i})=>`
+      <div class="char ${picked.includes(i)?'taken':''}" onclick="pickChar(${i})">
+        <div class="pic">${ICON[c.icon]}</div>
+        <div class="meta"><b>${c.name}</b><span>${c.job}</span></div>
+      </div>`).join('');
+    document.getElementById('picked').textContent=picked.filter(x=>x!==null).length;
+    document.getElementById('who1').textContent='0'+(pickIdx+1)+' 号位 '+PLAYERS[pickIdx].name;
+    syncVoiceBar();
+  }
+  function setJob(j){curJob=j;renderPick();}
+  function pickChar(i){
+    if(picked.includes(i))return;
+    if(pickIdx>=4)return;
+    picked[pickIdx]=i;toast(PLAYERS[pickIdx].name+' 选择了 '+CHARS[i].name);
+    pickIdx++;
+    if(pickIdx>=4){setTimeout(()=>go(2),400);return;}
+    pickLeft=30;renderPick();
+  }
+  function pickClock(){const e=document.getElementById('c1');clearInterval(timers.pick);
+    timers.pick=setInterval(()=>{
+      if(pickIdx>=4)return;
+      e.childNodes[0].nodeValue=String(pickLeft).padStart(2,'0');
+      e.classList.toggle('warn',pickLeft<=5);
+      pickLeft--;
+      if(pickLeft<0){
+        const avail=CHARS.map((_,i)=>i).filter(i=>!picked.includes(i));
+        picked[pickIdx]=avail[0];toast('超时 · 系统随机为 '+PLAYERS[pickIdx].name+' 选择 '+CHARS[avail[0]].name);
+        pickIdx++;pickLeft=30;renderPick();
+        if(pickIdx>=4)setTimeout(()=>go(2),400);
+      }
+    },1000);}
+
+  /* ③ 备战 */
+  function renderPrep(){
+    document.getElementById('prepBody').innerHTML=PLAYERS.map((p,i)=>{
+      const c=CHARS[picked[i]]||CHARS[i], s=prepSel[i];
+      const groups=['a','b','c'].map((g,k)=>`<div class="rgroup lock-${g}"><span class="big">${PREP.runeSys[(s+k)%3]}</span><span class="small">◆ ◆ ◆ ◆ ◆</span></div>`).join('');
+      return `<div class="pcard">
+        <div class="top"><div class="pic">${ICON[c.icon]}</div><div><b>${c.name}</b><span>${p.name}${p.host?' · 房主':''}</span></div></div>
+        <div class="slot"><span class="k">武器</span><span class="v" onclick="cycle(${i})">${PREP.weapons[s%4]} ›</span></div>
+        <div class="slot"><span class="k">武器被动</span><span class="v" onclick="cycle(${i})">${PREP.passives[s%4]} ›</span></div>
+        <div class="slot"><span class="k">战技 / 终结技</span><span class="v" onclick="cycle(${i})">${PREP.skills[s%4]} / ${PREP.ults[s%4]} ›</span></div>
+        <div class="lbl2">符文 · 3 大 15 小（魔力锁）</div>
+        ${groups}
+        <div class="lbl2 gear">装备 · 基础四件套</div>
+        <div class="gear"><div class="cells"><i>Ⅰ</i><i>Ⅱ</i><i>Ⅲ</i><i>Ⅳ</i></div></div>
+        <div class="preset" onclick="cyclePreset(${i})"><span>预设 · ${PREP.preset[presetSel[i]%3]}</span><span>▾</span></div>
+      </div>`;}).join('');
+  }
+  function cycle(i){prepSel[i]=(prepSel[i]+1)%4;renderPrep();toast(PLAYERS[i].name+' 调整了武器与技能配置');}
+  function cyclePreset(i){presetSel[i]=(presetSel[i]+1)%3;renderPrep();toast(PLAYERS[i].name+' 套用了 '+PREP.preset[presetSel[i]%3]);}
+  function prepClock(){const e=document.getElementById('c2');clearInterval(timers.prep);
+    timers.prep=setInterval(()=>{
+      e.childNodes[0].nodeValue=String(prepLeft).padStart(2,'0');
+      e.classList.toggle('warn',prepLeft<=10);
+      prepLeft--;if(prepLeft<0){clearInterval(timers.prep);toast('备战时间到 · 自动开战');setTimeout(()=>go(3),500);}
+    },1000);}
+
+  /* ④ 战斗 */
+  function renderParty(){
+    document.getElementById('party').innerHTML=PLAYERS.map((p,i)=>`<div class="pchip"><span class="dot"></span>${CHARS[picked[i]].name} · ${p.name}</div>`).join('');
+    document.getElementById('hpBar').style.transform='scaleX(1)';
+    document.getElementById('tgBar').style.transform='scaleX(1)';
+  }
+  function battleClock(){const e=document.getElementById('btTime');clearInterval(timers.bt);
+    timers.bt=setInterval(()=>{btLeft++;const m=String(Math.floor(btLeft/60)).padStart(2,'0'),s=String(btLeft%60).padStart(2,'0');e.textContent=m+':'+s;
+      if(btLeft===6){document.getElementById('tgBar').style.transform='scaleX(0.05)';document.getElementById('tgTxt').textContent='即将打空';}
+      if(btLeft===8){toast('韧性打空 · 处决窗口开启');document.getElementById('hpBar').style.transform='scaleX(.25)';}
+    },1000);}
+
+  function resetAll(){
+    seats=[{filled:true,host:true,ready:true,name:'夜行客',lv:28,voice:'on'},{filled:false},{filled:false},{filled:false}];
+    prepSel=[0,0,0,0];presetSel=[0,0,0,0];go(0);
+  }
+
+  /* 成员管理：好友列表 / 队友详情 / 房主剔除 / 自行退队 */
+  const FRIENDS=[
+    {name:'拾荒者',lv:26,online:true, power:3860,role:'重装',build:'坚韧系 · 大符文 1 / 小符文 5',gear:['裂岩巨盾 · 史诗','壁垒胸甲 · 史诗','山纹护腿 · 精良','铁誓指环 · 精良']},
+    {name:'孤鸿',  lv:19,online:true, power:2740,role:'刺杀',build:'精密系 · 大符文 1 / 小符文 4',gear:['无声短刃 · 稀有','夜行披风 · 稀有','轻步软靴 · 精良','雾隐指环 · 普通']},
+    {name:'山鬼',  lv:30,online:true, power:4510,role:'重装',build:'坚韧系 · 大符文 2 / 小符文 5',gear:['古神残甲 · 传说','崩山护腕 · 史诗','不动胫甲 · 史诗','磐石指环 · 史诗']},
+    {name:'无咎',  lv:22,online:false,power:3080,role:'支援',build:'调和系 · 大符文 1 / 小符文 5',gear:['晨露法杖 · 史诗','祷言法袍 · 稀有','静行靴 · 精良','愈光指环 · 精良']},
+    {name:'白刃',  lv:14,online:true, power:1960,role:'术士',build:'启迪系 · 大符文 1 / 小符文 3',gear:['雷纹法杖 · 稀有','导电护腕 · 普通','学徒长袍 · 普通','火花指环 · 普通']},
+    {name:'观星',  lv:24,online:false,power:3320,role:'弓手',build:'主宰系 · 大符文 1 / 小符文 5',gear:['星轨长弓 · 史诗','鹰羽护腕 · 稀有','逐风胫甲 · 稀有','观测指环 · 精良']}
+  ];
+  function closeM2(){document.querySelectorAll('.wb-veil').forEach(v=>v.classList.remove('show'));}
+  function openFriends(){
+    const full=seats.every(s=>s.filled);
+    document.getElementById('friendRows').innerHTML=FRIENDS.map((f,i)=>`
+      <div class="wb-row"><span class="nm">${f.name}</span>
+        <span class="wb-tag">Lv.${f.lv} · 战力 ${f.power}</span>
+        <span class="wb-tag">${f.role}</span>
+        <span class="wb-tag ${f.online?'':'wb-off'}">${f.online?'在线':'离线'}</span>
+        <button class="wb-btn" ${full?'disabled':''} onclick="inviteFriend(${i})">${full?'房间已满':'邀请'}</button></div>`).join('');
+    document.getElementById('friendsModal').classList.add('show');
+  }
+  function inviteFriend(i){
+    const free=seats.findIndex(s=>!s.filled);
+    if(free<0){toast('房间已满');return;}
+    const f=FRIENDS[i];
+    seats[free]={filled:true,ready:false,name:f.name,lv:f.lv,power:f.power,
+      gear:f.gear,build:f.build,role:f.role,voice:'on',ai:false};
+    renderSeats();closeM2();toast('已向 '+f.name+' 发出邀请 · 对方已加入');
+    setTimeout(()=>{if(seats[free].filled){seats[free].ready=true;renderSeats();toast(f.name+' 已准备');}},650);
+  }
+  function openMember(i){
+    const s=seats[i];if(!s.filled)return;
+    const gear=(s.gear||[]).map(g=>'· '+g).join('<br>');
+    document.getElementById('memTitle').textContent=s.name+' · 成员信息';
+    document.getElementById('memBody').innerHTML=`
+      <div class="wb-kv">
+        <div class="k">玩家等级</div><div class="v">Lv.${s.lv||'—'}（展示用，不进战斗数值）</div>
+        <div class="k">战力</div><div class="v">${s.power||'—'}</div>
+        <div class="k">常玩职能</div><div class="v">${s.role||'—'}</div>
+        <div class="k">装备</div><div class="v">${gear||'—'}</div>
+        <div class="k">符文搭配</div><div class="v">${s.build||'—'}</div>
+        <div class="k">准备状态</div><div class="v">${s.ready?'已准备':'未准备'}</div>
+        <div class="k">席位类型</div><div class="v">${s.ai?'AI 补位':'真人玩家'}</div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        ${i===0?'<button class="wb-btn" onclick="quitRoom()">退出房间</button>'
+                :'<button class="wb-btn danger" onclick="kickMember('+i+');closeM2()">移出房间（房主）</button>'}
+      </div>`;
+    document.getElementById('memberModal').classList.add('show');
+  }
+  function kickMember(i){
+    const n=seats[i].name;
+    seats[i]={filled:false};
+    renderSeats();closeM2();toast('房主已将 '+n+' 移出房间 · 席位空出');
+  }
+  go(0);
+</script>
+</body>
+</html>

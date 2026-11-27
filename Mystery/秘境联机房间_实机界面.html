@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>《诡秘》秘境联机房间 · 界面示意</title>
+<style>
+  :root{
+    --gold:#c8b98f;
+    --gold-dim:#8f825f;
+    --gold-line:rgba(200,185,143,.45);
+    --ice:#a9c4d6;
+    --panel:rgba(14,16,20,.82);
+    --panel-2:rgba(20,23,28,.9);
+    --ink:#e8e2d4;
+    --ink-dim:#9a9488;
+    --ready:#7fd6a8;
+    --warn:#d9b26a;
+    --empty:rgba(255,255,255,.05);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:#050608;
+    color:var(--ink);
+    font-family:"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
+    overflow:hidden;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .frame{
+    position:relative;
+    width:min(96vw,calc(94vh * 16 / 9));
+    aspect-ratio:16/9;
+    background:url("assets/暗黑写实奇幻风格的动作游戏概念背景图_超宽横向构图_画面左侧_2026-11-22T06-38-29.png") center/cover no-repeat;
+    overflow:hidden;
+    box-shadow:0 0 0 1px #000,0 30px 80px rgba(0,0,0,.8);
+    user-select:none;
+  }
+  /* 上下暗角，压住水印并集中视线 */
+  .frame::before{
+    content:"";position:absolute;inset:0;
+    background:
+      linear-gradient(180deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,0) 22%,rgba(0,0,0,0) 68%,rgba(0,0,0,.78) 100%),
+      radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 30%,rgba(0,0,0,.55) 100%);
+    pointer-events:none;
+  }
+
+  /* ── 顶部栏 ── */
+  .topbar{
+    position:absolute;top:0;left:0;right:0;height:9%;
+    display:flex;align-items:center;padding:0 3.2%;
+    border-bottom:1px solid rgba(200,185,143,.18);
+    background:linear-gradient(180deg,rgba(0,0,0,.7),rgba(0,0,0,0));
+    z-index:4;
+  }
+  .back{
+    display:flex;align-items:center;gap:.5em;
+    color:var(--ink-dim);font-size:clamp(9px,1.05vw,15px);
+    cursor:pointer;transition:color .2s;
+  }
+  .back:hover{color:var(--gold)}
+  .back .chev{font-size:1.5em;line-height:0;transform:translateY(-1px)}
+  .top-sep{width:1px;height:42%;background:var(--gold-line);margin:0 2.2%}
+  .title{
+    font-family:"Songti SC","SimSun",serif;
+    letter-spacing:.22em;
+    font-size:clamp(13px,1.7vw,25px);
+    color:var(--ink);
+    text-shadow:0 2px 10px #000;
+  }
+  .title small{
+    display:block;font-family:inherit;letter-spacing:.12em;
+    font-size:.5em;color:var(--gold-dim);margin-top:.15em;
+  }
+  .top-right{margin-left:auto;display:flex;align-items:center;gap:1.8em}
+  .room-id{font-size:clamp(9px,1vw,14px);color:var(--ink-dim);letter-spacing:.08em}
+  .room-id b{color:var(--gold);font-weight:500}
+  .closet{
+    font-size:clamp(9px,1vw,14px);
+    border:1px solid var(--gold-line);padding:.42em 1.1em;
+    color:var(--ink-dim);letter-spacing:.08em;cursor:pointer;
+    background:rgba(0,0,0,.3);transition:.2s;
+  }
+  .closet:hover{color:var(--gold);border-color:var(--gold)}
+
+  /* ── 中部：席位区 ── */
+  .stage{
+    position:absolute;top:9%;bottom:22%;left:0;right:0;
+    display:flex;flex-direction:column;align-items:center;
+    padding:2.4% 0 0;z-index:3;
+  }
+  .stage-head{text-align:center;margin-bottom:1.4%}
+  .stage-head h2{
+    font-family:"Songti SC","SimSun",serif;
+    font-weight:400;letter-spacing:.35em;
+    font-size:clamp(12px,1.5vw,22px);color:var(--ink);
+  }
+  .stage-head p{
+    margin-top:.5em;font-size:clamp(8px,.92vw,13px);
+    color:var(--ink-dim);letter-spacing:.14em;
+  }
+  .slots{
+    width:76%;display:grid;grid-template-columns:repeat(4,1fr);
+    gap:1.5%;height:63%;
+  }
+  .slot{
+    position:relative;
+    background:var(--panel);
+    border:1px solid rgba(200,185,143,.22);
+    display:flex;flex-direction:column;align-items:center;
+    padding:6% 4% 5%;
+    overflow:hidden;
+    transition:border-color .25s,background .25s,transform .25s;
+  }
+  /* 四角装饰 */
+  .slot::before,.slot::after{
+    content:"";position:absolute;width:12px;height:12px;
+    border-color:var(--gold-dim);border-style:solid;opacity:.55;
+  }
+  .slot::before{top:5px;left:5px;border-width:1px 0 0 1px}
+  .slot::after{bottom:5px;right:5px;border-width:0 1px 1px 0}
+  .slot.filled{border-color:var(--gold-line);background:linear-gradient(180deg,rgba(28,30,34,.92),rgba(10,12,15,.92))}
+  .slot.filled:hover{border-color:var(--gold);transform:translateY(-3px)}
+  .slot-num{
+    position:absolute;top:7%;left:8%;
+    font-family:"Songti SC","SimSun",serif;
+    font-size:clamp(10px,1.15vw,17px);color:var(--gold-dim);letter-spacing:.05em;
+  }
+  .host-tag{
+    position:absolute;top:7%;right:7%;
+    font-size:clamp(7px,.72vw,10px);letter-spacing:.1em;
+    color:#0e1014;background:var(--gold);
+    padding:.28em .6em;
+  }
+  .portrait{
+    width:62%;aspect-ratio:1/1;margin:8% 0 6%;
+    border:1px solid var(--gold-line);
+    background:radial-gradient(circle at 50% 35%,#2b2f36,#0d0f12 72%);
+    display:flex;align-items:center;justify-content:center;
+    position:relative;overflow:hidden;
+  }
+  .portrait svg{width:58%;height:58%;fill:none;stroke:var(--ice);stroke-width:5;opacity:.85}
+  .slot.empty .portrait{
+    border-style:dashed;border-color:rgba(255,255,255,.18);
+    background:rgba(255,255,255,.025);cursor:pointer;
+  }
+  .slot.empty .portrait svg{stroke:rgba(255,255,255,.22);width:34%;height:34%}
+  .slot.empty .portrait:hover{border-color:var(--gold-dim);background:rgba(200,185,143,.05)}
+  .slot.empty .portrait:hover svg{stroke:var(--gold-dim)}
+  .pname{
+    font-size:clamp(10px,1.12vw,16px);letter-spacing:.1em;color:var(--ink);
+    text-align:center;white-space:nowrap;
+  }
+  .prole{
+    margin-top:.7em;font-size:clamp(8px,.85vw,12px);
+    color:var(--ice);letter-spacing:.14em;
+  }
+  .slot.empty .pname{color:var(--ink-dim)}
+  .slot.empty .prole{color:rgba(255,255,255,.28)}
+  .status{
+    margin-top:auto;width:100%;text-align:center;
+    padding:.6em 0;font-size:clamp(8px,.9vw,13px);
+    letter-spacing:.16em;
+    border-top:1px solid rgba(200,185,143,.16);
+  }
+  .status.ready{color:var(--ready)}
+  .status.wait{color:var(--ink-dim)}
+  .status .dot{display:inline-block;width:.5em;height:.5em;border-radius:50%;margin-right:.6em;vertical-align:middle}
+  .status.ready .dot{background:var(--ready);box-shadow:0 0 8px var(--ready)}
+  .status.wait .dot{background:var(--ink-dim)}
+  /* 底部渐变遮水印 */
+  .fade{
+    position:absolute;left:0;right:0;bottom:0;height:20%;
+    background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.9) 62%);
+    z-index:2;pointer-events:none;
+  }
+
+  /* ── 底部控制栏 ── */
+  .bottom{
+    position:absolute;bottom:0;left:0;right:0;height:22%;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:0 3.6%;z-index:5;gap:2%;
+  }
+  .info .req{
+    font-family:"Songti SC","SimSun",serif;
+    font-size:clamp(11px,1.3vw,19px);letter-spacing:.14em;color:var(--ink);
+  }
+  .info .req b{color:var(--gold);font-weight:400}
+  .info .desc{
+    margin-top:.7em;font-size:clamp(8px,.92vw,13px);
+    color:var(--ink-dim);letter-spacing:.08em;line-height:1.6;
+  }
+  .countdown{
+    display:inline-flex;align-items:center;gap:.5em;
+    color:var(--warn);font-variant-numeric:tabular-nums;
+  }
+  .acts{display:flex;align-items:center;gap:1.1em}
+  .btn{
+    min-width:8.5em;padding:.85em 1.6em;
+    font-size:clamp(9px,1.02vw,15px);letter-spacing:.16em;
+    background:transparent;color:var(--ink-dim);
+    border:1px solid var(--gold-line);
+    cursor:pointer;transition:.2s;white-space:nowrap;
+  }
+  .btn:hover{color:var(--gold);border-color:var(--gold)}
+  .btn.primary{
+    background:linear-gradient(180deg,#c8b98f,#9c8c62);
+    color:#0e1014;border-color:var(--gold);font-weight:600;
+  }
+  .btn.primary:hover{filter:brightness(1.12)}
+  .btn.primary:disabled{
+    background:rgba(255,255,255,.04);color:rgba(255,255,255,.28);
+    border-color:rgba(255,255,255,.14);cursor:not-allowed;font-weight:400;
+  }
+  .hint{
+    position:absolute;bottom:1%;left:0;right:0;text-align:center;
+    font-size:clamp(7px,.78vw,11px);color:rgba(255,255,255,.3);letter-spacing:.1em;z-index:6;
+  }
+
+  /* ── 提示浮层 ── */
+  .toast{
+    position:absolute;top:13%;left:50%;transform:translateX(-50%) translateY(-10px);
+    background:rgba(10,12,15,.94);border:1px solid var(--gold-line);
+    padding:.8em 1.8em;font-size:clamp(9px,1vw,14px);letter-spacing:.1em;
+    color:var(--gold);opacity:0;pointer-events:none;transition:.35s;z-index:9;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .veil{
+    position:absolute;inset:0;background:rgba(0,0,0,.72);
+    display:flex;align-items:center;justify-content:center;
+    opacity:0;pointer-events:none;transition:.4s;z-index:10;
+  }
+  .veil.show{opacity:1;pointer-events:auto}
+  .card{
+    width:46%;background:var(--panel-2);border:1px solid var(--gold-line);
+    padding:5% 5% 4%;text-align:center;position:relative;
+  }
+  .card h3{
+    font-family:"Songti SC","SimSun",serif;font-weight:400;
+    font-size:clamp(15px,2vw,29px);letter-spacing:.3em;color:var(--gold);
+  }
+  .card p{
+    margin:1.6em 0 .4em;font-size:clamp(9px,1vw,14px);
+    color:var(--ink-dim);line-height:2;letter-spacing:.08em;
+  }
+  .card .next{color:var(--ink);letter-spacing:.14em}
+
+  /* 成员管理浮层：好友列表 / 队友详情 / 剔除与退队 */
+  .wb-veil{position:absolute;inset:0;z-index:30;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.74)}
+  .wb-veil.show{display:flex}
+  .wb-card{width:min(580px,88%);max-height:82%;overflow:auto;background:#14161c;border:1px solid rgba(200,185,143,.45);border-radius:10px;padding:16px 20px;color:#e8e2d4;font-size:clamp(10px,1vw,14px)}
+  .wb-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(200,185,143,.25);padding-bottom:9px;margin-bottom:11px}
+  .wb-head h3{font-size:clamp(13px,1.4vw,20px);font-weight:500;letter-spacing:.1em;color:#c8b98f}
+  .wb-x{cursor:pointer;color:#9a9488;font-size:20px;line-height:1}
+  .wb-row{display:flex;align-items:center;gap:9px;padding:8px 8px;border-bottom:1px solid rgba(255,255,255,.07);flex-wrap:wrap}
+  .wb-row .nm{flex:1;min-width:96px;color:#e8e2d4}
+  .wb-tag{color:#9a9488;font-size:.9em}
+  .wb-off{color:#6f6a60}
+  .wb-btn{background:#2a2e38;color:#e8e2d4;border:1px solid rgba(200,185,143,.4);border-radius:5px;padding:5px 11px;cursor:pointer;font-size:.92em;white-space:nowrap}
+  .wb-btn:hover{background:#3a3f4b}
+  .wb-btn.danger{border-color:#c96a5a;color:#e8b0a6}
+  .wb-btn:disabled{opacity:.4;cursor:not-allowed}
+  .wb-kv{display:grid;grid-template-columns:88px 1fr;gap:5px 12px;margin-bottom:13px}
+  .wb-kv .k{color:#9a9488}
+  .wb-kv .v{color:#e8e2d4;line-height:1.65}
+  .wb-note{color:#9a9488;font-size:.9em;line-height:1.75;margin-top:10px}
+  .wb-more{text-align:right;color:#c8b98f;font-size:.85em;margin-top:5px;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="frame" id="frame">
+
+  <!-- 顶部 -->
+  <div class="topbar">
+    <div class="back" onclick="toast('返回秘境列表（示意）')"><span class="chev">‹</span> 返回</div>
+    <div class="top-sep"></div>
+    <div class="title">混沌灵域<small>THE CHAOS DOMAIN · 秘境联机</small></div>
+    <div class="top-right">
+      <div class="room-id">房间号 <b>#7F3A21</b></div>
+      <div class="closet" onclick="toast('外观 / 形象设置（示意）')">形象</div>
+    </div>
+  </div>
+
+  <!-- 席位区 -->
+  <div class="stage">
+    <div class="stage-head">
+      <h2>秘境集结</h2>
+      <p>满 4 人且全员准备后，由房主开始挑战</p>
+    </div>
+    <div class="slots" id="slots"></div>
+  </div>
+
+  <div class="fade"></div>
+
+  <!-- 底部控制 -->
+  <div class="bottom">
+    <div class="info">
+      <div class="req">当前 <b id="cnt">1</b> / 4 人　·　已准备 <b id="rdy">1</b> / 4</div>
+      <div class="desc">房间剩余时间 <span class="countdown" id="cd">04:59</span>　·　超时未开局将自动解散</div>
+    </div>
+    <div class="acts">
+      <button class="btn" onclick="openFriends()">邀请好友</button>
+      <button class="btn" onclick="leaveRoom()">退出房间</button>
+      <button class="btn" id="readyBtn" onclick="toggleReady()">准备</button>
+      <button class="btn primary" id="startBtn" disabled onclick="startGame()">开始挑战</button>
+    </div>
+  </div>
+
+  <!-- 好友列表：邀请来源是好友，不是队友 -->
+  <div class="wb-veil" id="friendsModal">
+    <div class="wb-card">
+      <div class="wb-head"><h3>好友列表 · 选择要邀请的人</h3><span class="wb-x" onclick="closeM2()">×</span></div>
+      <div id="friendRows"></div>
+      <p class="wb-note">邀请来源是好友列表：先选人，再发邀请，对方接受后占一个空席。离线好友也能邀请，上线后收到。房间满 4 人时邀请按钮置灰。PC 用鼠标点选、移动端用点按，两端房间与好友数据互通。</p>
+    </div>
+  </div>
+
+  <!-- 队友详情：等级 / 装备 / 战力 / 搭配 -->
+  <div class="wb-veil" id="memberModal">
+    <div class="wb-card">
+      <div class="wb-head"><h3 id="memTitle">成员信息</h3><span class="wb-x" onclick="closeM2()">×</span></div>
+      <div id="memBody"></div>
+      <p class="wb-note">剔除由房主单方决定，不需要投票；成员本人随时可自行退队。席位空出后回到空位，可由好友或 AI 补入，退出者的准备状态一并清空。房主退出后的房主归属按正文房间规则裁定。</p>
+    </div>
+  </div>
+
+  <div class="hint">界面示意 · 非游戏实际画面　|　PC 与移动端多端互通　|　点击已入队席位查看信息，点击空位模拟加入</div>
+  <div class="toast" id="toast"></div>
+
+  <!-- 开局浮层 -->
+  <div class="veil" id="veil">
+    <div class="card">
+      <h3>进入选角</h3>
+      <p>4 名玩家已从角色池选定不重复角色<br>
+      <span class="next">下一步：备战调整（1 分钟，可改符文与武器流派）</span><br>
+      随后正式进入战斗</p>
+      <button class="btn" style="margin-top:1.6em" onclick="closeVeil()">返回房间</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // 职业图标（极简线稿）
+  const ICON = {
+    bow:'<svg viewBox="0 0 24 24"><path d="M5 3c8 2 11 8 8 15M5 3c-2 8 1 14 8 15M5 3l0 15M13 18l6 3M13 18l-4 3"/></svg>',
+    sword:'<svg viewBox="0 0 24 24"><path d="M14 3l7 0-9 9M12 12l-7 7M4 16l4 4M3 21l3-3"/></svg>',
+    staff:'<svg viewBox="0 0 24 24"><path d="M12 21V8M12 8a4 4 0 1 1 0-5 4 4 0 0 1 0 5zM6 5l2 1M18 5l-2 1"/></svg>',
+    shield:'<svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 8-8 11-4.5-3-8-6-8-11V5z"/></svg>',
+    plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>'
+  };
+  const roles = ['弓手 · 织影','重装 · 镇岳','术士 · 引雷','医师 · 回春'];
+  let slots = [
+    {filled:true, host:true,  ready:true,  name:'夜行客', role:roles[0], icon:'bow',
+     lv:28, power:4120, build:'精密系 · 大符文 1 / 小符文 5',
+     gear:['霜蚀长弓 · 传说','追影护腕 · 史诗','风行胫甲 · 史诗','鹰眼指环 · 精良']},
+    {filled:false,host:false, ready:false, name:'', role:'', icon:''},
+    {filled:false,host:false, ready:false, name:'', role:'', icon:''},
+    {filled:false,host:false, ready:false, name:'', role:'', icon:''}
+  ];
+  const names = ['拾荒者','孤鸿','山鬼','无咎','白刃','观星'];
+  const icons = ['sword','staff','shield','bow'];
+
+  function render(){
+    const box = document.getElementById('slots');
+    box.innerHTML = slots.map((s,i)=>{
+      if(!s.filled){
+        return `<div class="slot empty" onclick="join(${i})">
+          <div class="slot-num">0${i+1}</div>
+          <div class="portrait">${ICON.plus}</div>
+          <div class="pname">等待玩家加入</div>
+          <div class="prole">空位</div>
+          <div class="status wait"><span class="dot"></span>未加入</div>
+        </div>`;
+      }
+      return `<div class="slot filled" onclick="openMember(${i})">
+        ${s.host?'<div class="host-tag">房主</div>':''}
+        <div class="slot-num">0${i+1}</div>
+        <div class="portrait">${ICON[s.icon]}</div>
+        <div class="pname">${s.name}</div>
+        <div class="prole">${s.role}</div>
+        <div class="status ${s.ready?'ready':'wait'}"><span class="dot"></span>${s.ready?'已准备':'未准备'}</div>
+        <div class="wb-more">查看信息 ›</div>
+      </div>`;
+    }).join('');
+    const c = slots.filter(s=>s.filled).length;
+    const r = slots.filter(s=>s.filled && s.ready).length;
+    document.getElementById('cnt').textContent = c;
+    document.getElementById('rdy').textContent = r;
+    const readyBtn = document.getElementById('readyBtn');
+    readyBtn.textContent = slots[0].ready ? '取消准备' : '准备';
+    document.getElementById('startBtn').disabled = !(c===4 && r===4);
+  }
+
+  function join(i, data){
+    if(slots[i].filled) return;
+    const n = data ? data.name : names[i];
+    slots[i] = {filled:true,host:false,ready:false,name:n,
+      role:data?data.role:roles[i], icon:data?data.icon:icons[i],
+      lv:data?data.lv:(12+i*5), power:data?data.power:(1800+i*430),
+      build:data?data.build:'未配置符文',
+      gear:data?data.gear:['制式武器 · 普通','制式护腕 · 普通','制式胫甲 · 普通','制式指环 · 普通']};
+    render();toast(n+' 加入了房间');
+    // 模拟该玩家准备
+    setTimeout(()=>{ if(slots[i].filled){slots[i].ready=true;render();toast(n+' 已准备');}},700);
+  }
+  function toggleReady(){
+    slots[0].ready=!slots[0].ready;render();
+    toast(slots[0].ready?'你已准备':'你取消了准备');
+  }
+  function startGame(){ document.getElementById('veil').classList.add('show'); }
+  function closeVeil(){ document.getElementById('veil').classList.remove('show'); }
+
+  let t=299;
+  setInterval(()=>{
+    if(t<=0)return;t--;
+    const m=String(Math.floor(t/60)).padStart(2,'0'),s=String(t%60).padStart(2,'0');
+    document.getElementById('cd').textContent=m+':'+s;
+  },1000);
+
+  let tt;
+  function toast(msg){
+    const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');
+    clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('show'),1900);
+  }
+
+  /* 成员管理：好友列表 / 队友详情 / 房主剔除 / 自行退队 */
+  const FRIENDS=[
+    {name:'拾荒者',lv:26,role:'重装 · 镇岳',icon:'shield',online:true, power:3860,build:'坚韧系 · 大符文 1 / 小符文 5',gear:['裂岩巨盾 · 史诗','壁垒胸甲 · 史诗','山纹护腿 · 精良','铁誓指环 · 精良']},
+    {name:'孤鸿',  lv:19,role:'刺杀 · 影刃',icon:'sword', online:true, power:2740,build:'精密系 · 大符文 1 / 小符文 4',gear:['无声短刃 · 稀有','夜行披风 · 稀有','轻步软靴 · 精良','雾隐指环 · 普通']},
+    {name:'山鬼',  lv:30,role:'重装 · 镇岳',icon:'shield',online:true, power:4510,build:'坚韧系 · 大符文 2 / 小符文 5',gear:['古神残甲 · 传说','崩山护腕 · 史诗','不动胫甲 · 史诗','磐石指环 · 史诗']},
+    {name:'无咎',  lv:22,role:'支援 · 回春',icon:'staff', online:false,power:3080,build:'调和系 · 大符文 1 / 小符文 5',gear:['晨露法杖 · 史诗','祷言法袍 · 稀有','静行靴 · 精良','愈光指环 · 精良']},
+    {name:'白刃',  lv:14,role:'术士 · 引雷',icon:'staff', online:true, power:1960,build:'启迪系 · 大符文 1 / 小符文 3',gear:['雷纹法杖 · 稀有','导电护腕 · 普通','学徒长袍 · 普通','火花指环 · 普通']},
+    {name:'观星',  lv:24,role:'弓手 · 织影',icon:'bow',   online:false,power:3320,build:'主宰系 · 大符文 1 / 小符文 5',gear:['星轨长弓 · 史诗','鹰羽护腕 · 稀有','逐风胫甲 · 稀有','观测指环 · 精良']}
+  ];
+  function closeM2(){document.querySelectorAll('.wb-veil').forEach(v=>v.classList.remove('show'));}
+  function openFriends(){
+    const full=slots.every(s=>s.filled);
+    document.getElementById('friendRows').innerHTML=FRIENDS.map((f,i)=>`
+      <div class="wb-row"><span class="nm">${f.name}</span>
+        <span class="wb-tag">Lv.${f.lv} · 战力 ${f.power}</span>
+        <span class="wb-tag">${f.role}</span>
+        <span class="wb-tag ${f.online?'':'wb-off'}">${f.online?'在线':'离线'}</span>
+        <button class="wb-btn" ${full?'disabled':''} onclick="inviteFriend(${i})">${full?'房间已满':'邀请'}</button></div>`).join('');
+    document.getElementById('friendsModal').classList.add('show');
+  }
+  function inviteFriend(i){
+    const free=slots.findIndex(s=>!s.filled);
+    if(free<0){toast('房间已满');return;}
+    join(free,FRIENDS[i]);
+    closeM2();toast('已向 '+FRIENDS[i].name+' 发出邀请 · 对方已加入');
+  }
+  function openMember(i){
+    const s=slots[i];if(!s.filled)return;
+    const gear=(s.gear||[]).map(g=>'· '+g).join('<br>');
+    document.getElementById('memTitle').textContent=s.name+' · 成员信息';
+    document.getElementById('memBody').innerHTML=`
+      <div class="wb-kv">
+        <div class="k">玩家等级</div><div class="v">Lv.${s.lv||'—'}（展示用，不进战斗数值）</div>
+        <div class="k">战力</div><div class="v">${s.power||'—'}</div>
+        <div class="k">职能</div><div class="v">${s.role||'—'}</div>
+        <div class="k">装备</div><div class="v">${gear||'—'}</div>
+        <div class="k">符文搭配</div><div class="v">${s.build||'—'}</div>
+        <div class="k">准备状态</div><div class="v">${s.ready?'已准备':'未准备'}</div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        ${i===0?'<button class="wb-btn" onclick="leaveRoom();closeM2()">退出房间</button>'
+                :'<button class="wb-btn danger" onclick="kickMember('+i+');closeM2()">移出房间（房主）</button>'}
+      </div>`;
+    document.getElementById('memberModal').classList.add('show');
+  }
+  function kickMember(i){
+    const n=slots[i].name;
+    slots[i]={filled:false,host:false,ready:false,name:'',role:'',icon:''};
+    render();closeM2();toast('房主已将 '+n+' 移出房间 · 席位空出');
+  }
+  function leaveRoom(){
+    slots[0]={filled:false,host:false,ready:false,name:'',role:'',icon:''};
+    render();closeM2();toast('已退出房间 · 席位空出，准备状态清空');
+  }
+  render();
+</script>
+</body>
+</html>
