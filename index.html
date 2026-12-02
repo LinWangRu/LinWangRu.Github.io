@@ -508,7 +508,7 @@ function switchChar(name){
     </div>
 </article>
 
-            <!-- 诡秘 / 4 人共斗 ARPG · 深渊秘境玩法战斗案 (战斗 + 系统策划) -->
+            <!-- 诡秘 / 4 人共斗 ARPG · 深渊秘境功能策划案 (战斗 + 系统策划) -->
             <article class="project-card bg-white rounded-2xl p-8 shadow-md border-2 border-purple-100 relative overflow-hidden">
                 <div class="absolute top-0 right-0 bg-gradient-to-l from-purple-500 to-fuchsia-500 text-white px-4 py-1 text-xs font-bold rounded-bl-lg">
                     战斗策划 · 系统策划
@@ -519,8 +519,8 @@ function switchChar(name){
                     <div class="flex-1">
                         <div class="flex flex-col md:flex-row justify-between items-start md:items-center">
                             <div>
-                                <h4 class="text-2xl font-bold text-gray-900 mb-1">诡秘（4 人共斗 ARPG · 深渊秘境玩法战斗案）</h4>
-                                <p class="text-gray-600">原创 4 人真人 PvE 共斗 ARPG：韧性破坏 → 虚弱 → 处决的协同循环，破坏怪物部位切换状态的弱点机制，五职业跨池选角；含四档难度、完整配置表与实机界面图文</p>
+                                <h4 class="text-2xl font-bold text-gray-900 mb-1">诡秘（4 人共斗 ARPG · 深渊秘境功能策划案）</h4>
+                                <p class="text-gray-600">原创 4 人真人 PvE 共斗 ARPG：韧性破坏 → 虚弱 → 处决的协同循环，破坏怪物部位切换状态的弱点机制；深渊秘境按赛季制运转，通关攒贡献开宝箱、按最快用时竞速上榜。含四档难度、六章体例与全流程实机界面</p>
                             </div>
                             <span class="mt-2 md:mt-0 px-3 py-1 bg-purple-100 text-purple-600 rounded-full text-sm">2026.11 · 独立设计</span>
                         </div>
@@ -533,7 +533,7 @@ function switchChar(name){
                     <span class="tag px-3 py-1 bg-indigo-50 text-indigo-600 rounded text-xs font-medium">5 职业跨池选角</span>
                     <span class="tag px-3 py-1 bg-amber-50 text-amber-700 rounded text-xs font-medium">武器 · 符文 · 装备构筑</span>
                     <span class="tag px-3 py-1 bg-green-50 text-green-600 rounded text-xs font-medium">四档难度 + 怪物分级</span>
-                    <span class="tag px-3 py-1 bg-rose-50 text-rose-600 rounded text-xs font-medium">配置表驱动</span>
+                    <span class="tag px-3 py-1 bg-rose-50 text-rose-600 rounded text-xs font-medium">赛季制 · 贡献宝箱 · 竞速榜</span>
                 </div>
 
                 <div class="bg-gray-50 rounded-lg p-4 mb-4">
@@ -541,53 +541,22 @@ function switchChar(name){
                     <ul class="list-disc list-inside text-gray-600 space-y-1 text-sm">
                         <li><strong>① 处决协同循环</strong>：靠打韧性进入虚弱、靠虚弱窗口多人处决；处决按参与人数给伤害，但「按处决键」本身不记贡献——区分按键行为与实际战斗贡献，避免抢键</li>
                         <li><strong>② 弱点机制</strong>：玩家在实际战斗中可以针对性地破坏怪物身上的部位，让怪物的状态发生短暂或永久的改变，从而达成特定的战术配合；破坏哪一块、什么时候破坏，由队伍自己决定。弱点还把怪物生态和世界观带进战斗——魔龙吐息前用双角吸雷电、骑士的力量来自魔马，招式演出和怪物档案把因果交代清楚，玩家自己就能判断该打哪里</li>
-                        <li><strong>③ 角色构筑与长线养成</strong>：武器决定招式组（动作需要看得见的释放载体），符文 3 大 15 小用魔力锁绑同系、防纯堆数值，装备鼓励四件套（2/4 件套效果作长线抓手）但允许散件，并给出金装获取量的控制口径</li>
+                        <li><strong>③ 角色构筑与长线养成</strong>：每个角色固定一件武器，招式组跟着武器走，只有武器被动可以自选；符文与装备沿用既定配置，备战时套预设即可。符文 3 大 15 小用魔力锁绑同系、防纯堆数值，装备鼓励四件套（2/4 件套效果作长线抓手）但允许散件，并给出金装获取量的控制口径</li>
                         <li><strong>④ 难度与怪物分级</strong>：简单 / 普通 / 困难 / 地狱四档——数值提升、部分招式升级、解锁新招；怪物分凡躯 / 魔裔 / 古神 / 神话，最终档为神话。难度不改判定规则，低档练的手感高档照样成立</li>
-                        <li><strong>⑤ 文档体例（v2.00 重构）</strong>：按评审意见改为规则先行，全文依「战斗规则 → 战斗玩法 → 界面与交互 → 配置与数据 → 数值与参数 → 约束与边界」展开，公式与不可协商边界统一后置；正文约 2.7 万字、29 张表、15 张界面图，硬规则红字、举例绿字、注解蓝字、待定紫框</li>
+                        <li><strong>⑤ 赛季制与长线目标</strong>：秘境按赛季运转，通关按难度拿固定一档单场奖励，本场贡献累计到赛季宝箱（五档），竞速榜按各难度个人最快用时排序、同场并列、赛季末按档发到邮箱。贡献只按难度基础值乘单次表现系数算，不按输出排名</li>
+                        <li><strong>⑥ 文档体例</strong>：全文六章「项目基础 → 战斗规则 → 战斗玩法 → 深渊秘境玩法 → 界面交互 → 约束与未采纳方案」，规则先行、表现层不新增规则；硬规则红字、举例绿字、注解蓝字、待定紫框，界面图文按实际画面逐处对应</li>
                     </ul>
                 </div>
 
                 <div class="bg-purple-50 border border-purple-200 rounded-lg p-3 mb-4">
                     <p class="text-xs text-purple-700 leading-relaxed">
-                        <strong>交付说明（v2.00）：</strong>① 本案锁定 4 人秘境联机共斗，面向 PC 与移动端多端互通，判定由服务器统一裁定；② 帧数据 / 伤害数值等按本案 60fps 口径留待配置表与实机调参填写，未编造数值；③ 配置表由字段字典收口，界面补齐好友邀请、队友详情、房主剔除与自行退队；④ 下方角色与首领为独立样例交付，正文只写规则与结构、不重复其内容。
+                        <strong>交付说明：</strong>① 本案锁定 4 人秘境联机共斗，面向 PC 与移动端多端互通，判定由服务器统一裁定；② 帧数据 / 伤害数值按 60fps 口径留待实机调参填写，未编造数值；③ 房间支持等级要求、快速加入开关与通关门槛设置，关闭快速加入后只靠房间号进入；④ 全流程实机界面覆盖玩法入口、大厅、集结、选角、备战、战斗与结算，可直接交互演示。
                     </p>
-                </div>
-
-                <!-- 角色 / 首领样例（子模块） -->
-                <div class="bg-gray-50 rounded-lg p-4 mb-4 border border-gray-200">
-                    <h5 class="font-semibold text-gray-800 mb-3 flex items-center gap-2">
-                        <span class="text-base">🎯</span>
-                        <span>样例交付：角色设计 + 首领设计</span>
-                    </h5>
-                    <div class="space-y-3">
-                        <div class="bg-white rounded-lg border border-purple-100 p-3">
-                            <div class="font-semibold text-purple-700 text-sm mb-1">阿兹努 · 角色设计示例（射击 / 秘法）</div>
-                            <p class="text-xs text-gray-600 mb-2">以塔罗牌为武器，圣杯 / 圣剑 / 星币 / 权杖四系小阿卡那招式 + 洗牌 / 天选之人 / 命运的谢礼；附三武器基础数值表、技能有无与效果表、帧与镜头列项表（3 张数据表，另附字段字典 / 字段说明 / 编号规则）。</p>
-                            <div class="flex gap-2 flex-wrap">
-                                <a href="Mystery/%E9%98%BF%E5%85%B9%E5%8A%AA%E8%A7%92%E8%89%B2%E8%AE%BE%E8%AE%A1.txt" target="_blank"
-                                   class="inline-flex items-center gap-1 px-2.5 py-1 bg-purple-600 text-white rounded text-xs font-medium hover:bg-purple-700 transition">阅读角色原案</a>
-                                <a href="Mystery/%E9%98%BF%E5%85%B9%E5%8A%AA%E8%A7%92%E8%89%B2%E9%85%8D%E7%BD%AE%E8%A1%A8.xlsx" download
-                                   class="inline-flex items-center gap-1 px-2.5 py-1 bg-purple-600 text-white rounded text-xs font-medium hover:bg-purple-700 transition">下载角色配置表（含字段字典）</a>
-                            </div>
-                        </div>
-                        <div class="bg-white rounded-lg border border-fuchsia-100 p-3">
-                            <div class="font-semibold text-fuchsia-700 text-sm mb-1">魔龙尼德霍格 · 首领设计示例（地狱 / 神话）</div>
-                            <p class="text-xs text-gray-600 mb-2">按血量换招式池的阶段划分、每次出招前跑一遍的招式选择规则、互斥的动作状态，以及事件触发表四层；10 招招式表（雷鸣弹 / 吐息 / 咆哮 / 雷击 / 天雷缭乱等），犄角不可再生 + 尾晶可再生的弱点体系；附战斗规则关系图、怪物形象示意与招式配置表（含字段字典）。</p>
-                            <div class="flex gap-2 flex-wrap">
-                                <a href="Mystery/%E9%AD%94%E9%BE%99%E5%B0%BC%E5%BE%B7%E9%9C%8D%E6%A0%BC_%E7%8A%B6%E6%80%81%E6%9C%BA.html" target="_blank"
-                                   class="inline-flex items-center gap-1 px-2.5 py-1 bg-fuchsia-600 text-white rounded text-xs font-medium hover:bg-fuchsia-700 transition">查看战斗规则关系图</a>
-                                <a href="Mystery/%E9%AD%94%E9%BE%99%E5%B0%BC%E5%BE%B7%E9%9C%8D%E6%A0%BC_%E7%A4%BA%E6%84%8F%E5%9B%BE.png" target="_blank"
-                                   class="inline-flex items-center gap-1 px-2.5 py-1 bg-fuchsia-600 text-white rounded text-xs font-medium hover:bg-fuchsia-700 transition">查看怪物形象</a>
-                                <a href="Mystery/%E9%AD%94%E9%BE%99%E5%B0%BC%E5%BE%B7%E9%9C%8D%E6%A0%BC_%E9%85%8D%E7%BD%AE%E8%A1%A8.xlsx" download
-                                   class="inline-flex items-center gap-1 px-2.5 py-1 bg-fuchsia-600 text-white rounded text-xs font-medium hover:bg-fuchsia-700 transition">下载招式配置表（含字段字典）</a>
-                            </div>
-                        </div>
-                    </div>
                 </div>
 
                 <div class="bg-purple-50 border border-purple-200 rounded-lg p-3 mb-4">
                     <p class="text-xs text-purple-700 leading-relaxed">
-                        <strong>实机界面（v2.00 补漏）：</strong>房间成员管理已补齐好友列表邀请、队友详情、房主剔除与成员自行退队；下列两份可直接交互的界面与正文规则一致。
+                        <strong>全流程实机界面：</strong>从玩法入口、秘境大厅、创建房间、队伍集结、选角、备战到战斗与结算逐屏可点，可直接交互演示；离线好友不显示邀请按钮，备战确认后自动推进到战斗。
                     </p>
                     <div class="flex gap-2 flex-wrap mt-2">
                         <a href="Mystery/%E7%A7%98%E5%A2%83%E8%81%94%E6%9C%BA%E6%88%BF%E9%97%B4_%E5%AE%9E%E6%9C%BA%E7%95%8C%E9%9D%A2.html" target="_blank"
@@ -598,10 +567,10 @@ function switchChar(name){
                 </div>
 
                 <div class="flex gap-3 flex-wrap">
-                    <a href="Mystery/%E3%80%8A%E8%AF%A1%E7%A7%98%E3%80%8B%E6%88%98%E6%96%97%E7%B3%BB%E7%BB%9F%E8%AE%BE%E8%AE%A1_v2.00.docx" download
+                    <a href="Mystery/%E3%80%8A%E8%AF%A1%E7%A7%98%E3%80%8B-%E6%B7%B1%E6%B8%8A%E7%A7%98%E5%A2%83%E5%8A%9F%E8%83%BD%E7%AD%96%E5%88%92%E6%A1%88.docx" download
                        class="inline-flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition text-sm font-medium">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                        下载战斗系统设计（v2.00）
+                        下载深渊秘境功能策划案
                     </a>
                 </div>
             </article>

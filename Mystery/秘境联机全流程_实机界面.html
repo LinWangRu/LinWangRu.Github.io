@@ -36,7 +36,7 @@
     border-bottom:1px solid rgba(200,185,143,.18);
   }
   .step{
-    padding:0 2.2%;font-size:clamp(8px,.92vw,13px);letter-spacing:.14em;
+    padding:0 1.2%;font-size:clamp(7px,.8vw,11px);letter-spacing:.1em;
     color:rgba(255,255,255,.32);position:relative;white-space:nowrap;
   }
   .step::after{content:"›";position:absolute;right:-.7em;color:rgba(200,185,143,.3)}
@@ -81,6 +81,7 @@
   .status{margin-top:0;width:100%;text-align:center;padding:.55em 0;font-size:clamp(8px,.88vw,12px);letter-spacing:.14em;border-top:1px solid rgba(200,185,143,.14);flex:none}
   .status.ready{color:var(--ready)} .status.wait{color:var(--ink-dim)}
   .status .dot{display:inline-block;width:.48em;height:.48em;border-radius:50%;margin-right:.55em;vertical-align:middle}
+  .pcard .status{cursor:pointer}
   .status.ready .dot{background:var(--ready);box-shadow:0 0 8px var(--ready)} .status.wait .dot{background:var(--ink-dim)}
   /* 玩家等级角标 */
   .lv{position:absolute;top:6%;left:8%;font-size:clamp(8px,.82vw,12px);letter-spacing:.02em;color:var(--gold);
@@ -106,7 +107,7 @@
   .btn.quit:hover{color:#e6a08e;border-color:#c98a7a}
   /* 标题右侧的小号召集按钮 */
   .btn.mini{padding:.45em 1em;font-size:clamp(8px,.85vw,12px);min-width:0;letter-spacing:.1em}
-  /* 左下角语音条：团队发言 + 键盘 + 麦克风 */
+  /* 左下角语音条：打字 + 麦克风 */
   .voicebar{display:flex;align-items:center;gap:.5em;margin-top:.9em}
   .voicebar .vb{display:flex;align-items:center;gap:.55em;padding:.45em .85em;cursor:pointer;
     background:rgba(0,0,0,.5);border:1px solid var(--gold-line);color:var(--ink);
@@ -123,8 +124,8 @@
   /* ── 大厅召集弹窗 ── */
   .modal{position:absolute;inset:0;background:rgba(0,0,0,.78);z-index:20;display:none;align-items:center;justify-content:center}
   .modal.show{display:flex}
-  .m-panel{width:66%;max-height:88%;overflow:auto;background:var(--panel-2);border:1px solid var(--gold-line);padding:2.4% 3%;box-shadow:0 20px 60px #000}
-  .m-head{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(200,185,143,.2);padding-bottom:1.4%;margin-bottom:2%}
+  .m-panel{width:66%;max-height:88%;overflow:auto;background:var(--panel-2);border:1px solid var(--gold-line);padding:0 3% 2.4%;box-shadow:0 20px 60px #000}
+  .m-head{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(200,185,143,.2);padding:2.4% 0 1.4%;margin-bottom:2%;background:var(--panel-2)}
   .m-head h3{font-family:"Songti SC","SimSun",serif;font-weight:400;letter-spacing:.26em;font-size:clamp(13px,1.6vw,23px);color:var(--gold)}
   .m-head .x{cursor:pointer;color:var(--ink-dim);font-size:clamp(14px,1.6vw,22px);line-height:1}
   .m-head .x:hover{color:var(--gold)}
@@ -214,6 +215,8 @@
   .pcard .slot .v{color:var(--ink);letter-spacing:.05em;border:1px solid var(--gold-line);
     padding:.3em .6em;cursor:pointer;white-space:nowrap}
   .pcard .slot .v:hover{background:rgba(200,185,143,.1)}
+  .pcard .slot .v.fixed{cursor:default;color:var(--ink-dim);border-color:rgba(200,185,143,.14)}
+  .pcard .slot .v.fixed:hover{background:none}
   .pcard .lbl2{font-size:clamp(7px,.74vw,10.5px);color:var(--ink-dim);letter-spacing:.1em;margin:.42em 0 .35em}
   .rgroup{display:flex;align-items:center;gap:.55em;margin:.28em 0;font-size:clamp(7px,.73vw,10px)}
   .rgroup .big{border:1px solid;padding:.22em .5em;min-width:5.6em;letter-spacing:.05em}
@@ -251,6 +254,31 @@
   .loot div{background:var(--panel);border:1px solid var(--gold-line);padding:1.2em 1.8em;text-align:center;font-size:clamp(8px,.9vw,13px);letter-spacing:.08em;min-width:7em}
   .loot div b{display:block;color:var(--gold);font-size:1.5em;margin-bottom:.4em;font-weight:500}
   .loot div span{color:var(--ink-dim)}
+  /* 奖励获取弹窗（进入结算时自动弹出） */
+  .loot-modal .m-panel{width:min(660px,72%);text-align:center;padding-bottom:2.2%}
+  .loot-modal .m-head h3{margin:0 auto}
+  .loot-modal .loot-tmp{margin:3% 0 1.4em}
+  .loot-modal .loot-tip{font-size:clamp(8px,.9vw,12px);color:var(--ink-dim);letter-spacing:.1em}
+  .loot-modal .loot-acts{margin-top:2%}
+  .loot-tmp{border:1px solid var(--gold-line);background:rgba(8,10,13,.72);padding:1.4em 2.4em;
+    font-family:"Songti SC","SimSun",serif;font-size:clamp(11px,1.5vw,21px);letter-spacing:.14em;color:var(--ink);text-align:center}
+  .loot-tmp em{font-style:normal;color:var(--gold)}
+  .loot-tbl{width:100%;border-collapse:collapse;font-size:clamp(8px,.9vw,13px);letter-spacing:.06em}
+  .loot-tbl th,.loot-tbl td{padding:.55em .5em;text-align:center;border-bottom:1px solid rgba(200,185,143,.16)}
+  .loot-tbl th{color:var(--gold);font-weight:400;letter-spacing:.12em;background:rgba(200,185,143,.06)}
+  .loot-tbl td{color:var(--ink)}
+  .loot-tbl tr.on td{background:rgba(200,185,143,.14);color:var(--gold)}
+  .score-wrap{width:min(880px,84%);border:1px solid var(--gold-line);background:rgba(8,10,13,.78)}
+  .score-tbl{width:100%;border-collapse:collapse;font-size:clamp(8px,.92vw,13px);letter-spacing:.06em}
+  .score-tbl th,.score-tbl td{padding:.8em .6em;text-align:center;border-bottom:1px solid rgba(200,185,143,.16)}
+  .score-tbl th{color:var(--gold);font-weight:400;letter-spacing:.12em;background:rgba(200,185,143,.06)}
+  .score-tbl td{color:var(--ink)}
+  .score-tbl td.nm{text-align:left;padding-left:1.2em;color:var(--ink)}
+  .score-tbl td.contrib{color:var(--gold);font-size:1.15em}
+  .score-tbl tr:last-child td{border-bottom:none}
+  .score-note{font-size:clamp(8px,.88vw,12px);color:var(--ink-dim);letter-spacing:.08em}
+  .result-time{font-size:clamp(9px,1vw,14px);letter-spacing:.16em;color:var(--gold);margin-top:.3em}
+  .result-time span{font-variant-numeric:tabular-nums}
 
   /* 底部栏（集结/选角/备战共用） */
   .foot{display:flex;align-items:flex-end;justify-content:space-between;margin-top:2.4%;gap:2%}
@@ -286,12 +314,111 @@
   .wb-btn{background:#2a2e38;color:#e8e2d4;border:1px solid rgba(200,185,143,.4);border-radius:5px;padding:5px 11px;cursor:pointer;font-size:.92em;white-space:nowrap}
   .wb-btn:hover{background:#3a3f4b}
   .wb-btn.danger{border-color:#c96a5a;color:#e8b0a6}
-  .wb-btn:disabled{opacity:.4;cursor:not-allowed}
+  .wb-btn:disabled,.btn:disabled{opacity:.4;cursor:not-allowed}
   .wb-kv{display:grid;grid-template-columns:88px 1fr;gap:5px 12px;margin-bottom:13px}
   .wb-kv .k{color:#9a9488}
   .wb-kv .v{color:#e8e2d4;line-height:1.65}
   .wb-note{color:#9a9488;font-size:.9em;line-height:1.75;margin-top:10px}
   .wb-more{text-align:right;color:#c8b98f;font-size:.85em;margin-top:5px;cursor:pointer}
+
+  /* ── 玩法入口 ── */
+  .entry-top{position:absolute;top:9.6%;left:4%;right:4%;z-index:6;display:flex;align-items:center;gap:1.2em}
+  .back-btn,.boss-find{display:flex;align-items:center;gap:.5em;cursor:pointer;background:rgba(0,0,0,.55);
+    border:1px solid var(--gold-line);padding:.5em 1em;color:var(--ink);
+    font-size:clamp(8px,.88vw,13px);letter-spacing:.1em;transition:.2s}
+  .back-btn:hover,.boss-find:hover{border-color:var(--gold);background:rgba(200,185,143,.1)}
+  .back-btn svg,.boss-find svg{width:1.1em;height:1.1em;fill:none;stroke:var(--gold);stroke-width:2}
+  .boss-find .findbox{display:inline-flex;align-items:center;gap:.45em;border:1px solid var(--gold-line);padding:.15em .6em;background:rgba(200,185,143,.06)}
+  .rank-find{margin-left:auto;display:flex;align-items:center;gap:.5em;cursor:pointer;background:rgba(0,0,0,.55);
+    border:1px solid var(--gold-line);padding:.5em 1em;color:var(--gold);font-size:clamp(8px,.88vw,13px);letter-spacing:.1em;transition:.2s}
+  .rank-find:hover{border-color:var(--gold);background:rgba(200,185,143,.1)}
+  .rank-find svg{width:1.1em;height:1.1em;fill:none;stroke:var(--gold);stroke-width:2}
+  /* 竞速排行榜弹窗 */
+  .rank-tabs{display:flex;gap:.6em;flex-wrap:wrap}
+  .rank-tab{padding:.45em 1.3em;border:1px solid var(--gold-line);background:rgba(10,12,15,.6);
+    color:var(--ink-dim);font-size:clamp(8px,.88vw,12px);letter-spacing:.12em;cursor:pointer;transition:.2s}
+  .rank-tab:hover{color:var(--gold);border-color:var(--gold)}
+  .rank-tab.on{background:linear-gradient(180deg,#c8b98f,#9c8c62);color:#0e1014;border-color:var(--gold);font-weight:600}
+  .rank-mine{margin-top:1em;padding:.8em 1.1em;border:1px solid var(--gold-line);background:rgba(200,185,143,.06);
+    font-size:clamp(8px,.9vw,13px);letter-spacing:.08em;color:var(--ink);line-height:1.8}
+  .rank-mine b{color:var(--gold);font-weight:400}
+  .rank-rewards{display:flex;gap:1%;flex-wrap:wrap}
+  .rank-rewards div{flex:1;min-width:7em;border:1px solid var(--gold-line);padding:.7em .5em;text-align:center;
+    font-size:clamp(8px,.85vw,12px);color:var(--ink-dim);letter-spacing:.08em}
+  .rank-rewards b{display:block;color:var(--gold);font-size:1.1em;font-weight:400;margin-bottom:.35em}
+  .rank-note{font-size:clamp(8px,.85vw,12px);color:var(--ink-dim);line-height:1.8;margin-top:1.2em}
+  .rank-modal .m-panel{max-height:98%}
+  .rank-modal .bm-sec{margin-top:1em;padding-top:.8em}
+  .rank-modal .skill-tbl th,.rank-modal .skill-tbl td{padding:.35em .7em}
+  .rank-modal .rank-note{margin-top:.7em;line-height:1.6}
+  .entry-title{text-align:center;margin:1% 0 1.5%}
+  .entry-title h2{font-family:"Songti SC","SimSun",serif;font-weight:400;letter-spacing:.32em;font-size:clamp(14px,1.9vw,28px);text-shadow:0 2px 12px #000}
+  .entry-title p{margin-top:.7em;font-size:clamp(8px,.9vw,13px);color:var(--ink-dim);letter-spacing:.14em}
+  .boss-cards{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:2%;min-height:0}
+  .bcard{position:relative;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:var(--panel);border:2px solid var(--bc);padding:4% 3%;transition:.25s;overflow:hidden}
+  .bcard:hover{transform:translateY(-5px);filter:brightness(1.16)}
+  .bcard::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,var(--bglow),transparent 62%);pointer-events:none}
+  .bcard .btier{font-family:"Songti SC","SimSun",serif;font-size:clamp(14px,1.7vw,25px);letter-spacing:.2em;color:var(--bc);z-index:1}
+  .bcard .bname{font-size:clamp(11px,1.1vw,16px);letter-spacing:.1em;margin-top:1em;z-index:1}
+  .bcard .bdesc{font-size:clamp(8px,.85vw,12px);color:var(--ink-dim);letter-spacing:.06em;margin-top:.7em;text-align:center;line-height:1.5;z-index:1}
+  .bcard .bgo{position:absolute;bottom:0;left:0;right:0;text-align:center;padding:.5em 0;font-size:clamp(8px,.85vw,12px);
+    letter-spacing:.14em;color:#0e1014;background:var(--bc)}
+  .contrib-wrap{margin-top:1%;background:var(--panel);border:1px solid var(--gold-line);padding:.4% 1% .6%}
+  .contrib-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:.4%}
+  .contrib-head b{font-family:"Songti SC","SimSun",serif;font-weight:400;letter-spacing:.18em;font-size:clamp(8px,.9vw,12px);color:var(--gold)}
+  .contrib-head .ct-mid{font-size:clamp(6px,.7vw,10px);color:var(--ink-dim);letter-spacing:.05em}
+  .contrib-head .ct-mid em{font-style:normal;color:var(--ink)}
+  .claim-all{cursor:pointer;font-family:inherit;letter-spacing:.1em;font-size:clamp(6px,.7vw,10px);
+    color:#0e1014;background:var(--gold);border:1px solid var(--gold);padding:.28em .7em;transition:.2s}
+  .claim-all:hover{filter:brightness(1.15)}
+  .ctbar{position:relative;height:.72em;background:rgba(0,0,0,.7);border:1px solid rgba(200,185,143,.3)}
+  .ctbar .fill{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,rgba(200,185,143,.28),rgba(200,185,143,.6));transition:width .4s}
+  .ctbar .nodes{position:absolute;inset:0;display:flex;align-items:center}
+  .ctnode{position:absolute;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:.05em;cursor:default}
+  .ctnode svg{width:.8em;height:.8em;fill:none;stroke:rgba(169,196,214,.3);stroke-width:1.8}
+  .ctnode.ready svg{stroke:var(--ice);fill:rgba(169,196,214,.2)}
+  .ctnode.claimed svg{stroke:#bcd8ea;fill:rgba(169,196,214,.4)}
+  .ctnode.big svg{width:1.05em;height:1.05em}
+  .ctnode.big.ready svg{stroke:#f0d98a;fill:rgba(240,217,138,.3)}
+  .ctnode.big.claimed svg{stroke:#f0d98a;fill:rgba(240,217,138,.62);filter:drop-shadow(0 0 6px rgba(240,217,138,.75))}
+  .ctnode small{font-size:clamp(5px,.55vw,8px);color:var(--ink-dim);font-variant-numeric:tabular-nums}
+  .ctnode.ready small,.ctnode.claimed small{color:var(--ice)}
+  .ctnode.big.ready small,.ctnode.big.claimed small{color:var(--gold)}
+
+  /* ── 大厅 ── */
+  .lobby-head{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:1.6%}
+  .lobby-title-row{display:flex;align-items:center;gap:1em}
+  .lobby-head h2{font-family:"Songti SC","SimSun",serif;font-weight:400;letter-spacing:.3em;font-size:clamp(14px,1.9vw,28px);text-shadow:0 2px 12px #000}
+  .lobby-head p{margin-top:.6em;font-size:clamp(8px,.9vw,13px);color:var(--ink-dim);letter-spacing:.1em}
+  .lobby-lists{flex:1;display:grid;grid-template-columns:repeat(2,1fr);grid-auto-rows:min-content;gap:1.2%;align-content:start;min-height:0;overflow:auto}
+  .trow{display:grid;grid-template-columns:1.3fr .8fr .7fr auto;align-items:center;gap:.8em;
+    background:var(--panel);border:1px solid var(--gold-line);border-left:3px solid var(--gold-dim);
+    padding:1% 1.2%;cursor:pointer;transition:.18s;min-height:2.6em}
+  .trow:hover{border-color:var(--gold);border-left-color:var(--gold);background:rgba(200,185,143,.1)}
+  .trow.full{opacity:.42;cursor:not-allowed}
+  .trow .tid{font-family:"Songti SC","SimSun",serif;font-size:clamp(9px,1vw,14px);letter-spacing:.08em}
+  .trow .tid small{display:block;color:var(--ink-dim);font-size:.72em;letter-spacing:.04em;margin-top:.3em;font-family:inherit}
+  .trow .tdiff{font-size:clamp(8px,.88vw,12px);letter-spacing:.1em}
+  .trow .tslot{font-size:clamp(8px,.88vw,12px);color:var(--ink-dim);font-variant-numeric:tabular-nums}
+  .trow .tjoin{font-size:clamp(8px,.85vw,12px);letter-spacing:.1em;color:var(--gold);border:1px solid var(--gold-line);padding:.35em .8em}
+  .trow:hover .tjoin{background:var(--gold);color:#0e1014}
+  .lobby-acts{display:flex;justify-content:flex-end;gap:1em;margin-top:1.8%}
+  .bm-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:0 4%}
+  .bm-k{font-size:clamp(8px,.85vw,12px);color:var(--ice);letter-spacing:.1em;margin-bottom:.45em}
+  .bm-v{font-size:clamp(8px,.88vw,12px);color:var(--ink);line-height:1.9;letter-spacing:.04em}
+  .bm-sec{margin-top:1.8em;border-top:1px solid rgba(200,185,143,.2);padding-top:1.3em}
+  .bm-sec>h4{font-family:"Songti SC","SimSun",serif;font-weight:400;color:var(--gold);font-size:clamp(10px,1.05vw,15px);letter-spacing:.18em;margin:0 0 .9em}
+  .skill-tbl{width:100%;border-collapse:collapse;font-size:clamp(8px,.85vw,12px)}
+  .skill-tbl th{text-align:left;color:var(--ice);font-weight:400;letter-spacing:.1em;padding:.5em .7em;border-bottom:1px solid var(--gold-line);white-space:nowrap}
+  .skill-tbl td{padding:.5em .7em;border-bottom:1px solid rgba(200,185,143,.12);line-height:1.7;color:var(--ink);vertical-align:top}
+  .skill-tbl tr:nth-child(even) td{background:rgba(200,185,143,.035)}
+  .skill-tbl td.no{color:var(--gold);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .skill-tbl td.cond{color:var(--ice);white-space:nowrap}
+  .rule-list{margin:0;padding-left:1.4em;font-size:clamp(8px,.88vw,12px);color:var(--ink);line-height:1.9;letter-spacing:.04em}
+  .rule-list li{margin-bottom:.35em}
+  .rule-list em{color:var(--gold);font-style:normal}
+  .diff-blue{color:#a9c4d6} .diff-purple{color:#bfa6dd} .diff-gold{color:var(--gold)} .diff-red{color:var(--danger)}
 </style>
 </head>
 <body>
@@ -301,20 +428,73 @@
   <div class="stepper" id="stepper"></div>
   <div class="roomtag">房间号 <b>#7F3A21</b>　·　混沌灵域</div>
 
-  <!-- ① 集结 -->
-  <div class="screen active" id="s0">
+  <!-- ⓪ 玩法入口 -->
+  <div class="screen active" id="sEntry">
+    <div class="entry-top">
+      <div class="back-btn" onclick="toast('返回上一层（示意）')">
+        <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>返回
+      </div>
+      <div class="boss-find" onclick="openBossInfo()">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <span class="findbox">当期BOSS</span>
+      </div>
+      <div class="rank-find" onclick="openRankInfo()">
+        <svg viewBox="0 0 24 24"><path d="M8 4h8v4a4 4 0 0 1-8 0zM8 6H5v2a3 3 0 0 0 3 3M16 6h3v2a3 3 0 0 1-3 3M12 12v5M8 21h8M10 17h4"/></svg>
+        <span>排行榜奖励</span>
+      </div>
+    </div>
+    <div class="entry-title">
+      <h2>深渊秘境 · 玩法入口</h2>
+      <p>本期 BOSS「魔龙 · 尼德霍格」· 选择难度进入大厅 · 左到右难度递增</p>
+    </div>
+    <div class="boss-cards" id="bossCards"></div>
+    <div class="contrib-wrap">
+      <div class="contrib-head">
+        <b>当前赛季累计贡献</b>
+        <span class="ct-mid">已累计 <em id="ctNow">640</em> / 1000 · 每满 200 解锁一档，满 1000 开金色宝箱</span>
+        <button class="claim-all" onclick="claimAll()">一键领取</button>
+      </div>
+      <div class="ctbar">
+        <div class="fill" id="ctFill" style="width:64%"></div>
+        <div class="nodes" id="ctNodes"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ① 大厅 -->
+  <div class="screen" id="sLobby">
+    <div class="lobby-head">
+      <div>
+        <div class="lobby-title-row">
+          <div class="back-btn" onclick="go(0)" title="返回玩法入口重新选难度">
+            <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>返回
+          </div>
+          <h2>秘境大厅</h2>
+        </div>
+        <p id="lobbySub">本期 BOSS · 魔龙 · 尼德霍格　|　点击队伍直接加入</p>
+      </div>
+      <div class="search" style="margin-top:0;width:34%">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <input id="roomSearch" type="text" placeholder="输入房间号搜索，例如 7F3A21" oninput="renderLobby()" autocomplete="off">
+      </div>
+    </div>
+    <div class="lobby-lists" id="lobbyList"></div>
+    <div class="lobby-acts">
+      <button class="btn" onclick="openCreateRoom()">创建队伍</button>
+      <button class="btn primary" onclick="quickJoin()">快速加入</button>
+    </div>
+  </div>
+
+  <!-- ② 集结 -->
+  <div class="screen" id="s0">
     <div class="s-head">
       <div><h2>秘境集结 <button class="btn mini" onclick="openHall()" style="margin-left:1.2em;vertical-align:middle">大厅召集</button></h2><p>满 4 人且全员准备后，由房主开始</p></div>
-      <div class="clock" id="c0">04:59<small>房间剩余</small></div>
     </div>
     <div class="slots" id="slots"></div>
     <div class="foot">
       <div class="info">
         <div class="req">当前 <b id="cnt">1</b> / 4 人　·　已准备 <b id="rdy">1</b> / 4</div>
         <div class="voicebar">
-          <div class="vb" onclick="toast('团队发言频道（示意）')">
-            <svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H7l-4 3V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/></svg>团队发言
-          </div>
           <div class="vi" id="viKey" title="打字" onclick="setVoice('typing')">
             <svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h1M10 10h1M14 10h1M18 10h1M7 14h10"/></svg>
           </div>
@@ -326,7 +506,7 @@
       <div class="acts">
         <button class="btn quit" onclick="quitRoom()">退出房间</button>
         <button class="btn" id="readyBtn" onclick="toggleReady()">准备</button>
-        <button class="btn primary" id="startBtn" disabled onclick="go(1)">开始挑战</button>
+        <button class="btn primary" id="startBtn" disabled onclick="go(3)">开始挑战</button>
       </div>
     </div>
   </div>
@@ -350,9 +530,6 @@
       <div class="info">
         <div class="req">已选 <b id="picked">0</b> / 4</div>
         <div class="voicebar">
-          <div class="vb" onclick="toast('团队发言频道（示意）')">
-            <svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H7l-4 3V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/></svg>团队发言
-          </div>
           <div class="vi" data-vi="key" title="打字" onclick="setVoice('typing')">
             <svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h1M10 10h1M14 10h1M18 10h1M7 14h10"/></svg>
           </div>
@@ -367,20 +544,20 @@
   <!-- ③ 备战 -->
   <div class="screen" id="s2">
     <div class="s-head">
-      <div><h2>备战调整</h2><p>全员共享 90 秒 · 各自配置武器 / 被动 / 战技终结技 / 符文 / 装备 · 倒计时归零自动开战</p></div>
+      <div><h2>备战调整</h2><p>全员共享 90 秒 · 武器随角色固定 · 自选武器被动 / 战技终结技 / 符文 / 装备 · 倒计时归零或四人全部确认准备自动开战</p></div>
       <div class="clock" id="c2">90<small>共享倒计时（秒）</small></div>
     </div>
     <div class="prep-body" id="prepBody"></div>
     <div class="foot">
-      <div class="info"><div class="req">这些配置<b>会改变战斗数值与招式</b></div><div class="desc">每人只能改自己那张卡 · 点选项循环切换 · 符文与装备可套用预设</div></div>
-      <div class="acts"><button class="btn primary" onclick="go(3)">全员就绪 · 进入战斗</button></div>
+      <div class="info"><div class="req">这些配置<b>会改变战斗数值与招式</b></div><div class="desc">每人只能改自己那张卡 · 点卡片上的「未准备 / 已准备」切换 · 符文与装备可套用预设</div></div>
+      <div class="acts"><button class="btn primary" id="prepOkBtn" onclick="confirmPrep()">确认准备</button><button class="btn" id="prepNoBtn" onclick="cancelPrep()">取消准备</button></div>
     </div>
   </div>
 
   <!-- ④ 战斗 -->
   <div class="screen" id="s3">
     <div class="battle-top">
-      <div class="boss-name">穷奇 · 裂界形态</div>
+      <div class="boss-name">魔龙 · 尼德霍格</div>
       <div class="bar hp"><i id="hpBar"></i></div>
       <div class="barlabel"><span>生命值</span><span id="hpTxt">100%</span></div>
       <div class="bar tough"><i id="tgBar"></i></div>
@@ -389,12 +566,12 @@
     <div class="battle-mid">
       <div class="big">正式战斗</div>
       <div class="sub">读前摇走位 · 打空韧性开启处决窗口</div>
-      <div class="tick">战斗计时 <span id="btTime">00:00</span>　·　此处为界面示意，战斗判定见 v0.54 规则正文</div>
+      <div class="tick">战斗计时 <span id="btTime">00:00</span>　·　此处为界面示意，战斗判定见正文规则</div>
       <div class="party" id="party"></div>
     </div>
     <div class="foot">
       <div class="info"><div class="req">胜负判定<b>按规则结算</b></div><div class="desc">倒地 / 救援 / 处决 / 复活等规则见正文</div></div>
-      <div class="acts"><button class="btn primary" onclick="go(4)">判定胜利 · 进入结算</button></div>
+      <div class="acts"><button class="btn primary" onclick="go(6)">判定胜利 · 进入结算</button></div>
     </div>
   </div>
 
@@ -403,17 +580,152 @@
     <div class="result-body">
       <div class="verdict">讨伐成功</div>
       <div class="rank">S</div>
-      <div class="loot">
-        <div><b>1200</b><span>秘境经验</span></div>
-        <div><b>×3</b><span>首领素材</span></div>
-        <div><b>×1</b><span>符文奖励</span></div>
-        <div><b>+40</b><span>灵契点数</span></div>
+      <div class="result-time">本局通关用时 <span id="resTime">00:00</span></div>
+      <div class="res-panel on" id="resScore">
+        <div class="score-wrap">
+          <table class="score-tbl">
+            <thead><tr><th>玩家</th><th>角色</th><th>输出</th><th>极限操作</th><th>有效承伤</th><th>有效支援</th><th>本局贡献</th></tr></thead>
+            <tbody id="scoreRows"></tbody>
+          </table>
+        </div>
+        <div class="score-note">本局贡献 = 难度基础 <span id="scoreBase">15</span> × 单次评分系数（按输出、极限操作、有效承伤、有效支援加权；系数算法待定），只用于赛季累计宝箱 · 各维度分数与贡献为界面示意数值</div>
       </div>
-      <div class="tick" style="color:var(--ink-dim);font-size:clamp(8px,.9vw,13px);letter-spacing:.1em">奖励名额按开战 4 人锁定 · 断线重连照常发放</div>
     </div>
     <div class="foot">
-      <div class="info"><div class="req">结算完成</div><div class="desc">本示意到此结束，可返回集结再来一局</div></div>
-      <div class="acts"><button class="btn primary" onclick="resetAll()">返回集结 · 再来一局</button></div>
+      <div class="info"><div class="req">结算完成</div><div class="desc">可返回大厅重选难度，或返回集结再来一局</div></div>
+      <div class="acts">
+        <button class="btn" onclick="go(1)">返回大厅</button>
+        <button class="btn primary" onclick="resetAll()">返回集结 · 再来一局</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 奖励获取弹窗（进入结算时自动弹出） -->
+  <div class="modal loot-modal" id="lootModal">
+    <div class="m-panel">
+      <div class="m-head"><h3>奖励获取</h3><span class="x" onclick="closeLoot()">×</span></div>
+      <div class="loot-tmp">本局奖励　<em id="lootReward">困难：1 个小符文</em></div>
+      <table class="loot-tbl">
+        <thead><tr><th>难度</th><th>基础奖励</th><th>基础贡献</th></tr></thead>
+        <tbody id="lootTblBody"></tbody>
+      </table>
+      <div class="loot-tip">按本局难度固定发放 · 奖励名额按开战时 4 人锁定 · 断线重连照常发放</div>
+      <div class="loot-acts"><button class="btn primary" onclick="closeLoot()">确认 · 查看战斗结算</button></div>
+    </div>
+  </div>
+
+  <!-- 当期 BOSS 信息弹窗 -->
+  <div class="modal boss-modal" id="bossModal">
+    <div class="m-panel">
+      <div class="m-head"><h3>当期 BOSS · 魔龙 · 尼德霍格</h3><span class="x" onclick="closeBossInfo()">×</span></div>
+      <div class="bm-sec" style="margin-top:0;border-top:0;padding-top:0">
+        <h4>背景介绍</h4>
+        <div class="bm-v">深渊秘境最深处盘踞的古龙，双角引落天雷，尾部结晶聚起雷火。它守在秘境尽头，凡闯入者都要先读懂它的每一次振翅与蓄力，才有机会活着走出。</div>
+      </div>
+
+      <div class="bm-sec">
+        <h4>弱点</h4>
+        <table class="skill-tbl">
+          <thead><tr><th style="width:22%">部位</th><th>能否再生</th></tr></thead>
+          <tbody>
+            <tr><td>龙角</td><td>不可再生</td></tr>
+            <tr><td>尾部结晶</td><td>可以再生</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="bm-sec">
+        <h4>状态种类</h4>
+        <table class="skill-tbl">
+          <thead><tr><th style="width:14%">状态</th><th style="width:18%">种类</th><th>效果</th></tr></thead>
+          <tbody>
+            <tr><td class="cond">虚弱</td><td>迟钝</td><td>攻击间隔增加 30%</td></tr>
+            <tr><td class="cond">激怒</td><td>狂暴化</td><td>攻击力提升 25%，攻击影响范围提升 50%</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="bm-sec">
+        <h4>招式表 · 十招</h4>
+        <table class="skill-tbl">
+          <thead><tr><th style="width:4%">序</th><th style="width:13%">招式</th><th style="width:23%">什么时候出</th><th>看到什么 · 怎么读</th></tr></thead>
+          <tbody>
+            <tr><td class="no">01</td><td>龙之巨爪</td><td class="cond">常驻 · 近处有目标</td><td>举起左前爪拍击，落地约 1.4 秒后右前爪再落地</td></tr>
+            <tr><td class="no">02</td><td>龙之吐息</td><td class="cond">角还在</td><td>蓄力 2 秒后喷出，每 0.5 秒一次持续伤害；喷完角变红，接着原地转一圈。正常跳跃不会被这招判定</td></tr>
+            <tr><td class="no">03</td><td>火焰咆哮</td><td class="cond">角还在 · 600 内有目标</td><td>朝目标扇形打出 5 个火球</td></tr>
+            <tr><td class="no">04</td><td>雷鸣弹</td><td class="cond">尾晶还在</td><td>甩出 3 枚会轻微追踪的雷弹，锁定生命最低的 3 人</td></tr>
+            <tr><td class="no">05</td><td>雷击</td><td class="cond">尾晶还在</td><td>在自身外围三圈（距身体 200 / 500 / 800）落雷，每 0.5 秒从 12 点、4 点、8 点方向各来一次</td></tr>
+            <tr><td class="no">06</td><td>飞袭</td><td class="cond">常驻 · 1000 内有目标</td><td>振翅腾空约 0.75 秒后冲锋，飞过的地面留下 4 秒火焰痕迹</td></tr>
+            <tr><td class="no">07</td><td>龙吟</td><td class="cond">被动 · 每掉 25% 生命触发一次</td><td>把 1000 范围内的人逼退到边界，持续 1 秒，期间双方都不能动</td></tr>
+            <tr><td class="no">08</td><td>利刃风暴</td><td class="cond">生命低于 50%</td><td>连续扇翼 10 次，每次间隔 0.25 秒，打出一道贯风刃。这招正常跳跃会被判定</td></tr>
+            <tr><td class="no">09</td><td>风暴主宰</td><td class="cond">生命低于 50%</td><td>腾空 0.5 秒后飞起，落在 800 范围内任意位置，期间自身无敌</td></tr>
+            <tr><td class="no">10</td><td>天雷缭乱</td><td class="cond">生命低于 50% 且尾晶还在</td><td>腾空 0.75 秒后，对自身 800 范围全区域召唤若干次雷击</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="wb-note">档案常驻可查，进本再给一句关键提示。招式取自首领配置表，伤害等具体数值以配置表为准。</p>
+    </div>
+  </div>
+
+  <!-- 竞速排行榜弹窗 -->
+  <div class="modal rank-modal" id="rankModal">
+    <div class="m-panel">
+      <div class="m-head"><h3>竞速排行榜 · 赛季奖励</h3><span class="x" onclick="closeRankInfo()">×</span></div>
+      <div class="bm-sec" style="margin-top:0;border-top:0;padding-top:0">
+        <h4>难度（各难度分开排名，用时从少到多）</h4>
+        <div class="rank-tabs" id="rankTabs"></div>
+      </div>
+      <div class="bm-sec">
+        <h4 id="rankTitle">简单 · 本难度最快通关</h4>
+        <table class="skill-tbl">
+          <thead><tr><th style="width:12%">名次</th><th style="width:30%">玩家</th><th>本难度最快通关用时</th></tr></thead>
+          <tbody id="rankRows"></tbody>
+        </table>
+        <div class="rank-mine" id="rankMine"></div>
+      </div>
+      <div class="bm-sec">
+        <h4>赛季末邮箱奖励档位</h4>
+        <div class="rank-rewards">
+          <div><b>前 10%</b>赛季奖励</div>
+          <div><b>前 20%</b>赛季奖励</div>
+          <div><b>前 50%</b>赛季奖励</div>
+          <div><b>未进榜</b>参与奖励</div>
+        </div>
+        <p class="rank-note">榜面只列前十名；名次在十名之外时，只显示你所在的档位。同一场通关记录里的四名玩家用时相同，名次并列。各档奖励内容待定。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 创建队伍：房间设置弹窗 -->
+  <div class="modal" id="createModal">
+    <div class="m-panel" style="width:min(720px,72%)">
+      <div class="m-head"><h3>房间设置</h3><span class="x" onclick="closeCreateRoom()">×</span></div>
+      <div class="filters" style="grid-template-columns:1fr">
+        <div class="fl"><span class="lbl">等级要求（加入者等级下限）</span>
+          <div class="row" id="crLv">
+            <span class="chip on" data-v="不限" onclick="crChip(this,'crLv')">不限</span>
+            <span class="chip" data-v="10" onclick="crChip(this,'crLv')">10 级</span>
+            <span class="chip" data-v="20" onclick="crChip(this,'crLv')">20 级</span>
+            <span class="chip" data-v="30" onclick="crChip(this,'crLv')">30 级</span>
+          </div></div>
+        <div class="fl"><span class="lbl">是否接受快速加入</span>
+          <div class="row" id="crQuick">
+            <span class="chip on" data-v="yes" onclick="crChip(this,'crQuick')">接受</span>
+            <span class="chip" data-v="no" onclick="crChip(this,'crQuick')">不接受</span>
+          </div></div>
+        <div class="fl"><span class="lbl">是否通关过高难度</span>
+          <div class="row" id="crHard">
+            <span class="chip on" data-v="不限" onclick="crChip(this,'crHard')">不限</span>
+            <span class="chip" data-v="yes" onclick="crChip(this,'crHard')">通关过</span>
+            <span class="chip" data-v="no" onclick="crChip(this,'crHard')">未通关</span>
+          </div></div>
+      </div>
+      <p class="rank-note" style="margin-top:2%">不接受快速加入的房间不会出现在秘境大厅列表里，但可以用房间号搜索找到并加入。房间号在创建后显示。</p>
+      <div class="lobby-acts" style="margin-top:1.6%">
+        <button class="btn" onclick="closeCreateRoom()">取消</button>
+        <button class="btn primary" onclick="confirmCreateRoom()">创建房间</button>
+      </div>
     </div>
   </div>
 
@@ -447,7 +759,7 @@
     <div class="wb-card">
       <div class="wb-head"><h3>好友列表 · 选择要邀请的人</h3><span class="wb-x" onclick="closeM2()">×</span></div>
       <div id="friendRows"></div>
-      <p class="wb-note">邀请来源是好友列表：先选人，再发邀请，对方接受后占一个空席。「大厅召集」是按条件找陌生玩家的另一条入口，两条都要有。离线好友也能邀请，上线后收到。PC 用鼠标点选、移动端用点按，两端房间与好友数据互通。</p>
+      <p class="wb-note">邀请来源是好友列表：先选人，再发邀请，对方接受后占一个空席。「大厅召集」是按条件找陌生玩家的另一条入口，两条都要有。离线好友不能邀请。PC 用鼠标点选、移动端用点按，两端房间与好友数据互通。离线好友不显示邀请按钮。</p>
     </div>
   </div>
 
@@ -460,7 +772,7 @@
     </div>
   </div>
 
-  <div class="hint">界面示意 · 非游戏实际画面　|　PC 与移动端多端互通　|　五阶段：集结 → 选角 → 备战 → 战斗 → 结算　|　点击已入队席位查看信息</div>
+  <div class="hint">界面示意 · 非游戏实际画面　|　PC 与移动端多端互通　|　全流程：玩法入口 → 秘境大厅 → 集结 → 选角 → 备战 → 战斗 → 结算　|　点击已入队席位查看信息</div>
   <div class="toast" id="toast"></div>
 </div>
 
@@ -476,16 +788,16 @@
   };
   // 角色池：5 职业 × 2 名角色（职业命名：重装 / 刺杀 / 秘法 / 射击 / 支援）
   const CHARS=[
-    {name:'镇岳', job:'重装', desc:'格挡弹反 · 扛仇恨', icon:'shield'},
-    {name:'玄甲', job:'重装', desc:'群体减伤 · 护盾', icon:'shield'},
-    {name:'逐影', job:'刺杀', desc:'削韧破防 · 高机动', icon:'sword'},
-    {name:'断生', job:'刺杀', desc:'背刺爆发 · 处决强化', icon:'sword'},
-    {name:'引雷', job:'秘法', desc:'爆发伤害 · 范围压制', icon:'staff'},
-    {name:'焚天', job:'秘法', desc:'持续灼烧 · 异常', icon:'staff'},
-    {name:'织影', job:'射击', desc:'持续输出 · 打弱点', icon:'bow'},
-    {name:'贯星', job:'射击', desc:'破韧远程 · 高机动', icon:'bow'},
-    {name:'回春', job:'支援', desc:'治疗复活 · 增益', icon:'staff'},
-    {name:'静影', job:'支援', desc:'净化解控 · 护盾', icon:'staff'}
+    {name:'镇岳', job:'重装', desc:'格挡弹反 · 扛仇恨', icon:'shield', weapon:'长剑'},
+    {name:'玄甲', job:'重装', desc:'群体减伤 · 护盾', icon:'shield', weapon:'长剑'},
+    {name:'逐影', job:'刺杀', desc:'削韧破防 · 高机动', icon:'sword', weapon:'长剑'},
+    {name:'断生', job:'刺杀', desc:'背刺爆发 · 处决强化', icon:'sword', weapon:'长剑'},
+    {name:'引雷', job:'秘法', desc:'爆发伤害 · 范围压制', icon:'staff', weapon:'塔罗牌'},
+    {name:'焚天', job:'秘法', desc:'持续灼烧 · 异常', icon:'staff', weapon:'塔罗牌'},
+    {name:'织影', job:'射击', desc:'持续输出 · 打弱点', icon:'bow', weapon:'驱魔左轮'},
+    {name:'贯星', job:'射击', desc:'破韧远程 · 高机动', icon:'bow', weapon:'驱魔左轮'},
+    {name:'回春', job:'支援', desc:'治疗复活 · 增益', icon:'staff', weapon:'渡魂灯'},
+    {name:'静影', job:'支援', desc:'净化解控 · 护盾', icon:'staff', weapon:'渡魂灯'}
   ];
   const JOBS=['全部','重装','刺杀','秘法','射击','支援'];
   let curJob='全部';
@@ -503,10 +815,10 @@
   const nextVoice=v=>v==='on'?'off':v==='off'?'typing':'on';
   const newNames=['拾荒者','孤鸿','山鬼','无咎'];
   let picked=[null,null,null,null], pickIdx=0, pickLeft=30, timers={};
-  let prepLeft=90, btLeft=0;
+  let prepLeft=90, btLeft=0, prepReady=[false,false,false,false], prepGoTimer=null, prepQueue=[];
   // 角色配置结构（界面示意；具体选项名、符文属性系与数值待角色案 / 配置表确定）
+  // 武器按角色绑定（见角色数据 weapon 字段）：一个角色固定一把武器，备战里不再自选；其余四类仍可各自切换
   const PREP={
-    weapons:['塔罗牌','驱魔左轮','渡魂灯','长剑'],
     passives:['星轨','速射','魂引','稳固'],
     skills:['命运之轮','连射','引魂','盾击'],
     ults:['谢礼','齐射','度魂','山崩'],
@@ -515,17 +827,193 @@
   };
   let prepSel=[0,0,0,0], presetSel=[0,0,0,0];
 
+  const SCREENS=['sEntry','sLobby','s0','s1','s2','s3','s4'];
+  const STEP_NAMES=['玩法入口','秘境大厅','秘境集结','选择角色','备战调整','正式战斗','奖励结算'];
   function go(n){
     Object.values(timers).forEach(clearInterval); timers={};
-    document.querySelectorAll('.screen').forEach((e,i)=>e.classList.toggle('active',i===n));
-    const names=['秘境集结','选择角色','备战调整','正式战斗','奖励结算'];
+    document.querySelectorAll('.screen').forEach(e=>e.classList.toggle('active',e.id===SCREENS[n]));
     const st=document.getElementById('stepper');
-    st.innerHTML=names.map((x,i)=>`<div class="step ${i<n?'done':i===n?'now':''}">${x}</div>`).join('');
-    if(n===0){renderSeats();roomClock();}
-    if(n===1){pickIdx=0;picked=[null,null,null,null];pickLeft=30;renderPick();pickClock();}
-    if(n===2){prepLeft=90;renderPrep();prepClock();}
-    if(n===3){btLeft=0;renderParty();battleClock();}
+    st.innerHTML=STEP_NAMES.map((x,i)=>`<div class="step ${i<n?'done':i===n?'now':''}">${x}</div>`).join('');
+    roomtag.style.display=n<=1?'none':'block';
+    if(n===0){renderEntry();}
+    if(n===1){renderLobby();}
+    if(n===2){renderSeats();}
+    if(n===3){pickIdx=0;picked=[null,null,null,null];pickLeft=30;renderPick();pickClock();}
+    if(n===4){prepLeft=90;prepReady=[false,false,false,false];prepQueue.forEach(clearTimeout);prepQueue=[];clearTimeout(prepGoTimer);prepGoTimer=null;renderPrep();prepClock();}
+    if(n===5){btLeft=0;renderParty();battleClock();}
+    if(n===6){renderScore();document.getElementById('resTime').textContent=document.getElementById('btTime').textContent;openLoot();}
+    else closeLoot();
   }
+  const roomtag=document.querySelector('.roomtag');
+
+  /* ⓪ 玩法入口 */
+  const DIFFS=[
+    {tier:'简单',cls:'blue', color:'#a9c4d6', base:5,  desc:'启用招式少 · 数值低',  loot:'3 个小符文碎片'},
+    {tier:'普通',cls:'purple',color:'#bfa6dd', base:10, desc:'招式完整 · 基准数值', loot:'5 个小符文碎片'},
+    {tier:'困难',cls:'gold',  color:'#c8b98f', base:15, desc:'部分招式升级 · 数值提升',loot:'1 个小符文'},
+    {tier:'地狱',cls:'red',   color:'#c96a5a', base:20, desc:'全部招式 · 高压数值', loot:'1 个大符文碎片 + 1 个小符文'}
+  ];
+  const CHESTS=[200,400,600,800,1000];
+  let seasonContrib=640;
+  let claimed=new Set([200,400]);   // 已领取的档位，示意初值
+  function chestIcon(v,state){
+    const big=v===1000, open=state==='claimed';
+    if(open){
+      // 盖子铰接左侧、向右翻开（单侧开合），箱体口朝上
+      const lid=big
+        ?'<path d="M3 10V5l13.5-3.5V6.5z"/>'
+        :'<path d="M4 11V6.5l11.5-3V8z"/>';
+      const body=big
+        ?'<rect x="3" y="10" width="18" height="10"/><path d="M3 13h18M11 10v3h2v-3"/>'
+        :'<rect x="4" y="11" width="16" height="9"/><path d="M4 14h16M11 11v3h2v-3"/>';
+      return '<svg viewBox="0 0 24 24">'+lid+body+'</svg>';
+    }
+    return big
+      ?'<svg viewBox="0 0 24 24"><path d="M3 10l9-5 9 5v10H3z"/><path d="M3 13h18M12 5v15M8 11h1M15 11h1"/></svg>'
+      :'<svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="9"/><path d="M4 13h16M12 10v9"/></svg>';
+  }
+  function renderEntry(){
+    document.getElementById('ctNow').textContent=seasonContrib;
+    document.getElementById('ctFill').style.width=Math.min(100,seasonContrib/10)+'%';
+    document.getElementById('bossCards').innerHTML=DIFFS.map((d,i)=>`
+      <div class="bcard" style="--bc:${d.color};--bglow:${d.color}22" onclick="enterHall(${i})">
+        <div class="btier">${d.tier}</div>
+        <div class="bname">魔龙 · 尼德霍格</div>
+        <div class="bdesc">${d.desc}</div>
+        <div class="bgo">进入大厅 ›</div>
+      </div>`).join('');
+    document.getElementById('ctNodes').innerHTML=CHESTS.map((v,i)=>{
+      const big=i===CHESTS.length-1;
+      const state=claimed.has(v)?'claimed':(seasonContrib>=v?'ready':'locked');
+      const icon=chestIcon(v,state);
+      const click=state==='ready'?` onclick="claimChest(${v})"`:'';
+      const pos=big?98.5:v/10;
+      return `<div class="ctnode ${big?'big':''} ${state}" style="left:${pos}%${state==='ready'?';cursor:pointer':''}"${click} title="${state==='ready'?'点击领取':state==='claimed'?'已领取':'未解锁'}">${icon}<small>${v}</small></div>`;
+    }).join('');
+  }
+  function claimChest(v){if(seasonContrib>=v&&!claimed.has(v)){claimed.add(v);renderEntry();toast('已领取 '+v+' 贡献档宝箱');}}
+  function claimAll(){
+    let n=0;CHESTS.forEach(v=>{if(seasonContrib>=v&&!claimed.has(v)){claimed.add(v);n++;}});
+    renderEntry();toast(n?('一键领取 '+n+' 档宝箱'):'当前没有可领取的宝箱');
+  }
+  function openBossInfo(){document.getElementById('bossModal').classList.add('show');}
+  function closeBossInfo(){document.getElementById('bossModal').classList.remove('show');}
+
+  /* 竞速排行榜：各难度分开，按本难度最快通关用时从少到多；同场多人并列 */
+  const RANK_BOARD={
+    '简单':{mine:{rank:3,total:120},rows:[
+      {r:1,name:'观星',t:'02:08'},{r:2,name:'山鬼',t:'02:15'},{r:3,name:'夜行客',t:'02:21'},
+      {r:4,name:'孤鸿',t:'02:36'},{r:4,name:'白刃',t:'02:36'},{r:6,name:'无咎',t:'02:44'},
+      {r:7,name:'拾荒者',t:'02:51'},{r:8,name:'断生',t:'03:02'},{r:9,name:'引雷',t:'03:10'},{r:10,name:'静影',t:'03:18'}]},
+    '普通':{mine:{rank:24,total:140},rows:[
+      {r:1,name:'山鬼',t:'03:02'},{r:2,name:'观星',t:'03:11'},{r:3,name:'白刃',t:'03:18'},
+      {r:4,name:'夜行客',t:'03:24'},{r:5,name:'孤鸿',t:'03:33'},{r:6,name:'无咎',t:'03:41'},
+      {r:7,name:'拾荒者',t:'03:50'},{r:8,name:'断生',t:'03:58'},{r:9,name:'引雷',t:'04:06'},{r:10,name:'静影',t:'04:15'}]},
+    '困难':{mine:{rank:50,total:120},rows:[
+      {r:1,name:'孤鸿',t:'04:12'},{r:2,name:'山鬼',t:'04:20'},{r:3,name:'观星',t:'04:28'},
+      {r:4,name:'夜行客',t:'04:36'},{r:4,name:'无咎',t:'04:36'},{r:6,name:'白刃',t:'04:45'},
+      {r:7,name:'拾荒者',t:'04:53'},{r:8,name:'断生',t:'05:01'},{r:9,name:'引雷',t:'05:10'},{r:10,name:'静影',t:'05:18'}]},
+    '地狱':{mine:{rank:0,total:96},rows:[
+      {r:1,name:'山鬼',t:'05:36'},{r:2,name:'观星',t:'05:48'},{r:3,name:'孤鸿',t:'06:02'},
+      {r:4,name:'白刃',t:'06:15'},{r:5,name:'夜行客',t:'06:28'},{r:6,name:'无咎',t:'06:40'},
+      {r:7,name:'拾荒者',t:'06:52'},{r:8,name:'断生',t:'07:05'},{r:9,name:'引雷',t:'07:18'},{r:10,name:'静影',t:'07:30'}]}
+  };
+  let curRankDiff='简单';
+  function rankTier(rank,total){
+    if(!rank) return '未进榜';
+    if(rank<=10) return '前 10 名（第 '+rank+' 名）';
+    if(rank/total<=0.1) return '前 10%';
+    if(rank/total<=0.2) return '前 20%';
+    if(rank/total<=0.5) return '前 50%';
+    return '未进榜';
+  }
+  function renderRank(){
+    document.getElementById('rankTabs').innerHTML=DIFFS.map(x=>
+      `<div class="rank-tab ${x.tier===curRankDiff?'on':''}" onclick="selectRank('${x.tier}')">${x.tier}</div>`).join('');
+    const d=RANK_BOARD[curRankDiff];
+    document.getElementById('rankTitle').textContent=curRankDiff+' · 本难度最快通关';
+    document.getElementById('rankRows').innerHTML=d.rows.map(x=>
+      `<tr><td class="no">${x.r}</td><td>${x.name}</td><td class="no">${x.t}</td></tr>`).join('');
+    document.getElementById('rankMine').innerHTML=
+      `我的当前档位：<b>${rankTier(d.mine.rank,d.mine.total)}</b>　·　本难度共 ${d.mine.total} 人有成绩`;
+  }
+  function selectRank(t){curRankDiff=t;renderRank();}
+  function openRankInfo(){renderRank();document.getElementById('rankModal').classList.add('show');}
+  function closeRankInfo(){document.getElementById('rankModal').classList.remove('show');}
+
+  /* ① 大厅 */
+  const TEAMS=[
+    {id:'#7F3A21',host:'夜行客',diff:'困难',n:3,quick:true},
+    {id:'#8E5A10',host:'无咎',  diff:'困难',n:3,quick:true},
+    {id:'#3B9E57',host:'拾荒者',diff:'普通',n:2,quick:true},
+    {id:'#5A2FB0',host:'白刃',  diff:'普通',n:2,quick:true},
+    {id:'#2A6CC9',host:'山鬼',  diff:'简单',n:1,quick:true},
+    {id:'#9D4E17',host:'北冥',  diff:'简单',n:2,quick:true},
+    {id:'#C41D80',host:'孤鸿',  diff:'地狱',n:4,quick:true},
+    {id:'#1F7C63',host:'玄烬',  diff:'地狱',n:2,quick:true},
+    {id:'#6D2B4E',host:'独行客',diff:'困难',n:1,quick:false,lv:'20 级',hard:'通关过'}
+  ];
+  let curDiff=0;
+  const diffCls=tier=>{const d=DIFFS.find(x=>x.tier===tier);return d?d.cls:'blue';};
+  function enterHall(i){curDiff=i;document.getElementById('roomSearch').value='';go(1);}
+  function renderLobby(){
+    const curTier=DIFFS[curDiff].tier;
+    document.getElementById('lobbySub').innerHTML=`本期 BOSS · 魔龙 · 尼德霍格　|　当前难度 <span class="diff-${DIFFS[curDiff].cls}">${curTier}</span>　|　只显示该难度队伍 · 点击直接加入`;
+    const kw=(document.getElementById('roomSearch')?.value||'').trim().toLowerCase();
+    // 不接受快速加入的房间不进默认列表；按房间号/房主搜索时可命中
+    const list=TEAMS.filter(t=>t.diff===curTier
+      &&(kw ? (t.id.toLowerCase().indexOf(kw)>=0||t.host.indexOf(kw)>=0)
+            : t.quick!==false));
+    document.getElementById('lobbyList').innerHTML=list.length?list.map(t=>{
+      const full=t.n>=4;
+      return `<div class="trow ${full?'full':''}" onclick="${full?'toast(\'队伍已满\')':`joinTeam('${t.id}')`}">
+        <div class="tid">${t.id}<small>房主 ${t.host} · 混沌灵域</small></div>
+        <div class="tdiff diff-${diffCls(t.diff)}">${t.diff}</div>
+        <div class="tslot">${t.n} / 4</div>
+        <div class="tjoin">${full?'已满':'加入'}</div>
+      </div>`;}).join('')
+      :`<div class="trow"><div class="tid">${curTier}难度暂无${kw?'匹配的':'可用'}队伍，换个房间号或创建队伍试试</div></div>`;
+  }
+  function joinTeam(id){
+    const t=TEAMS.find(x=>x.id===id);if(!t||t.n>=4)return;
+    roomsId=t.id;
+    seats=[{filled:true,host:true,ready:true,name:t.host,lv:28,voice:'on'},
+           ...Array.from({length:t.n-1},(_,k)=>({filled:true,ready:true,name:newNames[k],lv:14+k*5,voice:'on'}))];
+    while(seats.length<4)seats.push({filled:false});
+    document.querySelector('.roomtag b').textContent=t.id;
+    go(2);toast('已加入队伍 '+t.id);
+  }
+  /* 创建队伍：房间设置弹窗 */
+  function openCreateRoom(){
+    ['crLv','crQuick','crHard'].forEach(box=>{
+      const chips=document.querySelectorAll('#'+box+' .chip');
+      chips.forEach((c,i)=>c.classList.toggle('on',i===0));
+    });
+    document.getElementById('createModal').classList.add('show');
+  }
+  function closeCreateRoom(){document.getElementById('createModal').classList.remove('show');}
+  function crChip(el,box){el.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));el.classList.add('on');}
+  function crVal(box){return document.querySelector('#'+box+' .chip.on')?.dataset.v;}
+  let newRoomSeq=0;
+  function confirmCreateRoom(){
+    const lv=crVal('crLv'), quick=crVal('crQuick')==='yes', hard=crVal('crHard');
+    newRoomSeq++;
+    const id='#'+(0x7F3A21+newRoomSeq*0x111).toString(16).toUpperCase().padStart(6,'0');
+    TEAMS.unshift({id,host:'夜行客',diff:DIFFS[curDiff].tier,n:1,quick,lv,hard});
+    roomsId=id;
+    seats=[{filled:true,host:true,ready:true,name:'夜行客',lv:28,voice:'on'},{filled:false},{filled:false},{filled:false}];
+    document.querySelector('.roomtag b').textContent=id;
+    closeCreateRoom();
+    const note=quick?('已创建房间 '+id+' · '+DIFFS[curDiff].tier):('已创建房间 '+id+' · 不接受快速加入，大厅不显示，可用房间号 '+id+' 搜索进入');
+    go(2);toast(note);
+  }
+  function quickJoin(){
+    const curTier=DIFFS[curDiff].tier;
+    const t=TEAMS.find(x=>x.diff===curTier&&x.n<4&&x.quick!==false);
+    if(t)joinTeam(t.id);
+    else toast(curTier+'难度暂无接受快速加入的空位队伍，请先创建');
+  }
+  let roomsId='#7F3A21';
   function toast(m){const e=document.getElementById('toast');e.textContent=m;e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),1900);}
   let tt;
 
@@ -592,7 +1080,7 @@
     });
   }
   function toggleReady(){seats[0].ready=!seats[0].ready;renderSeats();toast(seats[0].ready?'你已准备':'你取消了准备');}
-  function quitRoom(){seats[0]={filled:false};renderSeats();closeM2();toast('已退出房间 · 席位空出，准备状态清空');}
+  function quitRoom(){seats[0]={filled:false};renderSeats();closeM2();go(1);toast('已退出房间 · 席位空出，准备状态清空，已返回秘境大厅');}
 
   /* 大厅召集 */
   const HALL=[
@@ -639,9 +1127,6 @@
     const el=document.getElementById('pr'+idx);if(el)el.classList.add('invited');
     toast('已邀请 '+name+'（Lv.'+lv+'）加入房间');
   }
-  function roomClock(){let t=299;const e=document.getElementById('c0');
-    timers.room=setInterval(()=>{if(t<=0)return;t--;const m=String(Math.floor(t/60)).padStart(2,'0'),s=String(t%60).padStart(2,'0');e.childNodes[0].nodeValue=m+':'+s;},1000);}
-
   /* ② 选角 */
   function renderPick(){
     document.getElementById('pickSeats').innerHTML=PLAYERS.map((p,i)=>`
@@ -669,7 +1154,7 @@
     if(pickIdx>=4)return;
     picked[pickIdx]=i;toast(PLAYERS[pickIdx].name+' 选择了 '+CHARS[i].name);
     pickIdx++;
-    if(pickIdx>=4){setTimeout(()=>go(2),400);return;}
+    if(pickIdx>=4){setTimeout(()=>go(4),400);return;}
     pickLeft=30;renderPick();
   }
   function pickClock(){const e=document.getElementById('c1');clearInterval(timers.pick);
@@ -682,18 +1167,18 @@
         const avail=CHARS.map((_,i)=>i).filter(i=>!picked.includes(i));
         picked[pickIdx]=avail[0];toast('超时 · 系统随机为 '+PLAYERS[pickIdx].name+' 选择 '+CHARS[avail[0]].name);
         pickIdx++;pickLeft=30;renderPick();
-        if(pickIdx>=4)setTimeout(()=>go(2),400);
+        if(pickIdx>=4)setTimeout(()=>go(4),400);
       }
     },1000);}
 
   /* ③ 备战 */
   function renderPrep(){
     document.getElementById('prepBody').innerHTML=PLAYERS.map((p,i)=>{
-      const c=CHARS[picked[i]]||CHARS[i], s=prepSel[i];
+      const ci=picked[i]==null?i:picked[i], c=CHARS[ci], s=prepSel[i];
       const groups=['a','b','c'].map((g,k)=>`<div class="rgroup lock-${g}"><span class="big">${PREP.runeSys[(s+k)%3]}</span><span class="small">◆ ◆ ◆ ◆ ◆</span></div>`).join('');
       return `<div class="pcard">
         <div class="top"><div class="pic">${ICON[c.icon]}</div><div><b>${c.name}</b><span>${p.name}${p.host?' · 房主':''}</span></div></div>
-        <div class="slot"><span class="k">武器</span><span class="v" onclick="cycle(${i})">${PREP.weapons[s%4]} ›</span></div>
+        <div class="slot"><span class="k">武器</span><span class="v fixed">${c.weapon}</span></div>
         <div class="slot"><span class="k">武器被动</span><span class="v" onclick="cycle(${i})">${PREP.passives[s%4]} ›</span></div>
         <div class="slot"><span class="k">战技 / 终结技</span><span class="v" onclick="cycle(${i})">${PREP.skills[s%4]} / ${PREP.ults[s%4]} ›</span></div>
         <div class="lbl2">符文 · 3 大 15 小（魔力锁）</div>
@@ -701,15 +1186,40 @@
         <div class="lbl2 gear">装备 · 基础四件套</div>
         <div class="gear"><div class="cells"><i>Ⅰ</i><i>Ⅱ</i><i>Ⅲ</i><i>Ⅳ</i></div></div>
         <div class="preset" onclick="cyclePreset(${i})"><span>预设 · ${PREP.preset[presetSel[i]%3]}</span><span>▾</span></div>
+        <div class="status ${prepReady[i]?'ready':'wait'}" onclick="setPrepReady(${i},!prepReady[i])"><span class="dot"></span>${prepReady[i]?'已准备':'未准备'}</div>
       </div>`;}).join('');
+    const ok=document.getElementById('prepOkBtn'),no=document.getElementById('prepNoBtn');
+    if(ok&&no){ok.disabled=prepReady[0];no.disabled=!prepReady[0];}
   }
-  function cycle(i){prepSel[i]=(prepSel[i]+1)%4;renderPrep();toast(PLAYERS[i].name+' 调整了武器与技能配置');}
+  function setPrepReady(i,v){
+    prepReady[i]=v;renderPrep();
+    toast(PLAYERS[i].name+(v?' 已确认准备':' 已取消准备'));
+    if(prepReady.every(Boolean)){
+      clearInterval(timers.prep);clearTimeout(prepGoTimer);
+      prepGoTimer=setTimeout(()=>{toast('四人全部准备 · 自动开战');go(5);},500);
+    }
+  }
+  // 演示用：点「确认准备」后带队友依次准备，凑齐四人自动进战斗
+  function confirmPrep(){
+    if(prepQueue.length||prepReady.every(Boolean))return;
+    setPrepReady(0,true);
+    [1,2,3].forEach((i,k)=>{
+      prepQueue.push(setTimeout(()=>{if(!prepReady[i])setPrepReady(i,true);},420*(k+1)));
+    });
+  }
+  function cancelPrep(){
+    prepQueue.forEach(clearTimeout);prepQueue=[];
+    clearTimeout(prepGoTimer);prepGoTimer=null;
+    prepReady=[false,false,false,false];renderPrep();
+    toast('已取消准备 · 全员回到未准备');
+  }
+  function cycle(i){prepSel[i]=(prepSel[i]+1)%4;renderPrep();toast(PLAYERS[i].name+' 调整了被动 / 技能 / 符文');}
   function cyclePreset(i){presetSel[i]=(presetSel[i]+1)%3;renderPrep();toast(PLAYERS[i].name+' 套用了 '+PREP.preset[presetSel[i]%3]);}
   function prepClock(){const e=document.getElementById('c2');clearInterval(timers.prep);
     timers.prep=setInterval(()=>{
       e.childNodes[0].nodeValue=String(prepLeft).padStart(2,'0');
       e.classList.toggle('warn',prepLeft<=10);
-      prepLeft--;if(prepLeft<0){clearInterval(timers.prep);toast('备战时间到 · 自动开战');setTimeout(()=>go(3),500);}
+      prepLeft--;if(prepLeft<0){clearInterval(timers.prep);toast('备战时间到 · 自动开战');setTimeout(()=>go(5),500);}
     },1000);}
 
   /* ④ 战斗 */
@@ -726,8 +1236,36 @@
 
   function resetAll(){
     seats=[{filled:true,host:true,ready:true,name:'夜行客',lv:28,voice:'on'},{filled:false},{filled:false},{filled:false}];
-    prepSel=[0,0,0,0];presetSel=[0,0,0,0];go(0);
+    prepSel=[0,0,0,0];presetSel=[0,0,0,0];go(2);
   }
+
+  /* ⑤ 结算：奖励获取弹窗 / 战斗结算界面 */
+  /* 前四项是各维度示意分数，第五项是单次评分系数；本局贡献 = 难度基础 × 单次评分系数 */
+  const SCORE_BY_JOB={
+    '重装':[8420,1260,18700,3180,1.24],
+    '刺杀':[19400,8940,3980,780,1.59],
+    '秘法':[21560,3480,4200,1050,1.68],
+    '射击':[18340,6920,2860,960,1.52],
+    '支援':[6180,2140,5310,14600,1.41]
+  };
+  function renderScore(){
+    const base=DIFFS[curDiff].base;
+    document.getElementById('scoreRows').innerHTML=PLAYERS.map((p,i)=>{
+      const c=CHARS[picked[i]]||CHARS[i], v=SCORE_BY_JOB[c.job];
+      const contrib=(base*v[4]).toFixed(1);
+      return `<tr><td class="nm">${p.name}${p.host?' · 房主':''}</td><td>${c.name} · ${c.job}</td>`
+        +v.slice(0,4).map(n=>`<td>${n.toLocaleString('en-US')}</td>`).join('')
+        +`<td class="contrib">${contrib}</td></tr>`;
+    }).join('');
+    document.getElementById('scoreBase').textContent=base;
+  }
+  function openLoot(){
+    document.getElementById('lootReward').textContent=DIFFS[curDiff].tier+'：'+DIFFS[curDiff].loot;
+    document.getElementById('lootTblBody').innerHTML=DIFFS.map((d,i)=>
+      '<tr'+(i===curDiff?' class="on"':'')+'><td>'+d.tier+'</td><td>'+d.loot+'</td><td>'+d.base+'</td></tr>').join('');
+    document.getElementById('lootModal').classList.add('show');
+  }
+  function closeLoot(){document.getElementById('lootModal').classList.remove('show');}
 
   /* 成员管理：好友列表 / 队友详情 / 房主剔除 / 自行退队 */
   const FRIENDS=[
@@ -746,13 +1284,14 @@
         <span class="wb-tag">Lv.${f.lv} · 战力 ${f.power}</span>
         <span class="wb-tag">${f.role}</span>
         <span class="wb-tag ${f.online?'':'wb-off'}">${f.online?'在线':'离线'}</span>
-        <button class="wb-btn" ${full?'disabled':''} onclick="inviteFriend(${i})">${full?'房间已满':'邀请'}</button></div>`).join('');
+        ${f.online?`<button class="wb-btn" ${full?'disabled':''} onclick="inviteFriend(${i})">${full?'房间已满':'邀请'}</button>`:''}</div>`).join('');
     document.getElementById('friendsModal').classList.add('show');
   }
   function inviteFriend(i){
     const free=seats.findIndex(s=>!s.filled);
     if(free<0){toast('房间已满');return;}
     const f=FRIENDS[i];
+    if(!f.online){toast('好友离线，不能邀请');return;}
     seats[free]={filled:true,ready:false,name:f.name,lv:f.lv,power:f.power,
       gear:f.gear,build:f.build,role:f.role,voice:'on',ai:false};
     renderSeats();closeM2();toast('已向 '+f.name+' 发出邀请 · 对方已加入');
