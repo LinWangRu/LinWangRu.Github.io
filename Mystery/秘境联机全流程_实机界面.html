@@ -184,13 +184,18 @@
   .char:hover:not(.taken){border-color:var(--gold);transform:translateY(-3px)}
   .char .pic{flex:1;min-height:0;margin:6% 6% 3%;border:1px solid var(--gold-line);
     background:radial-gradient(circle at 50% 30%,#3a3f47,#0d0f12 75%);display:flex;align-items:center;justify-content:center}
-  .char .pic svg{width:52%;height:52%;fill:none;stroke:var(--ice);stroke-width:5}
-  .char .meta{text-align:center;padding:0 4% 8%}
-  .char .meta b{font-size:clamp(9px,.95vw,14px);font-weight:500;letter-spacing:.05em;display:block}
-  .char .meta span{display:block;margin-top:.35em;font-size:clamp(7px,.74vw,10px);color:var(--ink-dim);line-height:1.3}
-  .char.taken{opacity:.3;cursor:not-allowed;filter:grayscale(1)}
-  .char.taken::after{content:"已被选";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-    font-size:clamp(10px,1.1vw,16px);letter-spacing:.2em;color:#fff;background:rgba(0,0,0,.55)}
+  .char .pic svg.portrait{width:100%;height:100%;display:block}
+  .char .free-tag{flex:none;text-align:center;line-height:1.05;padding:.1em 0 .04em;
+    font-family:"Songti SC","SimSun",serif;font-weight:700;font-size:clamp(12px,1.35vw,19px);letter-spacing:.22em;
+    background:linear-gradient(180deg,#fff8d8 0%,#f6dd96 30%,#c9963d 62%,#f9e9b4 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+    filter:drop-shadow(0 1px 2px rgba(0,0,0,.95)) drop-shadow(0 0 5px rgba(246,205,120,.5))}
+  .char .meta{text-align:center;padding:0 4% 6%}
+  .char .meta span{display:block;font-size:clamp(7px,.74vw,10px);color:var(--ink-dim);line-height:1.3;letter-spacing:.14em}
+  .char.taken{opacity:.5;cursor:not-allowed;filter:grayscale(.55)}
+  .char.taken::after{content:"已被选";position:absolute;left:0;right:0;top:5%;text-align:center;
+    padding:.25em 0;font-size:clamp(9px,.95vw,13px);letter-spacing:.2em;color:#f2e8d2;
+    background:linear-gradient(90deg,transparent,rgba(10,10,12,.9) 18%,rgba(10,10,12,.9) 82%,transparent)}
 
   /* ── 备战 ── */
   .prep-body{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:1.6%;min-height:0}
@@ -230,21 +235,130 @@
   .pcard .preset{margin-top:auto;display:flex;justify-content:space-between;align-items:center;
     border:1px solid var(--gold-line);padding:.38em .6em;font-size:clamp(7px,.75vw,10px);color:var(--gold);cursor:pointer}
 
-  /* ── 战斗 ── */
-  .battle-top{display:flex;flex-direction:column;align-items:center;gap:1.4%;margin:1% 0 3%}
-  .boss-name{font-family:"Songti SC","SimSun",serif;letter-spacing:.34em;font-size:clamp(13px,1.7vw,25px);color:var(--danger)}
-  .bar{width:52%;height:1.5%;background:rgba(0,0,0,.7);border:1px solid rgba(200,185,143,.35);position:relative;overflow:hidden}
-  .bar i{position:absolute;inset:0;transform-origin:left;transition:transform .8s}
-  .bar.hp i{background:linear-gradient(90deg,#8e2f28,#c96a5a)}
-  .bar.tough i{background:linear-gradient(90deg,#b08a3c,#e0c674)}
-  .barlabel{width:52%;display:flex;justify-content:space-between;font-size:clamp(7px,.75vw,11px);color:var(--ink-dim);letter-spacing:.1em;margin-top:-.8%}
-  .battle-mid{flex:1;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1.4em}
-  .battle-mid .big{font-family:"Songti SC","SimSun",serif;font-size:clamp(20px,3vw,45px);letter-spacing:.3em;color:var(--ink);text-shadow:0 4px 24px #000}
-  .battle-mid .sub{font-size:clamp(9px,1vw,14px);color:var(--gold);letter-spacing:.16em}
-  .battle-mid .tick{font-size:clamp(8px,.88vw,12px);color:var(--ink-dim);letter-spacing:.1em}
-  .party{display:flex;gap:1%;margin-top:2%}
-  .pchip{background:var(--panel);border:1px solid rgba(200,185,143,.2);padding:.6em 1.2em;font-size:clamp(8px,.88vw,12px);letter-spacing:.08em;display:flex;align-items:center;gap:.6em}
-  .pchip .dot{width:.5em;height:.5em;border-radius:50%;background:var(--ready)}
+  /* ── 战斗：实机游戏界面质感 ── */
+  .battle-screen{padding:0;overflow:hidden}
+  .battle-screen.active{display:block}
+  .bscene{position:absolute;inset:0;z-index:0;overflow:hidden;
+    background:#0b0c11 url('战斗场景底图.png') center center / cover no-repeat}
+  .bscene::after{content:"";position:absolute;inset:0;
+    background:linear-gradient(180deg,rgba(4,5,8,.55) 0%,transparent 16%,transparent 62%,rgba(4,5,8,.72) 100%),
+               radial-gradient(ellipse at 50% 46%,transparent 40%,rgba(0,0,0,.45) 100%)}
+  .ember{position:absolute;width:2px;height:2px;border-radius:50%;background:#ffb15c;
+    box-shadow:0 0 8px 3px rgba(255,150,60,.55);animation:ember 6s linear infinite}
+  @keyframes ember{0%{transform:translateY(0);opacity:0}15%{opacity:.85}100%{transform:translateY(-170px);opacity:0}}
+  /* BOSS 生命 / 韧性：金属边框 + 分段刻度，游戏截图质感 */
+  .bhtop{position:absolute;top:9%;left:50%;transform:translateX(-50%);width:44%;z-index:5;text-align:center}
+  .bhtop .nm{font-family:"Songti SC","SimSun",serif;letter-spacing:.34em;font-size:clamp(13px,1.6vw,23px);
+    color:#f2d0a4;text-shadow:0 2px 3px #000,0 0 16px rgba(255,140,50,.55)}
+  .bhtop .sub{font-size:clamp(7px,.75vw,10px);color:#9a9488;letter-spacing:.24em;margin:.25em 0 .5em}
+  .bhbars{position:relative;border:1px solid rgba(206,183,128,.55);background:rgba(4,5,8,.86);padding:3px;
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.7),0 3px 16px rgba(0,0,0,.85)}
+  .bhbars::before,.bhbars::after{content:"";position:absolute;top:-5px;bottom:-5px;width:9px;
+    border:1px solid var(--gold-dim);background:linear-gradient(180deg,#26221b,#0c0c0e)}
+  .bhbars::before{left:-10px;border-right:none}.bhbars::after{right:-10px;border-left:none}
+  .bhbar{position:relative;height:.8em;overflow:hidden;background:#180d0d;
+    box-shadow:inset 0 1px 3px rgba(0,0,0,.9)}
+  .bhbar i{position:absolute;inset:0;transform-origin:left;transition:transform .8s}
+  .bhbar.hp i{background:linear-gradient(180deg,#f07a5e 0%,#c34536 38%,#8e2f28 72%,#5c1c18 100%);
+    box-shadow:inset 0 1px 0 rgba(255,220,190,.55),0 0 14px rgba(224,96,74,.45)}
+  .bhbar.tg{height:.42em;margin-top:4px;background:#12161a}
+  .bhbar.tg i{background:linear-gradient(180deg,#fbf8e9,#cfcbb6 55%,#9e9a8a);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 0 8px rgba(255,255,255,.25)}
+  .bhseg{position:absolute;inset:0;display:flex;pointer-events:none}
+  .bhseg span{flex:1;border-right:1px solid rgba(0,0,0,.75);box-shadow:inset -1px 0 rgba(255,255,255,.12)}
+  .bhseg span:last-child{border:none;box-shadow:none}
+  .bhlock{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#fff;
+    font-size:clamp(9px,1vw,14px);text-shadow:0 0 6px #000;z-index:2}
+  .bhicons{position:absolute;right:-2.8em;top:50%;transform:translateY(-50%);display:flex;gap:.32em}
+  .bhicons b{width:.72em;height:.72em;border-radius:50%;background:#20252b;
+    border:1px solid rgba(255,235,190,.55);box-shadow:inset 0 1px 2px rgba(0,0,0,.9)}
+  .bhicons b.red{background:#b23c30;box-shadow:0 0 9px rgba(210,60,45,.75),inset 0 1px 2px rgba(0,0,0,.5)}
+  .bhlbl{display:flex;justify-content:space-between;font-size:clamp(6px,.68vw,10px);
+    color:#a49c8c;letter-spacing:.1em;margin-top:.35em;text-shadow:0 1px 2px #000}
+  /* 队伍条 */
+  .bparty{position:absolute;top:10%;left:3%;z-index:6;display:flex;flex-direction:column;gap:.5em;width:18%}
+  .bpm{display:flex;align-items:center;gap:.5em;padding:.36em .55em;position:relative;
+    background:linear-gradient(90deg,rgba(6,8,11,.92),rgba(8,10,13,.45));
+    border-left:2px solid var(--gold-dim);box-shadow:0 2px 10px rgba(0,0,0,.5)}
+  .bpm .no{font-family:"Songti SC","SimSun",serif;color:var(--gold);font-size:clamp(8px,.9vw,13px);width:1em}
+  .bpm .av{width:1.9em;height:1.9em;flex:none;position:relative;border:1px solid var(--gold-line);
+    background:radial-gradient(circle at 50% 35%,#3a4752,#0d1114);display:flex;align-items:center;justify-content:center;
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.8)}
+  .bpm .av svg{width:65%;height:65%;fill:none;stroke:#c8e2ef;stroke-width:1.8}
+  .bpm .av .x{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    color:#e05a4a;font-style:normal;font-size:1.2em;text-shadow:0 0 6px #000}
+  .bpm .mid{flex:1;min-width:0}
+  .bpm .ln1{display:flex;align-items:baseline;gap:.45em;font-size:clamp(7px,.82vw,12px)}
+  .bpm .lv{color:var(--gold);font-size:.85em}
+  .bpm .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#e6dcc8}
+  .bpm .pc{margin-left:auto;color:#cfe3ec;font-variant-numeric:tabular-nums;font-size:.85em}
+  .bpm .hpb{height:.3em;background:#151b21;margin-top:.28em;overflow:hidden;box-shadow:inset 0 1px 2px #000}
+  .bpm .hpb i{display:block;height:100%;background:linear-gradient(180deg,#a5e0b2,#4f9b62 60%,#2e6b40)}
+  .bpm.dead{border-left-color:#a33;opacity:.72}
+  .bpm.dead .hpb i{background:#7a2f2a}
+  /* 自身状态 */
+  .bself{position:absolute;left:3%;bottom:8%;z-index:6;display:flex;align-items:center;gap:.65em;
+    background:linear-gradient(90deg,rgba(6,8,11,.92),rgba(8,10,13,.72));
+    border:1px solid var(--gold-line);padding:.5em .75em;box-shadow:0 4px 18px rgba(0,0,0,.6)}
+  .bself .av{width:2.7em;height:2.7em;border:1px solid var(--gold-line);
+    background:radial-gradient(circle at 50% 35%,#3a4752,#0d1114);display:flex;align-items:center;justify-content:center;
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.85)}
+  .bself .av svg{width:60%;height:60%;fill:none;stroke:#c8e2ef;stroke-width:1.8}
+  .bself .info{min-width:12em}
+  .bself .row1{display:flex;justify-content:space-between;align-items:baseline;
+    font-size:clamp(8px,.9vw,13px);gap:1em}
+  .bself .row1 b{font-weight:400;color:var(--gold)}
+  .bself .row1 span{font-variant-numeric:tabular-nums;color:#cfe3ec}
+  .bself .hpb{height:.45em;background:#151b21;margin-top:.32em;border:1px solid rgba(255,255,255,.14);
+    box-shadow:inset 0 1px 2px #000}
+  .bself .hpb i{display:block;height:100%;width:100%;background:linear-gradient(180deg,#a5e0b2,#4f9b62 60%,#2e6b40)}
+  /* 体力条 */
+  .bstam{margin-top:.45em}
+  .bstam .bar{height:1.05em;background:rgba(6,10,14,.92);border:1px solid rgba(169,196,214,.75);
+    border-radius:1px;position:relative;overflow:hidden;box-shadow:inset 0 1px 4px #000,0 0 14px rgba(0,0,0,.75)}
+  .bstam .bar i{position:absolute;inset:0;
+    background:linear-gradient(180deg,#d8f4ff 0%,#6cc6e2 22%,#2f7d9a 62%,#16445c 100%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 0 12px rgba(90,190,230,.5);
+    transform-origin:left;transition:transform .4s}
+  .bstam .bar::after{content:"";position:absolute;inset:0;pointer-events:none;
+    background:repeating-linear-gradient(90deg,transparent 0,transparent calc(25% - 1px),rgba(0,0,0,.45) calc(25% - 1px),rgba(0,0,0,.45) 25%)}
+  .bstam .lbl{display:flex;justify-content:space-between;align-items:center;
+    font-size:clamp(7px,.72vw,10px);color:#d4e6ee;letter-spacing:.04em;margin-top:.3em;text-shadow:0 1px 3px #000;white-space:nowrap}
+  .bstam .lbl b{font-weight:500;color:#a9e6f2}
+  .bstam .lbl .bolt{color:#cfe3ec;font-size:.9em}
+  /* 技能栏 */
+  .bskills{position:absolute;right:3%;bottom:8%;z-index:6;display:flex;flex-direction:column;
+    align-items:flex-end;gap:.5em}
+  .bres-lbl{display:flex;justify-content:space-between;align-items:center;
+    font-size:clamp(8px,.88vw,13px);color:#e8cf8e;letter-spacing:.1em;margin-bottom:.3em;
+    text-shadow:0 1px 3px #000;width:15em;max-width:100%}
+  .bres-lbl .ready{color:#ffe6a0;animation:brGlow 1.8s ease-in-out infinite}
+  @keyframes brGlow{50%{opacity:.55}}
+  .bres{width:15em;max-width:100%;height:.9em;background:rgba(6,6,8,.92);
+    border:1px solid rgba(224,198,116,.8);position:relative;overflow:hidden;
+    box-shadow:inset 0 1px 4px #000,0 0 16px rgba(224,198,116,.35)}
+  .bres i{position:absolute;inset:0;
+    background:linear-gradient(180deg,#fff3c4 0%,#e8c46e 30%,#c89a3c 65%,#8a6620 100%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 0 12px rgba(224,198,116,.7);
+    transform-origin:left}
+  .brow{display:flex;gap:.5em;align-items:flex-end;margin-bottom:1.8em}
+  .bslot{width:3em;height:3em;position:relative;border:1px solid rgba(206,183,128,.6);
+    background:radial-gradient(circle at 50% 32%,rgba(74,64,48,.95),rgba(8,9,12,.98));
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.85),inset 0 2px 8px rgba(0,0,0,.9),0 2px 8px rgba(0,0,0,.6)}
+  .bslot svg{width:55%;height:55%;fill:none;stroke:#e8cf8e;stroke-width:1.6;
+    filter:drop-shadow(0 0 4px rgba(224,198,116,.4))}
+  .bslot .k{position:absolute;bottom:-1.7em;left:0;right:0;text-align:center;
+    font-size:clamp(6px,.7vw,10px);color:var(--gold)}
+  .bslot.dash{border-color:rgba(169,196,214,.55);margin-left:.75em}
+  .bslot.dash svg{stroke:#bcd6e4;filter:drop-shadow(0 0 4px rgba(140,200,230,.45))}
+  /* 流程控制（演示用，极简） */
+  .bctrl{position:absolute;left:50%;bottom:2%;transform:translateX(-50%);z-index:7;
+    display:flex;align-items:center;gap:1.2em;background:rgba(4,5,8,.72);
+    border:1px solid rgba(200,185,143,.28);padding:.35em .85em}
+  .bctrl .t{font-size:clamp(7px,.8vw,11px);color:var(--ink-dim);letter-spacing:.08em}
+  .bctrl .t span{color:var(--gold);font-variant-numeric:tabular-nums}
+  .bctrl .btn{min-width:0;padding:.35em .9em;font-size:clamp(7px,.8vw,11px)}
 
   /* ── 结算 ── */
   .result-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3%}
@@ -386,6 +500,39 @@
   .ctnode.ready small,.ctnode.claimed small{color:var(--ice)}
   .ctnode.big.ready small,.ctnode.big.claimed small{color:var(--gold)}
 
+  .entry-right{position:absolute;top:9.6%;right:4%;z-index:7;display:flex;flex-direction:column;
+    align-items:flex-end;gap:.55em}
+  .entry-right .rank-find{margin-left:0}
+  .free-find{position:relative;display:flex;align-items:center;gap:.5em;cursor:pointer;
+    background:linear-gradient(90deg,rgba(90,64,24,.75),rgba(0,0,0,.6));border:1px solid var(--gold);
+    padding:.5em 1em;color:#f0d98a;font-size:clamp(8px,.88vw,13px);letter-spacing:.1em;transition:.2s}
+  .free-find:hover{background:linear-gradient(90deg,rgba(140,104,34,.85),rgba(30,24,12,.85));
+    box-shadow:0 0 14px rgba(200,185,143,.3)}
+  .free-find .tag{position:absolute;top:-.72em;right:-.5em;background:#f0d98a;color:#0e1014;
+    font-size:.72em;padding:.1em .4em;letter-spacing:.05em}
+  .free-find svg{width:1.1em;height:1.1em;fill:none;stroke:#f0d98f;stroke-width:2}
+  /* 本期限免弹窗 */
+  .free-modal .m-panel{width:min(880px,84%)}
+  .free-lead{font-size:clamp(8px,.9vw,13px);color:var(--ink);line-height:1.8;letter-spacing:.06em;
+    border-left:2px solid var(--gold);padding:.4em 0 .4em .9em;margin-bottom:1.4em}
+  .free-lead b{color:var(--gold);font-weight:400}
+  .free-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:1.2%}
+  .free-card{position:relative;border:1px solid var(--gold-line);padding:1.1em .7em;text-align:center;
+    background:linear-gradient(180deg,rgba(200,185,143,.08),rgba(8,10,13,.6))}
+  .free-card::before{content:"";position:absolute;left:50%;top:-.45em;width:.7em;height:.7em;
+    background:var(--gold);transform:translateX(-50%) rotate(45deg)}
+  .free-card .job{font-size:clamp(7px,.75vw,10px);color:var(--ice);letter-spacing:.18em}
+  .free-card .av{width:3.4em;height:3.4em;margin:.8em auto .6em;border:1px solid var(--gold-line);border-radius:50%;
+    background:radial-gradient(circle at 50% 35%,#33404a,#101418);display:flex;align-items:center;justify-content:center}
+  .free-card .av svg{width:55%;height:55%;fill:none;stroke:#bcd6e4;stroke-width:1.6}
+  .free-card .nm{font-family:"Songti SC","SimSun",serif;font-size:clamp(11px,1.2vw,17px);
+    letter-spacing:.14em;color:var(--gold)}
+  .free-card .ds{font-size:clamp(7px,.8vw,11px);color:var(--ink-dim);line-height:1.7;
+    margin-top:.6em;letter-spacing:.04em}
+  .free-card .full{display:inline-block;margin-top:.8em;font-size:clamp(6px,.68vw,9px);
+    color:#0e1014;background:var(--gold);padding:.2em .5em;letter-spacing:.08em}
+  .free-note{font-size:clamp(7px,.78vw,11px);color:var(--ink-dim);letter-spacing:.08em;
+    margin-top:1.4em;text-align:center}
   /* ── 大厅 ── */
   .lobby-head{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:1.6%}
   .lobby-title-row{display:flex;align-items:center;gap:1em}
@@ -438,9 +585,16 @@
         <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
         <span class="findbox">当期BOSS</span>
       </div>
-      <div class="rank-find" onclick="openRankInfo()">
-        <svg viewBox="0 0 24 24"><path d="M8 4h8v4a4 4 0 0 1-8 0zM8 6H5v2a3 3 0 0 0 3 3M16 6h3v2a3 3 0 0 1-3 3M12 12v5M8 21h8M10 17h4"/></svg>
-        <span>排行榜奖励</span>
+      <div class="entry-right">
+        <div class="rank-find" onclick="openRankInfo()">
+          <svg viewBox="0 0 24 24"><path d="M8 4h8v4a4 4 0 0 1-8 0zM8 6H5v2a3 3 0 0 0 3 3M16 6h3v2a3 3 0 0 1-3 3M12 12v5M8 21h8M10 17h4"/></svg>
+          <span>排行榜奖励</span>
+        </div>
+        <div class="free-find" onclick="openFreeInfo()">
+          <span class="tag">本期</span>
+          <svg viewBox="0 0 24 24"><path d="M12 2l2.6 6.2L21 9l-4.7 4.1L18 20l-6-3.4L6 20l1.7-6.9L3 9l6.4-.8z"/></svg>
+          <span>本期限免</span>
+        </div>
       </div>
     </div>
     <div class="entry-title">
@@ -555,23 +709,50 @@
   </div>
 
   <!-- ④ 战斗 -->
-  <div class="screen" id="s3">
-    <div class="battle-top">
-      <div class="boss-name">魔龙 · 尼德霍格</div>
-      <div class="bar hp"><i id="hpBar"></i></div>
-      <div class="barlabel"><span>生命值</span><span id="hpTxt">100%</span></div>
-      <div class="bar tough"><i id="tgBar"></i></div>
-      <div class="barlabel"><span>韧性</span><span id="tgTxt">满</span></div>
+  <div class="screen battle-screen" id="s3">
+    <div class="bscene">
+      <div class="ember" style="left:18%;bottom:28%;animation-delay:0s"></div>
+      <div class="ember" style="left:34%;bottom:22%;animation-delay:1.4s"></div>
+      <div class="ember" style="left:52%;bottom:31%;animation-delay:2.6s"></div>
+      <div class="ember" style="left:69%;bottom:25%;animation-delay:3.5s"></div>
+      <div class="ember" style="left:83%;bottom:33%;animation-delay:4.7s"></div>
     </div>
-    <div class="battle-mid">
-      <div class="big">正式战斗</div>
-      <div class="sub">读前摇走位 · 打空韧性开启处决窗口</div>
-      <div class="tick">战斗计时 <span id="btTime">00:00</span>　·　此处为界面示意，战斗判定见正文规则</div>
-      <div class="party" id="party"></div>
+    <div class="bhtop">
+      <div class="nm">魔龙 · 尼德霍格</div>
+      <div class="sub">本期 BOSS</div>
+      <div class="bhbars">
+        <div class="bhbar hp"><i id="hpBar"></i></div>
+        <div class="bhbar tg"><i id="tgBar"></i><div class="bhseg"><span></span><span></span><span></span><span></span><span></span></div></div>
+        <div class="bhlock">◎</div>
+        <div class="bhicons"><b></b><b class="red"></b><b class="red"></b></div>
+      </div>
+      <div class="bhlbl"><span>生命值 <span id="hpTxt">100%</span></span><span>韧性 <span id="tgTxt">满</span></span></div>
     </div>
-    <div class="foot">
-      <div class="info"><div class="req">胜负判定<b>按规则结算</b></div><div class="desc">倒地 / 救援 / 处决 / 复活等规则见正文</div></div>
-      <div class="acts"><button class="btn primary" onclick="go(6)">判定胜利 · 进入结算</button></div>
+    <div class="bparty" id="party"></div>
+    <div class="bself">
+      <div class="av"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21c0-5 3.5-8 8-8s8 3 8 8"/></svg></div>
+      <div class="info"><div class="row1"><b id="selfName">镇岳</b><span>生命值　1,240 / 1,800</span></div>
+        <div class="hpb"><i></i></div>
+        <div class="bstam" id="bstam">
+          <div class="bar"><i id="stamBar"></i></div>
+          <div class="lbl"><span class="bolt">⚡</span><span><b>战斗体力</b>　1000 / 1000</span><span>闪避 −250</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="bskills">
+      <div class="bres-lbl"><span>终结技能量</span><span class="ready">就绪　100 / 100</span></div>
+      <div class="bres"><i></i></div>
+      <div class="brow">
+        <div class="bslot"><svg viewBox="0 0 24 24"><path d="M14 3l7 0-9 9M12 12l-7 7M4 16l4 4M3 21l3-3"/></svg><span class="k">1</span></div>
+        <div class="bslot"><svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 8-8 11-4.5-3-8-6-8-11V5z"/></svg><span class="k">2</span></div>
+        <div class="bslot"><svg viewBox="0 0 24 24"><path d="M12 21V8M12 8a4 4 0 1 1 0-5 4 4 0 0 1 0 5zM6 5l2 1M18 5l-2 1"/></svg><span class="k">3</span></div>
+        <div class="bslot"><svg viewBox="0 0 24 24"><path d="M5 3c8 2 11 8 8 15M5 3c-2 8 1 14 8 15M5 3l0 15M13 18l6 3"/></svg><span class="k">4</span></div>
+        <div class="bslot dash"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg><span class="k">R</span></div>
+      </div>
+    </div>
+    <div class="bctrl">
+      <div class="t">战斗计时 <span id="btTime">00:00</span></div>
+      <button class="btn primary" onclick="go(6)">判定胜利 · 进入结算</button>
     </div>
   </div>
 
@@ -669,6 +850,16 @@
   </div>
 
   <!-- 竞速排行榜弹窗 -->
+  <div class="modal free-modal" id="freeModal">
+    <div class="m-panel">
+      <div class="m-head"><h3>本期限免</h3><span class="x" onclick="closeFreeInfo()">×</span></div>
+      <div class="free-lead">本期从<b>重装、刺杀、秘法、射击、支援</b>五个职业里各限免 1 个角色，共 5 个；
+        限免角色的<b>符文与装备都是系统推荐的满配</b>，拿到就能上场。</div>
+      <div class="free-grid" id="freeGrid"></div>
+      <div class="free-note">限免名单每期轮换，以界面显示为准。</div>
+    </div>
+  </div>
+
   <div class="modal rank-modal" id="rankModal">
     <div class="m-panel">
       <div class="m-head"><h3>竞速排行榜 · 赛季奖励</h3><span class="x" onclick="closeRankInfo()">×</span></div>
@@ -786,6 +977,84 @@
     spear:'<svg viewBox="0 0 24 24"><path d="M12 22V6M12 2l3 4h-6zM8 10h8"/></svg>',
     plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>'
   };
+  // 选角头像：按角色分别画的半身像，名牌画在头像下沿
+  const PCFG={
+    '镇岳':{kind:'helmet',main:'#7d8794',trim:'#d5c49a',eye:'#ff6b52',bg:'#2b2219',accent:'#d5c49a'},
+    '玄甲':{kind:'helmet',main:'#405a75',trim:'#a7bdd0',eye:'#86d4ff',bg:'#15202c',accent:'#a7bdd0'},
+    '逐影':{kind:'hood',main:'#2d3b33',trim:'#9dbb98',eye:'#9ff3c0',bg:'#101c16',accent:'#9dbb98'},
+    '断生':{kind:'hood',main:'#4b2626',trim:'#d29a78',eye:'#ffa16a',bg:'#25100d',accent:'#d29a78'},
+    '引雷':{kind:'mage',main:'#584a86',trim:'#c9b6ff',eye:'#d7c4ff',bg:'#1a1530',accent:'#b49cff'},
+    '焚天':{kind:'mage',main:'#8c4026',trim:'#ffba75',eye:'#ffd692',bg:'#2c140e',accent:'#ff9a4a'},
+    '织影':{kind:'archer',main:'#3f5b3d',trim:'#b9d3a4',eye:'#dcf3b5',bg:'#14200f',accent:'#b9d3a4'},
+    '艾伦':{kind:'archer',main:'#8c7138',trim:'#f2dda2',eye:'#8fd0ff',bg:'#241d12',accent:'#f2dda2'},
+    '回春':{kind:'healer',main:'#6e8d7c',trim:'#c8edcf',eye:'#b6ecc8',bg:'#14241e',accent:'#c8edcf'},
+    '静影':{kind:'healer',main:'#4a678f',trim:'#b3d1f4',eye:'#c6e5ff',bg:'#121a2c',accent:'#b3d1f4'}
+  };
+  function portraitSVG(name,idx){
+    const p=PCFG[name]||PCFG['镇岳'], id='pt'+idx;
+    let f='';
+    if(p.kind==='helmet'){
+      f=`<path d="M49 43 h22 v13 h-22 z" fill="${p.main}" stroke="${p.trim}" stroke-width="1"/>
+<path d="M45 44 Q43 14 60 12 Q77 14 75 44 L75 52 L69 52 L69 34 L51 34 L51 52 L45 52 Z" fill="${p.main}" stroke="${p.trim}" stroke-width="1.4"/>
+<path d="M51 34 h18 v9 h-18 z" fill="#0b0e11"/>
+<path d="M53 39 h5 M62 39 h5" stroke="${p.eye}" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M60 44 v20" stroke="${p.trim}" stroke-width="1.6"/>
+<path d="M20 102 l-7 -16 l16 7 M100 102 l7 -16 l-16 7" fill="${p.main}" stroke="${p.trim}" stroke-width="1.2"/>`;
+    } else if(p.kind==='hood'){
+      f=`<path d="M42 46 Q38 10 60 8 Q82 10 78 46 L70 38 Q68 22 60 22 Q52 22 50 38 Z" fill="${p.main}" stroke="${p.trim}" stroke-width="1.3"/>
+<path d="M48 58 Q60 65 72 58 L73 74 Q60 81 47 74 Z" fill="${p.main}" stroke="${p.trim}" stroke-opacity=".55"/>
+<path d="M53 50 l5 0 M62 50 l5 0" stroke="${p.eye}" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M22 108 l26 -20 M98 108 l-26 -20" stroke="${p.trim}" stroke-opacity=".55" stroke-width="2"/>`;
+    } else if(p.kind==='mage'){
+      f=`<path d="M43 46 L60 4 L77 46 Z" fill="${p.main}" stroke="${p.trim}" stroke-width="1.3"/>
+<path d="M41 34 h38" stroke="${p.trim}" stroke-width="2.2"/>
+<path d="M44 40 Q42 18 60 18 Q78 18 76 40 L71 30 Q60 25 49 30 Z" fill="${p.main}" stroke="${p.trim}"/>
+<circle cx="60" cy="29" r="2.6" fill="${p.eye}"/>
+<path d="M43 48 q-8 28 0 52 M77 48 q8 28 0 52" stroke="${p.trim}" stroke-width="5" fill="none" opacity=".8"/>
+<circle cx="29" cy="78" r="2.2" fill="${p.accent}" opacity=".9"/><circle cx="92" cy="70" r="1.7" fill="${p.accent}" opacity=".8"/>`;
+    } else if(p.kind==='archer'){
+      f=`<path d="M45 44 Q42 18 60 17 Q78 18 75 44 L70 31 Q60 26 50 31 Z" fill="${p.main}" stroke="${p.trim}" stroke-width="1.2"/>
+<path d="M74 30 Q89 43 80 68 Q76 80 66 84" fill="none" stroke="${p.main}" stroke-width="6" stroke-linecap="round"/>
+<path d="M17 24 Q7 70 20 114" fill="none" stroke="${p.trim}" stroke-width="2.4" opacity=".8"/>
+<path d="M17 24 Q33 68 20 114" fill="none" stroke="${p.accent}" stroke-width="1" opacity=".5"/>
+<path d="M52 48 l5 0 M63 48 l5 0" stroke="${p.eye}" stroke-width="1.9" stroke-linecap="round"/>`;
+    } else {
+      f=`<path d="M43 46 Q40 16 60 16 Q80 16 77 46 L72 31 Q60 25 48 31 Z" fill="${p.main}" stroke="${p.trim}" stroke-width="1.2"/>
+<path d="M43 48 q-8 30 0 52 M77 48 q8 30 0 52" stroke="${p.main}" stroke-width="6" fill="none" opacity=".9"/>
+<path d="M47 26 q13 -13 26 0" fill="none" stroke="${p.trim}" stroke-width="2"/>
+<circle cx="60" cy="21" r="3" fill="${p.accent}"/>
+<circle cx="60" cy="34" r="20" fill="none" stroke="${p.accent}" stroke-opacity=".4" stroke-width="1.4"/>`;
+    }
+    let ex='';
+    if(name==='镇岳') ex=`<path d="M51 64 q9 7 18 0" stroke="#634737" stroke-width="2.4" fill="none"/>`;
+    if(name==='玄甲') ex=`<path d="M45 20 l-11 -13 l15 8 M75 20 l11 -13 l-15 8" fill="${p.main}" stroke="${p.trim}" stroke-width="1.2"/>`;
+    if(name==='逐影') ex=`<path d="M49 55 h8 M63 55 h8" stroke="${p.eye}" stroke-width="1.4" opacity=".7"/>`;
+    if(name==='断生') ex=`<path d="M49 64 q11 5 22 0" stroke="${p.eye}" stroke-width="1.6" fill="none" opacity=".8"/>`;
+    if(name==='引雷') ex=`<path d="M31 52 l-5 8 l6 -2 l-3 9 M89 48 l5 8 l-6 -2 l3 9" fill="none" stroke="${p.accent}" stroke-width="1.6"/>`;
+    if(name==='焚天') ex=`<path d="M40 30 q-7 -11 2 -18 q-2 9 5 11 M80 30 q7 -11 -2 -18 q2 9 -5 11" fill="${p.accent}" opacity=".85"/>`;
+    if(name==='织影') ex=`<path d="M26 38 l-5 -9 M94 38 l5 -9" stroke="${p.accent}" stroke-width="1.8"/>`;
+    if(name==='艾伦') ex=`<path d="M74 31 Q90 36 84 52" fill="none" stroke="${p.trim}" stroke-width="2.4"/>`;
+    if(name==='回春') ex=`<path d="M47 61 q13 9 26 0" stroke="${p.accent}" stroke-width="1.6" fill="none" opacity=".8"/>`;
+    if(name==='静影') ex=`<path d="M46 57 Q60 63 74 57 L73 73 Q60 79 47 73 Z" fill="${p.main}" opacity=".8"/>`;
+    return `<svg class="portrait" viewBox="0 0 120 140" aria-hidden="true">
+<defs><linearGradient id="g${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.bg}"/><stop offset="1" stop-color="#07090b"/></linearGradient>
+<radialGradient id="h${id}"><stop offset="0" stop-color="${p.accent}" stop-opacity=".4"/><stop offset="1" stop-color="${p.accent}" stop-opacity="0"/></radialGradient></defs>
+<rect width="120" height="140" fill="url(#g${id})"/>
+<circle cx="60" cy="48" r="48" fill="url(#h${id})"/>
+<path d="M8 140 L12 44 Q60 0 108 44 L112 140 Z" fill="none" stroke="${p.trim}" stroke-opacity=".3" stroke-width="1.2"/>
+<path d="M14 140 Q18 102 42 92 L78 92 Q102 102 106 140 Z" fill="${p.main}" stroke="${p.trim}" stroke-opacity=".5" stroke-width="1.2"/>
+<path d="M42 92 Q60 106 78 92" fill="none" stroke="${p.trim}" stroke-opacity=".5" stroke-width="1.4"/>
+<path d="M52 78 h16 v16 h-16 z" fill="#c2a087"/>
+<path d="M50 36 Q50 24 60 24 Q70 24 70 36 L70 58 Q70 72 60 76 Q50 72 50 58 Z" fill="#d8b79b"/>
+<path d="M53 48 l5 0 M62 48 l5 0" stroke="#231a17" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M58 60 l4 0" stroke="#9b6b5a" stroke-width="1"/>
+${f}
+${ex}
+<path d="M10 106 h100 v32 h-100 z" fill="rgba(8,9,11,.9)" stroke="${p.trim}" stroke-opacity=".85" stroke-width="1"/>
+<path d="M10 106 h100" stroke="${p.trim}" stroke-opacity=".45"/>
+<text x="60" y="129" text-anchor="middle" fill="#f7edd6" font-size="19" font-family="SimSun,serif" letter-spacing="2">${name}</text>
+</svg>`;
+  }
   // 角色池：5 职业 × 2 名角色（职业命名：重装 / 刺杀 / 秘法 / 射击 / 支援）
   const CHARS=[
     {name:'镇岳', job:'重装', desc:'格挡弹反 · 扛仇恨', icon:'shield', weapon:'长剑'},
@@ -795,7 +1064,7 @@
     {name:'引雷', job:'秘法', desc:'爆发伤害 · 范围压制', icon:'staff', weapon:'塔罗牌'},
     {name:'焚天', job:'秘法', desc:'持续灼烧 · 异常', icon:'staff', weapon:'塔罗牌'},
     {name:'织影', job:'射击', desc:'持续输出 · 打弱点', icon:'bow', weapon:'驱魔左轮'},
-    {name:'贯星', job:'射击', desc:'破韧远程 · 高机动', icon:'bow', weapon:'驱魔左轮'},
+    {name:'艾伦', job:'射击', desc:'快速游走 · 长弓重击', icon:'bow', weapon:'长弓'},
     {name:'回春', job:'支援', desc:'治疗复活 · 增益', icon:'staff', weapon:'渡魂灯'},
     {name:'静影', job:'支援', desc:'净化解控 · 护盾', icon:'staff', weapon:'渡魂灯'}
   ];
@@ -834,7 +1103,8 @@
     document.querySelectorAll('.screen').forEach(e=>e.classList.toggle('active',e.id===SCREENS[n]));
     const st=document.getElementById('stepper');
     st.innerHTML=STEP_NAMES.map((x,i)=>`<div class="step ${i<n?'done':i===n?'now':''}">${x}</div>`).join('');
-    roomtag.style.display=n<=1?'none':'block';
+    roomtag.style.display=(n<=1||n===5)?'none':'block';
+    document.querySelector('.hint').style.display=(n===5)?'none':'block';
     if(n===0){renderEntry();}
     if(n===1){renderLobby();}
     if(n===2){renderSeats();}
@@ -939,6 +1209,22 @@
   }
   function selectRank(t){curRankDiff=t;renderRank();}
   function openRankInfo(){renderRank();document.getElementById('rankModal').classList.add('show');}
+  /* 本期限免 */
+  const FREE=[
+    {job:'重装',name:'镇岳',icon:'shield',desc:'格挡弹反 · 正面扛伤'},
+    {job:'刺杀',name:'逐影',icon:'sword',desc:'削韧破防 · 高机动'},
+    {job:'秘法',name:'引雷',icon:'staff',desc:'爆发伤害 · 范围压制'},
+    {job:'射击',name:'艾伦',icon:'bow',desc:'快速游走，长弓重击'},
+    {job:'支援',name:'回春',icon:'staff',desc:'治疗复活 · 团队增益'}
+  ];
+  function renderFree(){
+    document.getElementById('freeGrid').innerHTML=FREE.map(f=>`<div class="free-card">
+      <div class="job">${f.job}</div><div class="av">${ICON[f.icon]}</div>
+      <div class="nm">${f.name}</div><div class="ds">${f.desc}</div>
+      <span class="full">满配符文 · 满配装备</span></div>`).join('');
+  }
+  function openFreeInfo(){renderFree();document.getElementById('freeModal').classList.add('show');}
+  function closeFreeInfo(){document.getElementById('freeModal').classList.remove('show');}
   function closeRankInfo(){document.getElementById('rankModal').classList.remove('show');}
 
   /* ① 大厅 */
@@ -1137,12 +1423,14 @@
     document.getElementById('tabs').innerHTML=JOBS.map(j=>
       `<div class="tab ${j==='全部'?'all':''} ${j===curJob?'on':''}" onclick="setJob('${j}')">${j}</div>`).join('');
     const kw=(document.getElementById('charSearch')?.value||'').trim();
+    const freeNames=new Set(FREE.map(f=>f.name));
     const shown=CHARS.map((c,i)=>({c,i})).filter(x=>
       (curJob==='全部'||x.c.job===curJob) && (!kw || x.c.name.indexOf(kw)>=0));
     document.getElementById('pool').innerHTML=shown.map(({c,i})=>`
       <div class="char ${picked.includes(i)?'taken':''}" onclick="pickChar(${i})">
-        <div class="pic">${ICON[c.icon]}</div>
-        <div class="meta"><b>${c.name}</b><span>${c.job}</span></div>
+        <div class="pic">${portraitSVG(c.name,i)}</div>
+        ${freeNames.has(c.name)?'<div class="free-tag">限免</div>':''}
+        <div class="meta"><span>${c.job}</span></div>
       </div>`).join('');
     document.getElementById('picked').textContent=picked.filter(x=>x!==null).length;
     document.getElementById('who1').textContent='0'+(pickIdx+1)+' 号位 '+PLAYERS[pickIdx].name;
@@ -1222,16 +1510,23 @@
       prepLeft--;if(prepLeft<0){clearInterval(timers.prep);toast('备战时间到 · 自动开战');setTimeout(()=>go(5),500);}
     },1000);}
 
-  /* ④ 战斗 */
+  /* ④ 战斗：静态实机画面 + 计时 */
   function renderParty(){
-    document.getElementById('party').innerHTML=PLAYERS.map((p,i)=>`<div class="pchip"><span class="dot"></span>${CHARS[picked[i]].name} · ${p.name}</div>`).join('');
-    document.getElementById('hpBar').style.transform='scaleX(1)';
-    document.getElementById('tgBar').style.transform='scaleX(1)';
+    const hp=[100,76,17,2];
+    document.getElementById('party').innerHTML=PLAYERS.map((p,i)=>{
+      const c=CHARS[picked[i]]||CHARS[i*2];
+      return `<div class="bpm ${i===3?'dead':''}">
+        <span class="no">${i+1}</span>
+        <span class="av">${ICON[c.icon]}${i===3?'<em class="x">✕</em>':''}</span>
+        <div class="mid"><div class="ln1"><span class="nm">${c.name}</span><span class="pc">${hp[i]}%</span></div>
+          <div class="hpb"><i style="width:${hp[i]}%"></i></div></div></div>`;
+    }).join('');
+    document.getElementById('selfName').textContent=(CHARS[picked[0]]||CHARS[0]).name;
   }
   function battleClock(){const e=document.getElementById('btTime');clearInterval(timers.bt);
-    timers.bt=setInterval(()=>{btLeft++;const m=String(Math.floor(btLeft/60)).padStart(2,'0'),s=String(btLeft%60).padStart(2,'0');e.textContent=m+':'+s;
-      if(btLeft===6){document.getElementById('tgBar').style.transform='scaleX(0.05)';document.getElementById('tgTxt').textContent='即将打空';}
-      if(btLeft===8){toast('韧性打空 · 处决窗口开启');document.getElementById('hpBar').style.transform='scaleX(.25)';}
+    timers.bt=setInterval(()=>{btLeft++;
+      const m=String(Math.floor(btLeft/60)).padStart(2,'0'),s=String(btLeft%60).padStart(2,'0');
+      e.textContent=m+':'+s;
     },1000);}
 
   function resetAll(){
