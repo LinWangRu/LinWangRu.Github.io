@@ -247,16 +247,14 @@
             <div class="flex-1">
                 <h2 class="text-4xl md:text-5xl font-bold mb-4 text-gray-900">游戏策划作品集</h2>
                 <p class="text-xl text-gray-600 mb-6 leading-relaxed">
-                    喜欢在脑子里构思自己的游戏想法，并尝试着将其实现、验证合理性（尤其喜欢搞技能设计）；<br>
-                    玩一款游戏时，会深入思考这些设计点好在哪里，又是怎么和其他设计点相关联的。
+                    写策划案时我习惯先把规则算一遍：技能怎么定价、资源一天产多少、玩家多久能毕业，算完再动笔。<br>
+                    这个站放的是六份完整案子和自己搭的 Demo——文档、配置表、可运行版本都在，点开就能翻原文。
                 </p>
                 <div class="flex gap-3 flex-wrap">
                     <span class="tag px-4 py-2 bg-rose-100 text-rose-700 rounded-full text-sm font-medium">战斗策划</span>
-                    <span class="tag px-4 py-2 bg-amber-100 text-amber-700 rounded-full text-sm font-medium">产品分析</span>
                     <span class="tag px-4 py-2 bg-indigo-100 text-indigo-700 rounded-full text-sm font-medium">系统策划</span>
-                    <span class="tag px-4 py-2 bg-emerald-100 text-emerald-700 rounded-full text-sm font-medium">关卡流程</span>
-                    <span class="tag px-4 py-2 bg-blue-100 text-blue-700 rounded-full text-sm font-medium">数值策划</span>
-                    <span class="tag px-4 py-2 bg-purple-100 text-purple-700 rounded-full text-sm font-medium">配置表驱动</span>
+                    <span class="tag px-4 py-2 bg-blue-100 text-blue-700 rounded-full text-sm font-medium">数值与配置表</span>
+                    <span class="tag px-4 py-2 bg-amber-100 text-amber-700 rounded-full text-sm font-medium">竞品拆解</span>
                 </div>
             </div>
             
@@ -311,8 +309,8 @@ function switchChar(name){
         <div class="flex-1">
             <div class="flex flex-col md:flex-row justify-between items-start md:items-center">
                 <div>
-                    <h4 class="text-2xl font-bold text-gray-900 mb-1">游戏分析与系统策划</h4>
-                    <p class="text-gray-600">产品体验 · 系统规则 · 可用数值验算</p>
+                    <h4 class="text-2xl font-bold text-gray-900 mb-1">《明日方舟》拆解：从抽到干员，到养得起</h4>
+                    <p class="text-gray-600">基建一天折 180.5 理智，是自然回复的 75.2%；六星养到精二满级约为四星的 2.6 倍，但贵不在每级，而在等级上限与精英化材料</p>
                 </div>
                 <span class="mt-2 md:mt-0 px-3 py-1 bg-amber-100 text-amber-700 rounded-full text-sm">2025–2026</span>
             </div>
@@ -326,7 +324,7 @@ function switchChar(name){
         <span class="tag px-3 py-1 bg-green-50 text-green-600 rounded text-xs font-medium">竞品对比</span>
         <span class="tag px-3 py-1 bg-purple-50 text-purple-600 rounded text-xs font-medium">Excel数据表</span>
     </div>
-    <p class="text-sm text-gray-600 mb-6">涵盖《明日方舟》角色与养成功能拆解、新手入坑激励系统案，以及可用理智锚点验算的数值策划案与干员养成 Excel。</p>
+    <p class="text-sm text-gray-600 mb-6">三份东西共用一套锚点：角色养成拆解（系统策划案，31 张配图、13 张表注）、新手入坑激励（含失败路径与改动建议）、数值策划案（MDA 反向拆解，文末附勘误记录）。配置数据全部外置 Excel，正文只留可执行规则。</p>
     
     <!-- Tab Navigation -->
     <div class="analysis-tabs mb-6">
@@ -520,7 +518,7 @@ function switchChar(name){
                         <div class="flex flex-col md:flex-row justify-between items-start md:items-center">
                             <div>
                                 <h4 class="text-2xl font-bold text-gray-900 mb-1">诡秘（4 人共斗 ARPG · 深渊秘境功能策划案）</h4>
-                                <p class="text-gray-600">原创 4 人真人 PvE 共斗 ARPG：韧性破坏 → 虚弱 → 处决的协同循环，破坏怪物部位切换状态的弱点机制；深渊秘境按赛季制运转，通关攒贡献开宝箱、按最快用时竞速上榜。含四档难度、六章体例与全流程实机界面</p>
+                                <p class="text-gray-600">原创 4 人共斗 ARPG 的深渊秘境功能案。核心是一套「打韧性、进虚弱、多人处决」的协同循环：处决伤害按参与人数给，但按下处决键本身不算贡献——抢键拿不到收益</p>
                             </div>
                             <span class="mt-2 md:mt-0 px-3 py-1 bg-purple-100 text-purple-600 rounded-full text-sm">2026.11 · 独立设计</span>
                         </div>
@@ -537,7 +535,7 @@ function switchChar(name){
                 </div>
 
                 <div class="bg-gray-50 rounded-lg p-4 mb-4">
-                    <h5 class="font-semibold text-gray-700 mb-2">核心设计与设计论证：</h5>
+                    <h5 class="font-semibold text-gray-700 mb-2">这份案子主要解决四件事：</h5>
                     <ul class="list-disc list-inside text-gray-600 space-y-1 text-sm">
                         <li><strong>① 处决协同循环</strong>：靠打韧性进入虚弱、靠虚弱窗口多人处决；处决按参与人数给伤害，但「按处决键」本身不记贡献——区分按键行为与实际战斗贡献，避免抢键</li>
                         <li><strong>② 弱点机制</strong>：玩家在实际战斗中可以针对性地破坏怪物身上的部位，让怪物的状态发生短暂或永久的改变，从而达成特定的战术配合；破坏哪一块、什么时候破坏，由队伍自己决定。弱点还把怪物生态和世界观带进战斗——魔龙吐息前用双角吸雷电、骑士的力量来自魔马，招式演出和怪物档案把因果交代清楚，玩家自己就能判断该打哪里</li>
@@ -587,7 +585,7 @@ function switchChar(name){
                         <div class="flex flex-col md:flex-row justify-between items-start md:items-center">
                             <div>
                                 <h4 class="text-2xl font-bold text-gray-900 mb-1">重启（JRPG · 双战斗体系）</h4>
-                                <p class="text-gray-600">单机 JRPG · 主角用「失落者的时间」怀表在即时连招与回合指令战间切换；野外不刷级、Boss 算策略；真结局由怀表按下的次数决定</p>
+                                <p class="text-gray-600">主角靠一块「失落者的时间」怀表，在野外即时连招和 Boss 回合指令之间切换。怀表不是按键，是剧情道具——为什么要切，用创世六神的故事说圆</p>
                             </div>
                             <span class="mt-2 md:mt-0 px-3 py-1 bg-indigo-100 text-indigo-600 rounded-full text-sm">2026.04 - 至今 · 主策划</span>
                         </div>
@@ -603,13 +601,13 @@ function switchChar(name){
                 </div>
 
                 <div class="bg-gray-50 rounded-lg p-4 mb-4">
-                    <h5 class="font-semibold text-gray-700 mb-2">3 个核心创新点：</h5>
+                    <h5 class="font-semibold text-gray-700 mb-2">五个设计点：</h5>
                     <ul class="list-disc list-inside text-gray-600 space-y-1 text-sm">
                         <li><strong>① 双战斗 + 怀表叙事</strong>：主角用「失落者的时间」怀表在野外即时连招与 Boss 回合制指令战之间切换；怀表不是按键，是剧情道具 —— 把「为什么要切」用创世 6 神的故事说圆</li>
                         <li><strong>② 世界里程碑等级 + 灵脉养成</strong>：角色等级绑定剧情节点（<strong>不刷级</strong>）；每个角色 3 个灵脉槽，6 大派系灵核（祝福 / 坚韧 / 源质 / 主宰 / 精密 / 亡灵）自由搭配，对应创世 6 神</li>
                         <li><strong>③ 怀表使用次数决定真结局</strong>：怀表按下的次数累积到不同阈值 → 不同真结局走向；次数上限受等级 + 探索程度限制（参考黎之轨迹学园好感度系统）</li>
-                        <li><strong>战斗菜单（空轨逻辑）</strong>：回合制核心 = 普攻 + 战技 + 终结技 + CP（通用行动资源）+ 能量（高威力消耗）+ 通用被动；行动条（AT）可读 / 可预约 / 可打断</li>
-                        <li><strong>即时战斗（鬼泣 5 逻辑）</strong>：连招派生 + S/A/B/C/D 评级；参考《鬼泣 5》的手感密度</li>
+                        <li><strong>战斗菜单沿用空轨那套</strong>：普攻 + 战技 + 终结技 + CP（通用行动资源）+ 能量（高威力消耗）+ 通用被动；行动条可读、可预约、可打断</li>
+                        <li><strong>即时战斗按鬼泣 5 的手感密度做</strong>：连招派生 + S/A/B/C/D 评级</li>
                         <li><strong>服务群体</strong>：核心用户是同时要连招与回合制策略的单机 JRPG 玩家；动作手感只解决野外重复性，不能反过来让 Boss 战变成无脑连招</li>
                     </ul>
                 </div>
@@ -700,7 +698,7 @@ function switchChar(name){
                         <div class="flex flex-col md:flex-row justify-between items-start md:items-center">
                             <div>
                                 <h4 class="text-2xl font-bold text-gray-900 mb-1">Endless War（无尽战争）</h4>
-                                <p class="text-gray-600">单机 4 人 2 队卡牌对战 · Ban 选 + 猜拳争行动权 · 规则写在技能与数值上</p>
+                                <p class="text-gray-600">4 人 2 队的卡牌对战，先 Ban 选、再猜拳争行动权。猜拳只决定谁先动手，打破固定速度条；真正拉开差距的是角色技能、面板和状态，不是运气</p>
                             </div>
                             <span class="mt-2 md:mt-0 px-3 py-1 bg-red-100 text-red-600 rounded-full text-sm font-medium">2025.09 – 2025.10 · 独立策划</span>
                         </div>
@@ -861,7 +859,7 @@ function switchChar(name){
                         <div class="flex flex-col md:flex-row justify-between items-start md:items-center">
                             <div>
                                 <h4 class="text-2xl font-bold text-gray-900 mb-1">需平园区</h4>
-                                <p class="text-gray-600">俯视视角 2D 类生存探索 · 流程设计与场景演示</p>
+                                <p class="text-gray-600">Unity 做的俯视 2D 生存探索 Demo，用门槛与室内外切换控制探索节奏，附完整流程文档</p>
                             </div>
                             <span class="mt-2 md:mt-0 px-3 py-1 bg-emerald-100 text-emerald-700 rounded-full text-sm font-medium">Unity Demo</span>
                         </div>
@@ -915,7 +913,7 @@ function switchChar(name){
                         <div class="flex flex-col md:flex-row justify-between items-start md:items-center">
                             <div>
                                 <h4 class="text-2xl font-bold text-gray-900 mb-1">欺心恋曲</h4>
-                                <p class="text-gray-600">视觉小说引擎 · 数据驱动工作流</p>
+                                <p class="text-gray-600">自己写的视觉小说引擎：剧情、立绘、分支都走 Excel，改表不用改代码；存档做到像素级，切场景用对象池优化</p>
                             </div>
                             <span class="mt-2 md:mt-0 px-3 py-1 bg-pink-100 text-pink-600 rounded-full text-sm">2025.04-2025.10</span>
                         </div>
@@ -956,7 +954,7 @@ function switchChar(name){
 
             <!-- Other Projects -->
             <article class="project-card bg-white rounded-2xl p-8 shadow-sm border border-gray-100">
-                <h4 class="text-xl font-bold text-gray-900 mb-4">其他项目</h4>
+                <h4 class="text-xl font-bold text-gray-900 mb-4">其他项目（工程练习，与策划无关）</h4>
                 <div class="grid md:grid-cols-3 gap-4">
                     <div class="bg-gray-50 rounded-lg p-4 hover:bg-gray-100 transition cursor-pointer" onclick="window.open('https://github.com/LinWangRu/EDA-Homework', '_blank')">
                         <h5 class="font-semibold text-gray-800 mb-1">EDA-Homework</h5>
@@ -984,9 +982,13 @@ function switchChar(name){
         <h3 class="text-2xl font-bold mb-8 text-gray-900 border-l-4 border-purple-500 pl-4">关于我</h3>
         <div class="bg-white rounded-2xl p-8 shadow-sm border border-gray-100">
             <p class="text-gray-700 leading-relaxed mb-6">
-                做系统时先定玩家体验与规则激励，再用数值做验算（理智锚点、养成窗口、日产出对照），而不是只堆功能或只填表。
-                具备独立开发与配置表驱动能力，能把技能/Buff、指令回合、关卡流程写成可验收方案。
-                同时具备产品体验分析与竞品拆解，注重把设计需求落到可玩 Demo 与文档。
+                比起只写文档，我更愿意先把规则算一遍再动笔。做《明日方舟》拆解时，为了确认「六星是不是更难养」，我把同分支三个稀有度的逐级经验、龙门币全录进表里算了一遍，才发现单级成本和星级无关，贵的是等级上限与精英化材料；这套锚点后来又用来验算新手激励的 8 天窗口。
+            </p>
+            <p class="text-gray-700 leading-relaxed mb-6">
+                写案子时我先定验收线再填数：重启的双战斗拿「回合击杀时长 ≈ 0.75 × 实时，±33% 容差」当验收线，越界只调全局系数；《诡秘》的处决按参与人数分伤害，按键本身不计贡献。规则能算清楚，才敢交给程序。
+            </p>
+            <p class="text-gray-700 leading-relaxed mb-6">
+                Unity3D 和 UE4 的 Demo 都是自己搭的，UE4 那套改了配置表就能改招式；配置与校验放在 Excel，批量验算和自动测试用 Python 跑。下面这些案子的数字，都能回到对应的表里。
             </p>
             <div class="grid md:grid-cols-2 gap-6">
                 <div>
@@ -997,15 +999,15 @@ function switchChar(name){
                         <span class="px-3 py-1 bg-gray-100 rounded text-sm">C# / C++</span>
                         <span class="px-3 py-1 bg-gray-100 rounded text-sm">Python</span>
                         <span class="px-3 py-1 bg-gray-100 rounded text-sm">Excel 数据配置</span>
-                        <span class="px-3 py-1 bg-gray-100 rounded text-sm">GAS Gameplay Ability</span>
-                        <span class="px-3 py-1 bg-gray-100 rounded text-sm">产品分析</span>
+                        <span class="px-3 py-1 bg-gray-100 rounded text-sm">UE4 GAS</span>
+                        <span class="px-3 py-1 bg-gray-100 rounded text-sm">Blender / FBX</span>
                     </div>
                 </div>
                 <div>
                     <h4 class="font-semibold text-gray-900 mb-3">联系方式</h4>
                     <p class="text-gray-600 text-sm mb-1">GitHub: <a href="https://github.com/LinWangRu" class="text-purple-600 hover:underline">@LinWangRu</a></p>
                     <p class="text-gray-600 text-sm mb-1">邮箱: 3500601435@qq.com</p>
-                    <p class="text-gray-500 text-xs">求职意向: 战斗策划 / 系统策划 | 期望城市: 上海 / 广州 / 深圳</p>
+                    <p class="text-gray-500 text-xs">求职意向：战斗策划 / 系统策划｜期望城市：上海 / 广州 / 深圳</p>
                 </div>
             </div>
         </div>
