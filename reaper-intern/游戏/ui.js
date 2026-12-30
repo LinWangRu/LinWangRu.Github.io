@@ -76,7 +76,7 @@ function overlay(){
     heading('暂 停');
     text(`${stageNo(level)}    ${levels[level].name}`,720,284,24,skin.gold);
     button(541,338,358,69,'继续游戏',advance,true);
-    button(541,428,358,62,'重新开始   R',()=>start(level));
+    button(541,428,358,62,'重开当天   R',restartDay);
     button(541,512,358,62,skin.select,()=>switchTo('select'));
     text('Esc  继续      ·      M  调节音量',720,636,19,dim);
   }else if(screenMode==='result'){
@@ -98,7 +98,7 @@ function overlay(){
     text(o.tip,720,479,19,skin.light,'center',family,400,686);
     if(age>.28){
       button(443,512,260,66,o.stars?(level===levels.length-1?'查看结局':skin.next):'再试一次',advance,true);
-      button(736,512,260,66,o.stars?'重玩本关':'撤回上一步',()=>o.stars?start(level):rewind());
+      button(736,512,260,66,o.stars?'重玩本关':historyStack.length?'撤回上一步':'重新观察',()=>o.stars||!historyStack.length?start(level):rewind());
       const hover=hit(600,604,240,50,()=>switchTo('title'));
       text('返回标题',720,630,21,hover?ivory:dim);
     }

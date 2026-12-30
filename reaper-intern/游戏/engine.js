@@ -11,7 +11,7 @@ const snd = AudioDesk.cue;
 let screenMode='title', age=0, clock=0, level=0, outcome=null;
 let buttons=[], cursor={x:-1,y:-1}, shakes=0, flare=0;
 const pressed=new Set(), touches=new Map(), motes=[];
-const saveKey=document.title+'.night-market.v2';
+const saveKey=document.title+'.bell-city.v3';
 let best=[];
 try {const saved=JSON.parse(localStorage.getItem(saveKey)); if (Array.isArray(saved)&&saved.length<=6&&saved.every(v=>Number.isInteger(v)&&v>=1&&v<=3)) best=saved;} catch {}
 const unlocked=()=>min(levels.length-1,best.length);
@@ -99,7 +99,7 @@ function advance(){
   if(screenMode==='title')start(best.length===levels.length?0:unlocked());
   else if(screenMode==='pause')switchTo('play');
   else if(screenMode==='result'&&age>.28){
-    if(!outcome.stars)start(level);
+    if(!outcome.stars)restartDay();
     else if(level+1<levels.length)start(level+1);
     else switchTo('ending');
   }else if(screenMode==='ending')switchTo('select');
@@ -121,13 +121,14 @@ function boot(){
   canvas.addEventListener('wheel',e=>{e.preventDefault();game.zoom(e.deltaY);},{passive:false});
   window.addEventListener('keydown',e=>{
     if(e.ctrlKey||e.altKey||e.metaKey)return;
+    if(screenMode==='play'&&e.code==='Tab')e.preventDefault();
     if(['Space','ArrowUp','ArrowLeft','ArrowRight','ArrowDown'].includes(e.code))e.preventDefault();
     if(e.repeat)return;
     pressed.add(e.code);
-    if(e.code==='KeyZ'&&screenMode==='result'&&!outcome.stars)rewind();
+    if(e.code==='KeyZ'&&screenMode==='result'&&!outcome.stars&&historyStack.length)rewind();
     else if(e.code==='Escape'||e.code==='KeyP'){
       if(screenMode==='select'||screenMode==='ending')switchTo('title');else pauseGame();
-    }else if(e.code==='KeyR'&&['play','pause','result'].includes(screenMode))start(level);
+    }else if(e.code==='KeyR'&&['play','pause','result'].includes(screenMode))restartDay();
     else if(e.code==='KeyM')cycleSound();
     else if(screenMode==='play')game.key(e.code);
     else if(e.code==='Enter'||e.code==='Space')advance();

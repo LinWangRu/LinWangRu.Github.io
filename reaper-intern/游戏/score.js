@@ -17,6 +17,8 @@ const score={
     if(active)noise(step%2?1243:765,.09,.051,{q:3,delay:t});
   },
   effects:{
+    parcel({thud,metal}){thud(118,.17,.1,.02);metal(528,.21,.043,.08);metal(704,.32,.039,.16);},
+    stride({noise,thud}){noise(640,.13,.038,{to:220});thud(112,.086,.037,.024);},
     lantern({metal,tone}){
       metal(395,.56,.078);
       tone(595,1.3,.072,{to:602,attack:.12});

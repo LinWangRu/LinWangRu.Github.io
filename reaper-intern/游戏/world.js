@@ -5,10 +5,7 @@ canvas.before(stage3);
 const renderer=new T.WebGLRenderer({canvas:stage3,antialias:true,alpha:false,powerPreference:'high-performance'});
 renderer.setSize(1440,810,false);
 const world=new T.Scene();
-const camera=new T.PerspectiveCamera(38,16/9,.1,130);
-const overhead=new T.OrthographicCamera(-16,16,9,-9,.1,80);
-overhead.position.set(0,35,.0001);overhead.lookAt(0,0,0);
-let view=camera;
+const camera=new T.PerspectiveCamera(68,16/9,.055,196);
 const mats=new Map(),shapes=new Map();
 function group(parent,x=0,y=0,z=0){
   const g=new T.Group();parent.add(g);g.position.set(x,y,z);return g;
@@ -106,111 +103,10 @@ function bricks(){
   grain(2048,1152,37,.075);
 }
 const roadTexture=canvasMap(bricks,2048,1152);
-plane(world,0,0,0,28,15.75,new T.MeshLambertMaterial({map:roadTexture}));
-world.background=new T.Color('#192443');world.fog=new T.FogExp2('#211c40',.013);
 const skyLight=new T.HemisphereLight(0xfff1dd,0xb294cf,1.79);
 world.add(skyLight);
 const sun3=new T.DirectionalLight(0xffe1bd,2.06);sun3.position.set(-5,10,5);world.add(sun3);
 const moon3=new T.DirectionalLight(0x82cbff,1.26);moon3.position.set(6,5,-7);world.add(moon3);
-const architecture=group(world),border=group(world);
-const fronts=[];
-function house(x,z,w,h,color,turn=0){
-  const g=group(architecture,x,0,z);g.rotation.y=turn;
-  fronts.push(g);
-  block(g,0,h*.5,0,w,h,3,color);
-  for(const y of [.16,h*.5,h]){
-    block(g,0,y,0,w+.18,.22,3.19,slate);
-    block(g,0,y+.14,1.57,w+.21,.06,.15,bronze);
-  }
-  for(const side of [-1,1]){
-    block(g,side*(w/2-.12),h*.5,1.55,.23,h,.24,timber);
-    block(g,0,h+.54,side*.99,w+.4,.18,2.55,slate).rotation.x=side*.55;
-    for(let j=0;j<5;j++)block(g,0,h+1.13-j*.26,side*j*.43,w+.44,.13,.24,j%2?'#42344e':'#493a58').rotation.x=side*.56;
-  }
-  for(let j=0;j<2;j++)for(let i=-1;i<=1;i++){
-    const u=i*w*.299,y=h*(.25+j*.5);
-    block(g,u,y,1.55,.84,1.48,.18,slate);
-    for(let a of [-1,1])for(let b of [-1,1])block(g,u+.17*a,y+.28*b,1.66,.265,.465,.07,b<0?'!#ffb055':saffron);
-    block(g,u,y-.75,1.66,1.05,.14,.31,timber);
-    if(!j)block(g,u,y+.84,1.91,1.33,.16,.99,color).rotation.x=.26;
-  }
-  block(g,w*.24,h+.88,-.55,.64,2.47,.65,timber);block(g,w*.24,h+2.09,-.55,.79,.22,.83,slate);
-}
-function stall(x,z,color){
-  const g=group(architecture,x,0,z);
-  block(g,0,.56,0,3,1.1,1.18,timber);block(g,0,1.1,0,3.2,.18,1.38,bronze);
-  for(let i of [-1,1])block(g,1.38*i,1.34,-.39,.1,2.67,.1,bronze);
-  for(let j=-4;j<=4;j++){
-    const tint=j%2?'#ffe4b8':color;
-    block(g,j*.376,2.55,0,.385,.115,2.06,tint).rotation.x=.21;
-    block(g,j*.376,2.19,1,.38,.34,.085,tint);
-    orb(g,j*.376,2.05,1,.19,.14,.053,tint);
-    for(let a=-1;a<2;a++)poly(g,j*.31,1.33,a*.35,.2,.21,.19,['#eabd3b','#ab3544','#72a36a'][a+1]);
-  }
-}
-function tree(x,z,r){
-  const g=group(architecture,x,0,z);
-  tube(g,0,1.4,0,.19,.32,2.8,timber,7);
-  for(let i=0;i<11;i++){
-    const a=i*2.4,k=.43+r()*.86;
-    poly(g,cos(a)*k,2.2+r()*1.6,sin(a)*k,.82,.88,.85,['#1c645e','#36806a','#51916e','#194e50'][i%4]);
-  }
-}
-const lampPoints=[];
-function lamppost(x,z){
-  lampPoints.push({x,z});
-  const g=group(architecture,x,0,z);
-  tube(g,0,1.26,0,.065,.115,2.52,slate);tube(g,0,.26,0,.18,.3,.55,slate);
-  tube(g,0,2.54,0,.31,.22,.56,saffron,6);
-  tube(g,0,2.97,0,.04,.46,.32,slate,6);orb(g,0,3.15,0,.09,.16,.09,bronze);
-  for(let i=0;i<6;i++)rod(g,[.225*cos(i*PI/3),2.24,.225*sin(i*PI/3)],[.32*cos(i*PI/3),2.88,.32*sin(i*PI/3)],.023,slate);
-}
-function buildSquare(){
-  const r=rng(970);
-  for(let j=0;j<7;j++)house(-15+j*5,-11.3,4.95,5.5+r()*3,['#675166','#694259','#2c5161','#794646'][j%4]);
-  for(const s of [-1,1]){
-    for(let j=0;j<5;j++)house(s*16.1,j*5-7.3,4.98,4.4+r()*3,'#484663',-s*PI/2);
-    for(let z of [-5,1,6.8])tree(13.47*s,z,r);
-    for(let z of [-4.4,4.4])lamppost(11.54*s,z);
-    for(let i=-6;i<=6;i++){
-      block(border,s*13.8,.14,i*1.2,.37,.27,1.16,'#55435a');
-      block(border,i*2.08,.11,s*7.78,2.04,.2,.25,'#43394d');
-    }
-  }
-  for(let i=-2;i<=2;i++){
-    stall(i*5,-7.54,['#bb4246','#338589','#c94b48','#307486','#d59239'][i+2]);
-    lamppost(i*5+1.99,-6.6);
-  }
-  for(let j=0;j<34;j++){
-    const x=-14+j*.85,y=3.8+.4*cos(j*.53);
-    rod(architecture,[x,y,-7.7],[x+.85,3.8+.4*cos((j+1)*.53),-7.7],.023,slate);
-    if(j%2)orb(architecture,x,y-.17,-7.7,.15,.2,.15,j%4===1?saffron:'!#ff7457');
-    else tube(architecture,x,y-.26,-7.7,.22,.01,.49,j%4?'#e16357':'#279692',4);
-  }
-  for(let j=0;j<138;j++){
-    const x=r()*24-12,z=r()*14-7;
-    if(abs(x)>10||abs(z)>5.68)poly(border,x,.04,z,.1,.036,.164,r()<.5?'#d89349':'#873637').rotation.y=r()*6;
-  }
-  for(const x of [-8.23,-2.83,2.5,7.48]){
-    for(let j=0;j<4;j++){
-      const u=x+(j%2)*.5,v=-6.62-floor(j/2)*.48;
-      const h=j===3?.77:.26;
-      tube(architecture,u,h,v,.29,.242,.51,timber,10);
-      for(const y of [-.15,.16])tube(architecture,u,h+y,v,.303,.301,.048,bronze,10);
-      for(let k=0;k<6;k++)poly(architecture,u+cos(k)*.147,h+.296,v+sin(k)*.14,.12,.14,.106,j%2?'#f36833':'#b3434a');
-    }
-  }
-  for(const x of [-11.7,11.7])for(let z of [-2.7,1.28]){
-    block(architecture,x,.34,z,.67,.66,2.22,timber);
-    for(let j=0;j<11;j++){
-      poly(architecture,x,.813,z-1+j*.19,.373,.302,.32,'#256051');
-      poly(architecture,x+.15*sin(j*3),1.05,z-1+j*.19,.14,.117,.11,j%2?'#e04b63':'#ffc445');
-    }
-  }
-  for(const building of fronts){architecture.remove(building);world.add(building);bake(building);}
-  bake(architecture);bake(border);
-}
-buildSquare();
 const models=new Map();
 function template(name,draw){
   if(!models.has(name)){
@@ -358,56 +254,13 @@ function citizen(g,i,target){
     tube(g,0,2.17,0,.096,.103,.131,bronze);
   }
 }
-function littleReaper(g){
-  const purple='#503662';
-  const gold='#f4c477',bone='#fff0cb';
-  tube(g,0,.49,0,.225,.47,.8,purple);tube(g,0,.19,0,.435,.464,.061,gold);
-  for(let j=0;j<10;j++){
-    const angle=j*PI/5;
-    const fold=group(g);fold.rotation.y=angle;
-    tube(fold,0,.29,.356,.125,.02,.49,j%2?'#3b2754':'#674584',4).rotation.x=-.48;
-    orb(fold,0,.114,.479,.027,.053,.03,gold);
-  }
-  orb(g,0,1.22,0,.61,.644,.61,purple);
-  orb(g,0,1.22,.259,.567,.54,.409,gold);
-  orb(g,0,1.22,.274,.537,.51,.415,slate);
-  orb(g,0,1.203,.485,.445,.367,.261,bone);
-  block(g,0,.945,.659,.401,.151,.116,bone);
-  for(let i=-1;i<=1;i++)block(g,i*.089,.895,.724,.015,.063,.018,slate);
-  tube(g,0,1.069,.735,.01,.051,.077,slate,3);
-  orb(g,.414,1.566,.39,.156,.156,.094,gold);
-  orb(g,.452,1.612,.414,.127,.129,.083,purple);
-  orb(g,.51,1.57,.486,.047,.068,.035,saffron);
-  orb(g,0,.69,.466,.114,.114,.07,gold);
-  orb(g,0,.695,.51,.08,.083,.05,'!#82ffdb');
-  for(let s of [-1,1]){
-    orb(g,s*.176,1.231,.722,.106,.145,.049,slate);
-    orb(g,s*.176,1.232,.767,.044,.08,.017,'!#74ffdd');
-    rod(g,[.243*s,.69,.107],[.495*s,.569,.392],.133,purple);
-    orb(g,.514*s,.587,.433,.094,.086,.098,bone);
-  }
-  block(g,.32,.48,.481,.38,.437,.089,gold).rotation.z=.19;
-  block(g,.32,.48,.529,.319,.377,.03,'#8a3447').rotation.z=.19;
-  block(g,.32,.48,.549,.13,.13,.024,gold).rotation.z=.96;
-  rod(g,[-.62,.04,-.14],[.8,2.156,-.27],.054,bronze);
-  const blade=new T.Shape();
-  blade.moveTo(.8,2.027);
-  blade.quadraticCurveTo(-.014,2.455,-.94,1.676);
-  blade.quadraticCurveTo(-.287,2.732,.8,2.19);
-  const steel=geometry('crescent',()=>new T.ExtrudeGeometry(blade,{depth:.063,bevelThickness:.018,bevelSize:.015,bevelSegments:1}));
-  mesh(g,steel,'#bcf9ff',0,0,-.27);
-  orb(g,.763,2.107,-.23,.134,.134,.114,gold);
-  orb(g,.766,2.105,-.127,.08,.081,.054,'!#7fffe0');
-  rod(g,[-.515,.589,.423],[-.597,.435,.557],.031,gold);
-  tube(g,-.596,.282,.568,.136,.123,.274,'!#70ffda',6);
-  for(const y of [.145,.422])tube(g,-.596,y,.568,.121,.168,.061,gold,6);
-}
 const dynamic=group(world);
-let citizens=[],objects=[],guide3;
+let citizens=[],objects=[];
 function makeActor(o,i){
   const g=group(dynamic),body=group(g);
   if(o.name){
-    body.add(template(`person-${i}-${o.target}`,part=>citizen(part,i,o.target)));
+    body.add(template(`person-${i%6}-${o.role}-${o.target}`,part=>{citizen(part,i%6,o.target);uniform(part,o);}));
+    if(o.carrier){g.wagon=group(g);g.wagon.add(template('wagon'+o.load,part=>parcelWagon(part,o)));g.aura=hoop(g.wagon,0,1.16,.76,.72,.036,'!#84ffdb');g.cargo=group(g.wagon,0,1.17,.76);}
     g.feet=[-1,1].map(s=>{
       const leg=group(body,.17*s,.49,0);
       block(leg,0,-.219,0,.195,.448,.213,slate);orb(leg,0,-.409,.063,.147,.116,.209,'#3c2b36');return leg;
@@ -417,41 +270,32 @@ function makeActor(o,i){
   shadow3(g,0,0,2.32,1.98);g.body=body;return g;
 }
 function buildMarket(){
-  dynamic.clear();objects=[];citizens=night.people.map(makeActor);
-  guide3=group(dynamic);guide3.add(template('guide',littleReaper));shadow3(guide3,0,0,1.94,1.63);
-  guide3.scale.setScalar(1.14);
-  const tone=[0xffefdf,0xf9e7ff,0xffd7ba,0xcee7ff,0xfdd6f2,0xe2eeff][level];
-  skyLight.color.set(tone);
+  dynamic.clear();objects=[];citizens=[];
 }
 function drawMarket(){
-  const state=cameraState,cam=state.guide;
-  for(const house of fronts){
-    const x=house.position.x-state.x,z=house.position.z-state.z;
-    house.visible=!planView&&(x*sin(state.angle)+z*cos(state.angle)<5.6);
-  }
-  // Avoid foreground walls when the camera orbits past the shop fronts.
-  architecture.visible=!planView&&(cos(state.angle)>-.35||state.pitch>1.04);
-  view=planView?overhead:camera;
-  if(!planView){
-    const d=27.1/state.zoom,a=state.angle,t=state.pitch;
-    camera.position.set(state.x+d*cos(t)*sin(a),d*sin(t),state.z+d*cos(t)*cos(a));
-    camera.lookAt(state.x,0,state.z);
-  }
-  guide3.position.set(cam.x,.29+sin(clock*3)*.089,cam.z);guide3.rotation.y=cam.angle??.26;
+  const cam=cameraState.guide;
+  camera.position.set(cam.x,1.68+.024*sin(cam.step*4.6),cam.z);
+  camera.rotation.set(cameraState.pitch,-cameraState.angle,0,'YXZ');
+  updateDistricts();
   night.people.forEach((p,i)=>{
-    const g=citizens[i];g.visible=!p.dead;
-    if(p.dead)return;
+    if(p.dead||distance(cam,p)>53){if(citizens[i])citizens[i].visible=false;return;}
+    const g=citizens[i]??=makeActor(p,i);
+    g.visible=true;
+
     g.position.set(p.x,0,p.z);g.body.rotation.y=p.dance?sin(night.time*6):p.angle;
+    if(p.carrier){g.wagon.rotation.y=p.angle;g.aura.visible=collecting(p);g.aura.scale.setScalar(1+.065*sin(night.time*5));
+      if(g.cargo.userData.load!==p.collected){g.cargo.clear();g.cargo.userData.load=p.collected;if(p.collected){const cargo=template(p.collected,propBuilders[p.collected]);cargo.scale.setScalar(.57);g.cargo.add(cargo);}}}
     g.body.rotation.x=p.slip?-.63:0;
     g.body.position.y=p.dance?.17*abs(sin(night.time*8)):.054*abs(sin(p.walk));
     g.feet.forEach((leg,j)=>leg.rotation.x=.52*sin(p.walk+PI*j));
   });
   objects.forEach(g=>g.visible=false);
   night.items.forEach((o,i)=>{
+    if(distance(cam,o)>50)return;
     const g=objects[i]??=makeActor(o,i),b=g.body;
     g.visible=!o.spent||['cart','bell','cord'].includes(o.kind);
-    if(o.kind==='bell'&&planView&&!o.spent)g.visible=false;
-    const pt=pointerAction?.o===o&&pointerAction.moving?pointerAction.point:o;
+
+    const pt=dragPreview(o)||o;
     g.position.set(pt.x,0,pt.z);b.position.y=0;b.rotation.set(0,0,0);g.rotation.y=0;
     if(o.kind==='cat'){g.rotation.y=o.angle;b.position.y=o.on?.154*abs(sin(o.walk)):.036*sin(clock*3);}
     if(o.kind==='cart'&&b.empty!==o.spent){
@@ -473,15 +317,15 @@ function drawMarket(){
     if(o.kind==='powder'&&o.timer)b.rotation.z=.099*sin(night.time*31);
     if(pt!==o)b.position.y+=.32;
   });
-  renderer.render(world,view);
+  renderer.render(world,camera);
 }
 function project(p,height=0){
-  const a=new T.Vector3(p.x,height,p.z).project(view);
-  return {x:(1+a.x)*720,y:(1-a.y)*405};
+  const a=new T.Vector3(p.x,height,p.z).project(camera);
+  return {x:(1+a.x)*720,y:(1-a.y)*405,visible:a.z>0&&a.z<1};
 }
 const ray=new T.Raycaster(),groundPlane=new T.Plane(new T.Vector3(0,1,0),0);
 function floorPoint(point){
-  ray.setFromCamera(new T.Vector2(point.x/720-1,1-point.y/405),view);
+  ray.setFromCamera(new T.Vector2(point.x/720-1,1-point.y/405),camera);
   const p=ray.ray.intersectPlane(groundPlane,new T.Vector3());
-  return p?{x:limit(p.x,-15,15),z:limit(p.z,-10,10)}:{x:0,z:0};
+  return p?{x:p.x,z:p.z}:null;
 }

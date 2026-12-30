@@ -1,38 +1,94 @@
 'use strict';
 const blastRadius=2.58, bellRadius=1.83, lampRadius=2.25, lampDuration=3.2;
-const distance=(a,b)=>hypot(a.x-b.x,a.z-b.z);
-const limit=(value,low,high)=>max(low,min(value,high));
 let night, historyStack, focusItem, tipOpen, planView, pointerAction, mapPinned;
-let cameraState;
-function item(kind){return night.items.find(obj=>obj.kind===kind);}
+let cameraState, notes, panel, speed, selectedTime, transit, notePage;
+function item(kind,home=homeIds[level]){return night.items.find(o=>o.kind===kind&&o.home===home);}
 function initCase(){
-  const l=levels[level];
-  night={time:0,playing:false,acc:0,actions:0,helped:false,shake:0,items:[],people:[],messages:[],effects:[],end:0,death:null,light:null};
-  for(const [kind,x,z] of l.items)night.items.push({kind,x,z,spent:false,angle:0,flip:1,timer:0,on:false});
-  l.people.forEach((p,i)=>night.people.push({...p,x:p.route[0][0],z:p.route[0][1],target:i<l.targets,waypoint:1,angle:0,walk:0,dead:false}));
-  cameraState={x:0,z:0,angle:0.20,zoom:1,pitch:.78,guide:{x:-8,z:-3.5,goalX:-8,goalZ:-3.5}};
+  createCity();
+  notes={sites:[],observed:[],checked:[]};
+  prepareDay(1);
+}
+function prepareDay(day){
+  const d=districts[homeIds[level]];
+  night={day,time:0,playing:day===1,acc:0,actions:0,helped:false,shake:0,items:createItems(),people:[],messages:[],effects:[],end:0,death:null,light:null};
+  levels[level].people.forEach((person,i)=>{
+    const p={...person,target:i<levels[level].targets,walk:0,angle:0,dead:false,delay:0};
+    p.journey=trip(p,i);p.x=p.journey[0].x;p.z=p.journey[0].z;
+    night.people.push(p);
+  });
+  night.people.push(attendant(),...publicLife());
+  cameraState={angle:0,pitch:-.105,guide:{...atDistrict(d,-1.25,9),step:0}};
   historyStack=[];focusItem=null;tipOpen=false;pointerAction=null;planView=false;mapPinned=false;
-  buildMarket(l);
+  panel=null;notePage=0;speed=1;transit=null;selectedTime=0;outcome=null;
+  buildMarket();syncObservation(0);
+  logEvent(day===1?'第一天 · 点击物件查时机，跟随红名观察行程':'第二天 · 时间已停，空格开走，可提前移动到现场',day===1?mint:brass);
+}
+function restartDay(){
+  const day=night.day;
+  prepareDay(day);switchTo('play');snd('rewind');
+}
+function nextDay(){
+  if(night.day!==1||!notes.sites.some(entry=>entry.target)||!notes.checked.length){
+    logEvent('先观察一名目标，再查验一件带金标的道具',brass);return;
+  }
+  prepareDay(2);snd('chime');
+}
+function syncObservation(t){
+  night.time=limit(t,0,dayLength);
+  for(const p of night.people){
+    if(p.civilian){setCivilian(p,night.time);continue;}
+    updateClockPerson(p,night.time);
+  }
+}
+function seek(t){
+  if(night.day!==1)return;
+  night.playing=false;night.acc=0;night.effects=[];
+  syncObservation(t);speed=1;observe();
+}
+function observe(){
+  if(night.day!==1)return;
+  const me=cameraState.guide;
+  for(const p of night.people){
+    if(p.civilian||distance(me,p)>23||!sight(me,p))continue;
+    const bearing=Math.atan2(p.x-me.x,me.z-p.z)-cameraState.angle;
+    if(cos(bearing)<.56)continue;
+    const d=districtAt(p);
+    const key=`${p.name}-${d.i}-${p.activity}`;
+    if(!notes.observed.includes(key)){
+      notes.observed.push(key);
+      notes.sites.push({t:night.time,name:p.name,target:p.target,place:d.name,action:p.carrier?`${p.role} · ${p.activity}`:p.activity});
+    }
+  }
+}
+function inspect(o){
+  focusItem=o;tipOpen=false;
+  if(night.day===1&&!notes.checked.includes(o.id)){
+    notes.checked.push(o.id);snd('tap');
+    logEvent(`${goods[o.kind].label}  ${windowText(o)}  ·  已记入手账`,brass);
+  }
 }
 function logEvent(message,color=ivory){
-  night.messages.unshift({message,color});
+  night.messages.unshift({message,color,stamp:clock});
   if(night.messages.length>4)night.messages.length=4;
 }
 function effect(o,type,color){night.effects.push({x:o.x,z:o.z,at:night.time,type,color});}
 function checkpoint(){
-  historyStack.push(structuredClone(night));
+  historyStack.push({state:structuredClone(night),view:structuredClone(cameraState)});
   if(historyStack.length>32)historyStack.shift();
 }
 function rewind(){
+  if(night.day===1){seek(night.time-10);return;}
   if(!historyStack.length)return;
   const helped=night.helped;
-  night=historyStack.pop();night.playing=false;night.helped=helped;night.acc=0;outcome=null;
-  motes.length=0;shakes=flare=0;focusItem=null;tipOpen=false;pointerAction=null;
+  const snap=historyStack.pop();night=snap.state;cameraState=snap.view;
+  night.playing=false;night.helped=helped;night.acc=0;outcome=null;speed=1;
+  motes.length=0;shakes=flare=0;focusItem=null;tipOpen=false;pointerAction=null;panel=null;transit=null;
   if(screenMode==='result')switchTo('play');
-  snd('rewind');logEvent('已撤回 · 时间暂停，空格继续',mint);
+  buildMarket();snd('rewind');logEvent('已撤回 · 时间暂停，空格继续',mint);
 }
 function toggleTime(){
-  if(night.end||pointerAction)return;
+  if(night.end||pointerAction||panel)return;
+  if(night.day===1&&night.time>=dayLength)seek(0);
   night.playing=!night.playing;snd(night.playing?'open':'turn');
 }
 function inLight(p){
@@ -40,7 +96,7 @@ function inLight(p){
   return light&&light.until>night.time&&distance(light,p)<=lampRadius;
 }
 function lightLantern(){
-  if(night.end||pointerAction||night.light)return;
+  if(night.day!==2||night.end||pointerAction||night.light)return;
   checkpoint();
   const {x,z}=cameraState.guide;
   night.light={x,z,until:night.time+lampDuration};
@@ -49,23 +105,29 @@ function lightLantern(){
   logEvent('灯下行人驻足 · 仍会被击中',mint);
 }
 function movable(o){return o&&goods[o.kind]?.move&&!o.spent&&!o.timer&&!(o.kind==='spool'&&o.on);}
+function withinReach(o){return distance(o,cameraState.guide)<=19&&sight(cameraState.guide,o);}
 function canPlace(o,point){
-  if(abs(point.x)>market.x||abs(point.z)>market.z)return false;
+  if(!point||!withinReach(point))return false;
+  const d=propSite(o);
+  if(abs(point.x-d.x)>10.3||abs(point.z-d.z)>5.4)return false;
   return !night.items.some(other=>other!==o&&!other.spent&&other.kind!=='cat'&&other.kind!=='pumpkin'&&distance(point,other)<.83);
 }
 function interact(o,point){
-  if(!movable(o)||night.end)return;
+  if(!o||night.end||!withinReach(o))return;
+  inspect(o);
+  if(night.day!==2||!movable(o))return;
+  if(!available(o)){logEvent('还不能动它 · 可干预 '+windowText(o),brass);return;}
   const moved=point&&distance(point,o)>.16;
   if(!moved&&!['spring','record','spool'].includes(o.kind))return;
-  if(moved&&!canPlace(o,point))return;
-  checkpoint();night.actions++;
+  if(moved&&!canPlace(o,point)){logEvent('请放到同一块广场的空地上',redInk);return;}
+  checkpoint();night.actions++;speed=1;
   if(moved){
     o.x=point.x;o.z=point.z;snd('turn');effect(o,'move',brass);
     if(o.kind==='fish'){
-      const cat=item('cat');cat.on=true;night.playing=true;
+      const cat=item('cat',o.home);cat.on=true;night.playing=true;
       snd('kitten');logEvent('闻到鱼香，黑猫出发',brass);
     }else if(o.kind==='peel'){
-      night.playing=true;logEvent('当心脚下！',brass);
+      night.hasPeel=true;o.placed=true;night.playing=true;logEvent('当心脚下！',brass);
     }else logEvent('移动了'+goods[o.kind].label);
   }else if(o.kind==='spool'){
     Object.assign(o,{on:true,dx:1,dz:0,spin:0,angle:PI/2,chain:['发条车']});night.playing=true;
@@ -85,13 +147,14 @@ function walkTo(p,dest,speed,dt){
   p.x+=f*(dest.x-p.x);p.z+=f*(dest.z-p.z);p.walk=(p.walk||0)+f*len*4;
   return f===1;
 }
-function destination(p,i){
-  const player=item('record');
-  if(p.music&&player?.on){
+function desiredPosition(p,i){
+  const player=p.music&&item('record',districtAt(p).i);
+  if(player?.on&&distance(p,player)<14){
     const a=i*2.45;
-    return {x:limit(player.x+.87*cos(a),-10,10),z:limit(player.z+.87*sin(a),-5.5,5.5)};
+    return {x:player.x+.87*cos(a),z:player.z+.87*sin(a),activity:'循声起舞',music:true};
   }
-  const [x,z]=p.route[p.waypoint];return {x,z};
+  const t=night.time-(p.delay||0);
+  return p.civilian?civilianAt(p,t):scheduled(p,t);
 }
 function kill(p,source){
   if(p.dead)return;
@@ -109,7 +172,7 @@ function ignite(o,source){
 function dropBell(o,source){
   if(o.spent)return;
   o.spent=true;
-  const bell=item('bell');
+  const bell=item('bell',o.home);
   bell.chain=[...source.chain,'绞盘','铜钟'];
   bell.timer=.76;snd('wood');logEvent('绞盘松开，铜钟下坠',brass);
 }
@@ -127,7 +190,7 @@ function releaseCart(cart,dx,dz,source){
   if(cart.spent)return;
   cart.fell=night.time;cart.spent=true;cart.angle=Math.atan2(dx,dz);
   const len=hypot(dx,dz)||1;
-  night.items.push({kind:'pumpkin',x:cart.x,z:cart.z,dx:dx/len,dz:dz/len,angle:cart.angle,spin:0,chain:[...source.chain,'瓜车','滚瓜']});
+  night.items.push({kind:'pumpkin',home:cart.home,x:cart.x,z:cart.z,dx:dx/len,dz:dz/len,angle:cart.angle,spin:0,chain:[...source.chain,'瓜车','滚瓜']});
   effect(cart,'wood',brass);snd('wood');snd('roll');logEvent('瓜车翻倒，南瓜滚出',brass);
 }
 function explode(o){
@@ -143,7 +206,9 @@ function explode(o){
 function advanceBall(ball,dt){
   const toy=ball.kind==='spool',label=toy?'发条车':'南瓜';
   ball.x+=ball.dx*dt*5.1;ball.z+=ball.dz*dt*5.1;ball.spin+=dt*8.1;
-  if(abs(ball.x)>11.1||abs(ball.z)>6.36){ball.spent=true;logEvent(label+'离开了街口');return;}
+  if(interception(ball))return;
+  const d=propSite(ball);
+  if(abs(ball.x-d.x)>11.1||abs(ball.z-d.z)>6.36){ball.spent=true;logEvent(label+'离开了街口');return;}
   for(const o of night.items){
     if(o.spent||o===ball||distance(o,ball)>.83)continue;
     if(o.kind==='spring'&&!ball.bounced){
@@ -166,16 +231,17 @@ function advanceBall(ball,dt){
   }
 }
 function slide(p,dt){
-  const peel=item('peel');
-  if(peel&&!peel.spent&&distance(p,peel)<.53){
-    const goal=destination(p,night.people.indexOf(p));
+  if(!p.slip&&!night.hasPeel)return false;
+  const peel=item('peel',districtAt(p).i);
+  if(peel&&peel.placed&&!peel.spent&&distance(p,peel)<.53){
+    const goal=desiredPosition(p,night.people.indexOf(p));
     if(distance(p,goal)>.01)p.angle=Math.atan2(goal.x-p.x,goal.z-p.z);
-    p.slip=.58;peel.spent=true;peel.chain=['香蕉皮',p.name+'滑行'];effect(p,'wood',brass);snd('fall');
+    p.detoured=true;p.slip=.58;peel.spent=true;peel.chain=['香蕉皮',p.name+'滑行'];effect(p,'wood',brass);snd('fall');
     logEvent(p.name+'踩中香蕉皮，滑了出去',brass);
   }
   if(!p.slip)return false;
   const dx=sin(p.angle),dz=cos(p.angle);
-  p.x=limit(p.x+dx*dt*5.6,-10.4,10.4);p.z=limit(p.z+dz*dt*5.6,-5.6,5.6);
+  p.x+=dx*dt*5.6;p.z+=dz*dt*5.6;
   p.slip=max(0,p.slip-dt);
   for(const o of night.items){
     if(o.spent||distance(p,o)>.99)continue;
@@ -192,6 +258,9 @@ function resolve(){
   if(night.death){
     const p=night.death;finish(0,'名单之外',`${p.role}${p.name}被${p.cause}误伤`,'按 Z 回到上次干预之前，换个时机或路线。');return;
   }
+  if(!night.people.every(p=>!p.target||p.dead)){
+    finish(0,'暮钟已响','名单上仍有人存活','重开第二天或重新观察。');return;
+  }
   const score=1+Number(night.actions<=l.par)+Number(!night.helped);
   finish(score,'名单已清',`目标死亡 ${l.targets} 人   ·   路人零伤亡   ·   干预 ${night.actions} 次`,score===3?'':`在 ${l.par} 次干预内完成且不查提示，可获三星。`);
 }
@@ -199,20 +268,27 @@ function simulate(dt){
   night.time+=dt;night.shake=max(0,night.shake-dt);
   night.effects=night.effects.filter(e=>night.time-e.at<1.55);
   if(night.end){night.end-=dt;if(night.end<=0)resolve();return;}
-  const music=item('record')?.on;
   night.people.forEach((p,i)=>{
     if(p.dead||slide(p,dt))return;
-    if(inLight(p)){p.dance=false;return;}
-    const listening=p.music&&music;
-    const arrived=walkTo(p,destination(p,i),listening?2.1:p.pace,dt);
-    p.dance=listening&&arrived;
-    if(arrived&&!listening)p.waypoint=(p.waypoint+1)%p.route.length;
+    if(inLight(p)){p.dance=false;p.delay=(p.delay||0)+dt;return;}
+    const player=p.music&&item('record',districtAt(p).i);
+    if(!p.detoured&&!(player?.on&&distance(p,player)<14)){
+      if(p.civilian)setCivilian(p,night.time-(p.delay||0));else updateClockPerson(p,night.time-(p.delay||0));
+      p.dance=false;return;
+    }
+    const q=desiredPosition(p,i);
+    let arrived=true;
+    if(q.music||p.detoured){arrived=walkTo(p,q,q.music?2.1:2.45,dt);p.detoured=!!q.music||!arrived;}
+    else if(p.civilian)setCivilian(p,night.time-(p.delay||0));
+    else updateClockPerson(p,night.time-(p.delay||0));
+    p.dance=!!q.music&&arrived;p.activity=q.activity;
   });
-  const cat=item('cat'),food=item('fish');
-  if(cat?.on){
+  for(const cat of night.items){
+    if(cat.kind!=='cat'||!cat.on)continue;
+    const food=item('fish',cat.home),cart=item('cart',cat.home);
     const dx=food.x-cat.x,dz=food.z-cat.z;
     if(walkTo(cat,food,4.65,dt))cat.on=false;
-    for(const cart of night.items)if(cart.kind==='cart'&&!cart.spent&&distance(cart,cat)<.96)releaseCart(cart,dx,dz,{chain:['鱼盘','黑猫']});
+    if(cart&&!cart.spent&&distance(cart,cat)<.96)releaseCart(cart,dx,dz,{chain:['鱼盘','黑猫']});
   }
   for(const o of night.items){
     if(o.spent)continue;
@@ -229,8 +305,5 @@ function simulate(dt){
   }
   const ongoing=night.people.some(p=>p.slip&&!p.dead)||night.items.some(o=>o.timer>0||(!o.spent&&(o.kind==='pumpkin'||(o.kind==='spool'&&o.on))));
   const clear=night.people.every(p=>!p.target||p.dead);
-  if(night.death||(clear&&!ongoing&&!cat?.on))night.end=1.25;
-  else if(!ongoing&&!cat?.on&&night.items.filter(o=>['cart','spool','peel'].includes(o.kind)).every(o=>o.spent)){
-    night.playing=false;logEvent('连锁结束 · 撤回或重新布置',brass);
-  }
+  if(night.death||((clear||night.time>=dayLength)&&!ongoing&&!night.items.some(o=>o.kind==='cat'&&o.on)))night.end=1.25;
 }
