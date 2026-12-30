@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080e18">
+  <title>追击 · 天马行星带</title>
+  <link rel="stylesheet" href="游戏/game.css">
+  <script defer src="游戏/game.js"></script>
+  <script defer src="游戏/asset_lab.js"></script>
+  <script defer src="游戏/背景.js"></script>
+  <script defer src="游戏/战机.js"></script>
+  <script defer src="游戏/子弹.js"></script>
+  <script defer src="游戏/人物.js"></script>
+  <script defer src="游戏/UI显示.js"></script>
+  <script defer src="游戏/音效.js"></script>
+  <script defer src="游戏/开场过场.js"></script>
+  <script defer src="游戏/电力棋盘.js"></script>
+  <script defer src="游戏/flight.js"></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="identity">
+        <span class="signal" aria-hidden="true"><i></i><i></i><i></i></span>
+        <div><strong>追击</strong><span class="identity-detail">天马行星带</span></div>
+      </div>
+      <div class="toolbar">
+        <button id="sound" type="button" aria-pressed="true"><span class="sound-icon" aria-hidden="true"><i></i><i></i><i></i></span>音效 <span id="sound-state">开</span></button>
+        <button id="pause" type="button" disabled><span class="pause-icon" aria-hidden="true"></span>暂停 <kbd>Esc</kbd></button>
+      </div>
+    </header>
+
+    <section id="stage" class="stage" aria-label="天马行星带飞行战场">
+      <canvas id="screen" width="1280" height="720" aria-label="横屏弹幕射击战场"></canvas>
+      <div id="home" class="overlay home">
+        <div class="mission">
+          <p class="eyebrow"><span></span> 第一关 / 空间补给站</p>
+          <h1>追击<span aria-hidden="true"></span></h1>
+          <p class="mission-name">天马行星带</p>
+          <p class="mission-copy">驾驶雷影 I 穿越八波拦截，抵达遭袭的空间补给站。</p>
+          <button class="primary" id="start" type="button" disabled>进入关卡 <span aria-hidden="true">→</span></button>
+          <p id="load-status" class="load-status" role="status">正在载入飞行画面…</p>
+        </div>
+      </div>
+      <div id="pause-menu" class="overlay shade" hidden>
+        <section class="modal" aria-labelledby="pause-title">
+          <p class="eyebrow"><span></span> 雷影 I / 飞行控制</p>
+          <h2 id="pause-title">飞行暂停</h2>
+          <div class="actions">
+            <button class="primary" id="resume" type="button">继续飞行 <span aria-hidden="true">↗</span></button>
+            <button class="secondary" id="restart" type="button">重开本关</button>
+          </div>
+        </section>
+      </div>
+      <div id="result" class="overlay shade" hidden>
+        <section class="modal result-card" aria-labelledby="result-title">
+          <p id="result-kicker" class="eyebrow"><span></span><span id="result-kicker-text"></span></p>
+          <h2 id="result-title">雷影 I 已失联</h2>
+          <dl id="stats" class="stats"></dl>
+          <div class="actions">
+            <button class="primary" id="replay" type="button">再次出击 <span aria-hidden="true">↗</span></button>
+            <button class="secondary" id="return" type="button">返回标题</button>
+          </div>
+        </section>
+      </div>
+      <div id="boss-complete" class="overlay shade" hidden>
+        <section class="modal" aria-labelledby="boss-complete-title">
+          <p class="eyebrow"><span></span>第三关完成</p>
+          <h2 id="boss-complete-title">千刃逃往人马3</h2>
+          <p class="boss-destination">跃迁坐标已记录 · 人马3行星工厂</p>
+          <div class="actions"><button class="primary" id="boss-return" type="button">返回标题 <span aria-hidden="true">→</span></button></div>
+        </section>
+      </div>
+      <section id="station" class="station" aria-labelledby="station-title" hidden>
+        <header class="station-header">
+          <div>
+            <p class="eyebrow"><span></span> 第二关 / 空间补给站</p>
+            <h2 id="station-title">净化电力矩阵</h2>
+          </div>
+          <button class="secondary" id="leave-station" type="button">返回标题</button>
+        </header>
+        <div class="station-layout">
+          <div class="station-console">
+            <dl class="station-readouts">
+              <div><dt>剩余病毒</dt><dd id="virus-count">09</dd></div>
+              <div><dt>放电次数</dt><dd id="pulse-count">00</dd></div>
+            </dl>
+            <div class="station-board" id="station-board" role="group" aria-label="4×4 电力棋盘" inert></div>
+            <div class="station-legend" aria-hidden="true">
+              <span><i class="station-mark power"></i>电力格</span>
+              <span><i class="station-mark virus"></i>病毒格</span>
+            </div>
+          </div>
+          <aside class="station-side">
+            <section class="station-panel" id="station-operation" aria-label="净化操作">
+              <h3>放电规则</h3>
+              <ul>
+                <li>点击电力格，清除相邻八格内的病毒。</li>
+                <li>放电格会因过载变成病毒。周围无病毒时，溢出的电力也会感染该格。</li>
+                <li>清除最后的病毒时，立即断电并完成净化。</li>
+              </ul>
+              <p id="station-status" class="station-status" role="status"></p>
+              <button class="secondary" id="station-reset" type="button">重置棋盘</button>
+              <button class="primary" id="station-depart" type="button" hidden>补给并出击 <span aria-hidden="true">→</span></button>
+            </section>
+          </aside>
+        </div>
+      </section>
+      <p id="announcement" class="sr-only" aria-live="polite"></p>
+    </section>
+
+    <footer id="flight-controls" class="controls" aria-label="操作说明">
+      <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>移动</span></div>
+      <div><kbd>左键</kbd><span>按住连射</span></div>
+      <div><kbd>U</kbd><span>磁能屏障</span></div>
+      <div><kbd>I</kbd><span>爆裂弹</span></div>
+      <div><kbd>O</kbd><span>辅助僚机</span></div>
+    </footer>
+  </main>
+  <noscript>请启用 JavaScript 后打开《追击》。</noscript>
+</body>
+</html>

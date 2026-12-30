@@ -1,0 +1,147 @@
+追击 · 天马行星带｜第三方素材台账
+下载及核对日期  2026-12-28
+
+路径相对项目根目录。原始 ZIP 的路径和散列用于追溯下载来源。静态发布包收录下列已解出的资源、备用字体和许可凭证。浏览器直接读取本地文件。
+
+游戏/背景.js 取远月纹理，游戏/战机.js 取屏障，游戏/子弹.js 取弹体、火花与爆炸。游戏/UI显示.js 取补给箱和通讯面板，游戏/音效.js 取本地音频。六种常规机体及千刃、发动机尾流、游戏/人物.js 的通讯角色半身像与机载系统、弹药和三枚技能图标均由本项目手写 Canvas 2D 路径绘制。
+远月纹理在 Canvas 内叠加条带云层和大气弧。音效按事件对同一批 CC0 采样调速、分层和混音。
+CC0 条目可以商用、修改与再分发，署名自愿。OFL 字体与各包 OFL.txt 一起保留。
+CC0 许可原文 https://creativecommons.org/publicdomain/zero/1.0/legalcode
+Google Fonts 字体文件取自 Google Fonts 仓库的 jsDelivr 镜像。
+
+[Space Shooter Redux]
+作者  Kenney Vleugels
+许可  CC0 1.0 Universal
+作者发布页  https://opengameart.org/content/space-shooter-redux
+下载地址  https://opengameart.org/sites/default/files/SpaceShooterRedux.zip
+原始文件  assets/kenney-space-shooter-redux/SpaceShooterRedux.zip
+大小  1,108,776 bytes
+SHA-256  d44a371a8fa1eb5d61a4fed3677954590aa015a78d2afb5f97924cfe02e3f700
+  玩家激光  assets/kenney-space-shooter-redux/PNG/Lasers/laserBlue01.png (9 × 54)
+  敌方小弹  assets/kenney-space-shooter-redux/PNG/Lasers/laserRed03.png (9 × 37)
+  分裂弹母弹  assets/kenney-space-shooter-redux/PNG/Lasers/laserRed08.png (48 × 46)
+  僚机激光  assets/kenney-space-shooter-redux/PNG/Lasers/laserGreen11.png (9 × 54)
+  屏障贴图  assets/kenney-space-shooter-redux/PNG/Effects/shield1.png (133 × 108)
+  命中闪光  assets/kenney-space-shooter-redux/PNG/Effects/star1.png (25 × 24)
+  玩家射击音效  assets/kenney-space-shooter-redux/Bonus/sfx_laser1.ogg
+  敌方射击音效  assets/kenney-space-shooter-redux/Bonus/sfx_laser2.ogg
+  护盾开启音效  assets/kenney-space-shooter-redux/Bonus/sfx_shieldUp.ogg
+  拾取音效  assets/kenney-space-shooter-redux/Bonus/sfx_twoTone.ogg
+  玩家受击音效  assets/kenney-space-shooter-redux/Bonus/sfx_zap.ogg
+  包内许可  assets/kenney-space-shooter-redux/license.txt
+
+[Space Background]
+作者  Luis Zuno (ansimuz)
+许可  CC0 1.0 Universal
+作者发布页  https://opengameart.org/content/space-background-3
+下载地址  https://opengameart.org/sites/default/files/space_background_pack.zip
+原始文件  assets/ansimuz-space-background/space_background_pack.zip
+大小  87,761 bytes
+SHA-256  e223101b6868efadaafe229b521dbe16844d64561bb5ae132bdd029e246f9c56
+  远月底纹  assets/ansimuz-space-background/space_background_pack/layers/parallax-space-big-planet.png (88 × 87)
+  包内许可  assets/ansimuz-space-background/space_background_pack/license.txt
+
+[UI Pack - Sci-Fi 2.0]
+作者  Kenney
+许可  CC0 1.0 Universal
+作者发布页  https://opengameart.org/content/ui-pack-sci-fi
+下载地址  https://opengameart.org/sites/default/files/kenney_ui-pack-scifi.zip
+原始文件  assets/kenney-ui-pack-sci-fi/kenney_ui-pack-scifi.zip
+大小  768,505 bytes
+SHA-256  4ae5a4949b71ba6c08bfb4d4708b3880915782f7deae7bc5872e1d56f0a668af
+  对话框底板  assets/kenney-ui-pack-sci-fi/PNG/Extra/Double/panel_rectangle_screws.png (384 × 128)
+  通讯头像底板  assets/kenney-ui-pack-sci-fi/PNG/Extra/Double/panel_glass_notches.png (128 × 128)
+  包内许可  assets/kenney-ui-pack-sci-fi/License.txt
+
+[51 UI sound effects]
+作者  Kenney Vleugels
+许可  CC0 1.0 Universal
+作者发布页  https://opengameart.org/content/51-ui-sound-effects-buttons-switches-and-clicks
+下载地址  https://opengameart.org/sites/default/files/UI_SFX_Set.zip
+原始文件  assets/kenney-ui-sound-effects/UI_SFX_Set.zip
+大小  1,425,902 bytes
+SHA-256  66026b9e39859b85964dbb3ee7a2d1fc46a6a406bb3e97c8b0defee0e25fb369
+  对话推进音效  assets/kenney-ui-sound-effects/click2.wav (0.06 s)
+  技能提示音效  assets/kenney-ui-sound-effects/switch6.wav (0.35 s)
+  包内说明  assets/kenney-ui-sound-effects/readme.txt
+  许可出处  assets/kenney-ui-sound-effects/SOURCE.txt
+
+[Explosion (sprite sheet)]
+作者  Sogomn
+许可  CC0 1.0 Universal
+作者发布页  https://opengameart.org/content/explosion-3
+下载地址  https://opengameart.org/sites/default/files/explosion_11.png
+原始文件  assets/sogomn-explosion/explosion.png
+大小  1,230 bytes
+SHA-256  49b251dfb34d0fdd2527a96c02af83c0950cc4eaeaa9bc72885e71692da88d90
+  六帧爆炸图集  assets/sogomn-explosion/explosion.png (192 × 32)
+  许可出处  assets/sogomn-explosion/SOURCE.txt
+
+[Crate Box]
+作者  FunnyDude
+许可  CC0 1.0 Universal
+作者发布页  https://opengameart.org/content/crate-box
+下载地址  https://opengameart.org/sites/default/files/crate_box.png
+原始文件  assets/funnydude-crate-box/crate_box.png
+大小  2,775 bytes
+SHA-256  a5bb82f028ccca17207cc86f97486012af55b1006a93a43300666c26947002c3
+  两种补给箱共用箱体  assets/funnydude-crate-box/crate_box.png (256 × 256)
+  许可出处  assets/funnydude-crate-box/SOURCE.txt
+
+[Explosion (sound effect)]
+作者  TinyWorlds
+许可  CC0 1.0 Universal
+作者发布页  https://opengameart.org/content/explosion-0
+下载地址  https://opengameart.org/sites/default/files/explosion.wav
+原始文件  assets/tinyworlds-explosion-sound/explosion.wav
+大小  86,796 bytes
+SHA-256  df2594dcef5cf8f8f9b131828224fc47c9e3fdaf677bd9211d1b372dfde47177
+  爆炸音效  assets/tinyworlds-explosion-sound/explosion.wav (0.98 s)
+  许可出处  assets/tinyworlds-explosion-sound/SOURCE.txt
+
+[Orbitron]
+作者  The Orbitron Project Authors
+许可  SIL Open Font License 1.1
+作者发布页  https://github.com/google/fonts/tree/main/ofl/orbitron
+下载地址  https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/orbitron/Orbitron%5Bwght%5D.ttf
+原始文件  assets/google-fonts-orbitron/Orbitron[wght].ttf
+大小  38,576 bytes
+SHA-256  f42db2dd16e642258e35782916eceb1dcdbea06fb958d77ad71dc5963587e8fd
+许可文件原址  https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/orbitron/OFL.txt
+许可文件 SHA-256  ab609b0e110d622435ff337cdf233288556e011bbf9bd0550be98846c0630819
+  英文标题与仪表  assets/google-fonts-orbitron/Orbitron[wght].ttf (Orbitron)
+  包内许可  assets/google-fonts-orbitron/OFL.txt
+
+[Press Start 2P]
+作者  The Press Start 2P Project Authors
+许可  SIL Open Font License 1.1
+作者发布页  https://github.com/google/fonts/tree/main/ofl/pressstart2p
+下载地址  https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/pressstart2p/PressStart2P-Regular.ttf
+原始文件  assets/google-fonts-press-start-2p/PressStart2P-Regular.ttf
+大小  118,204 bytes
+SHA-256  034c77f1f05ec89421e4a63f0e3a4ca1ecf852cc6d2bf611f126f275728e017d
+许可文件原址  https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/pressstart2p/OFL.txt
+许可文件 SHA-256  705960c3281a5765ecc0b59bd4ed7ca59eed165748076bc2fc3e8fdbfeb944b0
+  备用像素字体  assets/google-fonts-press-start-2p/PressStart2P-Regular.ttf (Press Start 2P)
+  包内许可  assets/google-fonts-press-start-2p/OFL.txt
+
+[Noto Sans SC]
+版权声明  Adobe, 2014–2021（见包内 OFL.txt）
+许可  SIL Open Font License 1.1
+作者发布页  https://github.com/google/fonts/tree/main/ofl/notosanssc
+下载地址  https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/notosanssc/NotoSansSC%5Bwght%5D.ttf
+原始文件  assets/google-fonts-noto-sans-sc/NotoSansSC[wght].ttf
+大小  17,772,300 bytes
+SHA-256  a3041811a78c361b1de50f953c805e0244951c21c5bd412f7232ef0d899af0da
+许可文件原址  https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/notosanssc/OFL.txt
+许可文件 SHA-256  1c05c68c34f9708415aada51f17e1b0092d2cea709bf4a94cd38114f9e73d7d9
+  中文对白与操作提示  assets/google-fonts-noto-sans-sc/NotoSansSC[wght].ttf (Noto Sans SC Thin)
+  包内许可  assets/google-fonts-noto-sans-sc/OFL.txt
+
+[项目随附音频]
+开场、战斗配乐及击毁音效沿用工程中的本地文件，单独列出以便核对。以上 CC0 与 OFL 条目仅适用于对应素材。
+assets/bgm/天马远航.ogg  SHA-256  d3eab532a3da605df76547d09d51404aa51d1960a209b686b4b4c1fcfba5fcae
+assets/bgm/寂空拦截.ogg  SHA-256  92ca481154547a701eba2fffb8ed0cd9512caf9aa3622278a190547ed994063b
+assets/sfx/机体击毁.wav  SHA-256  70fa5a5c9eaa0d102c68071cf20ca98020cbce879a4213981827d86a65e6be0e
+
+网页版按游戏文字提取 Noto Sans SC 字符子集，使用 assets/google-fonts-noto-sans-sc/GameSC.ttf。上列字体原件散列对应离线版。
