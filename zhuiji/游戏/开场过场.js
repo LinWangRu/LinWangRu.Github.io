@@ -1,19 +1,24 @@
 'use strict';
 
-/* 开场过场：任务情报卡 → 点火／加速／任务开始 → 战机竖直起飞 →
+/* 开场过场：互动编年史 → 点火／加速／任务开始 → 战机竖直起飞 →
    镜头由竖直视角转为水平视角，落点对齐第一关玩家出生位置。
    纯 Canvas 2D 绘制，不改动 LevelOne 的规则与数值。 */
 function createLaunchSequence(ctx, onCue = () => {}) {
   const W = 1280;
   const H = 720;
-  const cards = [
-    { title: '天马航道', lines: ['跃迁门将外环殖民星连成一线，', '十二座补给站维持着这条航道。'], color: '#7ddee8' },
-    { title: '补给线告急', lines: ['暗影夺取人马 3 工厂，并入侵补给站，', '外环补给线随之中断。'], color: '#ff977c' },
-    { title: '雷影 I 出击', lines: ['远征军派雷影 I 前往补给站，', '恢复供电并拦截暗影增援。'], color: '#f7cb80' },
+  const events = [
+    ["186", "聚变远航", ["人类早已靠聚变、轨道船坞与休眠船", "在太阳系各行星间长期往来。"]],
+    ["214", "天马航道", ["人类穿过天鹅座裂隙，点亮首条跨星系跃迁航道，", "沿线荒芜岩带被命名为「天马行星带」。"]],
+    ["302", "联邦成立", ["跃迁门阵列沿航道铺开，十二座补给站相继建成，", "矿脉、船坞与殖民星连成一体，远星联邦成立。"]],
+    ["331", "远征军组建", ["联邦组建远征军，守护外环航道与补给站，", "清剿秩序未稳时滋生的劫掠势力。"]],
+    ["471", "裂隙震荡", ["裂隙震荡迫使航道改线，外环补给日渐稀疏，", "联邦收缩边境舰队，退役舰船被弃置于航道边缘。"]],
+    ["553", "私掠者", ["失去护航的航线成了私掠者的猎场，", "零散船队靠捡残舰、改武器活下来，互相吞并。"]],
+    ["628", "暗影崛起", ["其中最强的一支收编各路船队，自称为「暗影」。", "它不碰联邦主力，只截运输船、断补给，", "再往供电系统植入病毒，让整站断电后拆走设备。"]],
+    ["631", "工厂失守", ["暗影占下人马3行星工厂，用产线成批造战机，", "外环殖民星的补给随之中断。"]],
+    ["634", "雷影出击", ["远征军重启战备序列，雷影级截击机投入现役，", "只为守住还连着本土的外环补给线。", "边境航道进入非常时期。"]],
   ];
-  const CARD_TIME = 4.5;
-  const DUR = { briefing: cards.length * CARD_TIME, ignition: .9, accelerate: .9, mission: .9, takeoff: 1.2, rotate: 2.6 };
-  const T = { briefing: 0, ignition: DUR.briefing };
+  const DUR = { ignition: .9, accelerate: .9, mission: .9, takeoff: 1.2, rotate: 2.6 };
+  const T = { ignition: 0 };
   T.accelerate = T.ignition + DUR.ignition;
   T.mission = T.accelerate + DUR.accelerate;
   T.takeoff = T.mission + DUR.mission;
@@ -147,57 +152,130 @@ function createLaunchSequence(ctx, onCue = () => {}) {
     }
   }
 
-  function drawBriefing(t, reducedMotion) {
-    const index = Math.min(cards.length - 1, Math.floor(t / CARD_TIME));
-    const local = t - index * CARD_TIME;
-    const card = cards[index];
-    deepSpace(reducedMotion ? 0 : t);
-    const x = 371;
-    const y = 103;
-    const w = 538;
-    const h = 500;
-    const flip = reducedMotion ? 1 : easeInOut(clamp(local / .42, 0, 1));
-    ctx.save();
-    ctx.translate(x + w / 2, y);
-    ctx.scale(.08 + .92 * flip, 1);
-    ctx.translate(-w / 2, 0);
-    ctx.fillStyle = Hgrad(0, 0, w, h, [[0, '#122333'], [1, '#08121f']]);
-    ctx.strokeStyle = '#456579';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(0, 25);
-    ctx.lineTo(25, 0);
-    ctx.lineTo(w, 0);
-    ctx.lineTo(w, h - 24);
-    ctx.lineTo(w - 24, h);
-    ctx.lineTo(0, h);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = card.color;
-    ctx.fillRect(45, 31, 34, 2);
-    ctx.font = '600 18px "Noto Sans SC", "Microsoft YaHei", sans-serif';
-    ctx.fillText(`作战情报 ${index + 1} / ${cards.length}`, 93, 39);
-    ctx.save();
-    ctx.translate(45, 60);
-    ctx.beginPath();
-    ctx.rect(0, 0, 448, 216);
-    ctx.clip();
-    illustrateBriefing(index, card.color);
+  let reading = false, selected = -1, hover = -1, elapsed = 0, opened = 0;
+  const seen = new Set();
+  const panel = document.createElement('div');
+  panel.className = 'overlay';
+  panel.id = 'chronicle';
+  panel.hidden = true;
+  panel.setAttribute('role','group');
+  panel.setAttribute('aria-label','天马行星带编年史');
+  ctx.canvas.after(panel);
+  const points = events.map((_,i) => [92 + i * 137, [313,256,219,262,343,367,312,236,196][i]]);
+  const colors = ['#84e6f3','#80eada','#7ee6df','#7ccff9','#ffbd80','#ffac77','#ff887a','#ff9072','#ffda94'];
+  function hit(id,label,x,y,width,height,activate) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.setAttribute('aria-label',label);
+    button.style.cssText = `position:absolute;left:${100*x/W}%;top:${100*y/H}%;width:${100*width/W}%;height:${100*height/H}%;background:transparent;border:0;border-radius:6px;padding:0;touch-action:manipulation`;
+    button.addEventListener('pointerenter',()=>hover=id);
+    button.addEventListener('pointerleave',()=>hover=-1);
+    button.addEventListener('click',()=>{if(reading){onCue('click');activate()}});
+    panel.append(button);
+    return button;
+  }
+  function choose(i) {
+    selected = i;
+    opened = elapsed;
+    if(i>=0) seen.add(i);
+    buttons.forEach((b,n)=>b.setAttribute('aria-pressed',String(n===i)));
+    closeCard.hidden = i<0;
+  }
+  const buttons = events.map(([year,title],i)=>{
+    const [x,y]=points[i];
+    return hit(i,`${year} 年 · ${title}`,x-61,y-30,122,116,()=>choose(i));
+  });
+  const closeCard = hit(9,'收起档案',875,471,54,54,()=>choose(-1));
+  const launchButton = hit(10,'点火出击',964,563,258,68,()=>{
+    reading=false;
+    panel.hidden=true;
+    document.getElementById('flight-controls').hidden=false;
+    time=0;
+  });
+  panel.addEventListener('keydown',e=>{
+    const i=buttons.indexOf(e.target);
+    if(e.key==='Escape' && selected>=0){buttons[selected].focus();choose(-1);e.preventDefault()}
+    if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+      e.preventDefault();
+      const n=(Math.max(i,0)+(e.key==='ArrowRight'?1:-1)+events.length)%events.length;
+      buttons[n].focus();buttons[n].click();
+    }
+  });
+  function write(str,x,y,size,ink,weight=500,align='left',font='Noto Game') {
+    ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillStyle=ink;
+    ctx.font=`${weight} ${size}px "${font}", "Noto Game", sans-serif`;
+    ctx.fillText(str,x,y);
+  }
+  function dot(x,y,r,color) {
+    ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.fill();
+  }
+  function pathTo(i) {
+    const [a,b]=points[i], [x,y]=points[i+1];
+    const slope=j=>(points[Math.min(8,j+1)][1]-points[Math.max(0,j-1)][1])/(j===0||j===8?3:6);
+    ctx.bezierCurveTo(a+46,b+slope(i),x-46,y-slope(i+1),x,y);
+  }
+  function drawArchive(reduced) {
+    const t=reduced?0:elapsed;
+    ctx.save();deepSpace(t*.3);
+    ctx.fillStyle=Rgrad(427,236,480,'#1a699639','#05122100');ctx.fillRect(0,0,W,H);
+    // The gas giant and its rings sit behind the final years of the route.
+    ctx.save();ctx.translate(1007,48);ctx.rotate(-.26);
+    ctx.strokeStyle='#dfbc8350';ctx.lineWidth=1;
+    for(const r of [188,204,275,281,293]) ellipse(0,0,r,r*.22);
+    dot(0,0,128,Rgrad(-72,-72,215,'#ffc784','#081322'));
+    ctx.save();ctx.beginPath();ctx.arc(0,0,128,0,2*Math.PI);ctx.clip();
+    for(let i=-130;i<130;i+=3){ctx.fillStyle=`rgba(32,27,38,${.12+.09*Math.sin(i*1.63)})`;ctx.fillRect(-132,i,264,2)}
+    dot(21,17,131,Rgrad(-37,-84,180,'#603b3140','#061123fa'));ctx.restore();
+    for(let r=206;r<275;r+=2){ctx.strokeStyle=`rgba(250,198,138,${.19+.13*Math.sin(r*1.62)})`;ctx.beginPath();ctx.ellipse(0,0,r,r*.22,0,0,Math.PI);ctx.stroke()}
     ctx.restore();
-    ctx.strokeStyle = card.color + '66';
-    ctx.strokeRect(45, 60, 448, 216);
-    ctx.fillStyle = '#f0f8ff';
-    ctx.font = '800 48px "Noto Sans SC", "Microsoft YaHei", sans-serif';
-    ctx.fillText(card.title, 44, 343);
-    ctx.fillStyle = '#b9cedc';
-    ctx.font = '500 25px "Noto Sans SC", "Microsoft YaHei", sans-serif';
-    card.lines.forEach((line, row) => ctx.fillText(line, 45, 393 + row * 38));
-    ctx.fillStyle = '#526b7e55';
-    ctx.fillRect(45, 465, 448, 3);
-    ctx.fillStyle = card.color;
-    ctx.fillRect(45, 465, 448 * clamp(local / CARD_TIME, 0, 1), 3);
+    write('远星联邦    /    远征军历史档案',58,49,16,'#86e3df',650);
+    write('天马行星带编年史',55,106,47,'#f0f8ff',850);
+    write('星纪元   186  —  634 年',59,157,18,'#a3bcce');
+    const route=Hgrad(92,0,1190,0,[[0,'#7de4ff'],[.36,'#6be8db'],[.63,'#ff9970'],[.84,'#fa8370'],[1,'#ffdb8e']]);
+    ctx.beginPath();ctx.moveTo(...points[0]);for(let i=0;i<8;i++)pathTo(i);
+    ctx.strokeStyle=route;ctx.lineWidth=8;ctx.globalAlpha=.12;ctx.stroke();ctx.globalAlpha=1;ctx.lineWidth=2;ctx.stroke();
+    ctx.setLineDash([4,78]);ctx.lineDashOffset=-t*36;ctx.strokeStyle='#ffffffde';ctx.lineWidth=3;ctx.stroke();ctx.setLineDash([]);
+    points.forEach(([x,y],i)=>{
+      const on=i===selected,hot=hover===i||buttons[i].matches(':focus-visible'),c=colors[i];
+      const pulse=1+Math.sin(t*3-i*.6);
+      dot(x,y,46,Rgrad(x,y,46,c+(on||hot?'86':'36'),c+'00'));
+      ctx.strokeStyle=c;ctx.lineWidth=on?2:1;
+      if(on||hot||(!seen.size&&!i))ellipse(x,y,21+pulse*2,21+pulse*2);
+      dot(x,y,14,'#071525');ellipse(x,y,14,14);
+      if(seen.has(i))dot(x,y,9,c);
+      ctx.save();ctx.translate(x,y);ctx.rotate(Math.PI/4);ctx.fillStyle=seen.has(i)?'#0b3542':c;ctx.fillRect(-4,-4,8,8);ctx.restore();
+      write(events[i][0],x,y+44,24,on||hot?c:'#f1f8ff',750,'center','Orbitron');
+      write(events[i][1],x,y+72,17,seen.has(i)||hot?c:'#bdd1e3',550,'center');
+    });
+    const i=selected,accent=colors[i]||'#86e6e2';
+    ctx.save();const p=reduced?1:Math.min(1,(elapsed-opened)/.24);ctx.translate(0,15*(1-p)**3);ctx.globalAlpha=.4+.6*p;
+    ctx.fillStyle=Hgrad(58,0,930,0,[[0,'#122a40'],[1,'#0b192ce0']]);ctx.fillRect(58,476,866,186);
+    ctx.fillStyle=accent;ctx.fillRect(58,476,4,186);ctx.fillRect(58,476,80,2);
+    ctx.save();ctx.translate(80,495);ctx.scale(.69,.69);
+    if(i<0||i===8)illustrateBriefing(2,accent);
+    else if(i===6)illustrateBriefing(1,accent);
+    else if(i===1||i===2)illustrateBriefing(0,accent);
+    else {
+      ctx.fillStyle='#081623';ctx.fillRect(0,0,448,216);ctx.strokeStyle=accent;ctx.lineWidth=2;
+      ctx.translate(224,108);
+      if(i===0){for(let k=0;k<3;k++)ellipse(0,0,116,32,k*Math.PI/3);dot(0,0,14,accent);dot(116,0,6,accent)}
+      if(i===3||i===5){for(const j of [-1,1,0])RayFrame.draw(ctx,j? -54:65,j*57,j?.29:.46,i===3?-.08:Math.PI)}
+      if(i===4){for(let k=0;k<7;k++)ellipse(0,0,140-k*15,76-k*8,-.23);ctx.fillStyle='#081623';ctx.fillRect(-18,-105,36,210);ctx.beginPath();ctx.moveTo(20,-102);for(const v of [[-28,-18],[12,-24],[-16,99]])ctx.lineTo(...v);ctx.stroke()}
+      if(i===7){for(let j=-1;j<=1;j++){ctx.strokeRect(j*92-31,-54,62,108);for(let k=-2;k<=2;k++)segment(j*92-20,k*16,j*92+20,k*16)}ellipse(0,0,176,35,-.27)}
+    }
     ctx.restore();
+    if(i<0){write('沿航道回望 448 年',416,527,28,accent,750);write('点击曲线上的年份，查看这段历史。',416,582,21,'#f3f8ff');write('可自由回看，或直接点火出击。',416,619,18,'#b6cfdf')}
+    else {
+      const [year,title,lines]=events[i];write(`${year} 年   /   ${title}`,414,514,25,accent,750);
+      write('×',902,498,26,hover===9?'white':'#a5bacd',500,'center');
+      lines.forEach((line,j)=>write(line,414,560+(3-lines.length)*16+j*34,19,'#edf4fc'));
+    }
+    ctx.restore();
+    write(`已读档案    ${String(seen.size).padStart(2,'0')}  /  09`,964,503,18,'#c4d5e6',600);
+    points.forEach((_,j)=>{ctx.fillStyle=seen.has(j)?colors[j]:'#33475b';ctx.fillRect(964+j*29,531,25,4)});
+    ctx.fillStyle=hover===10?'#c4fff7':'#84e5da';ctx.fillRect(964,563,258,68);
+    write('点火出击    →',1093,596,24,'#08212c',800,'center');
+    write('←  →   切换年份',1093,656,15,'#a4bcce',500,'center');ctx.restore();
   }
 
   function drawPrompt(t, start, duration, word, sub) {
@@ -383,7 +461,7 @@ function createLaunchSequence(ctx, onCue = () => {}) {
 
   function draw(drawHorizontalBackground, reducedMotion) {
     const t = Math.min(time, T.end);
-    if (t < T.ignition) drawBriefing(t, reducedMotion);
+    if (reading) drawArchive(reducedMotion);
     else if (t < T.accelerate) drawPrompt(t, T.ignition, DUR.ignition, '点火', 'IGNITION');
     else if (t < T.mission) drawPrompt(t, T.accelerate, DUR.accelerate, '加速', 'ACCELERATION');
     else if (t < T.takeoff) drawPrompt(t, T.mission, DUR.mission, '任务开始', 'MISSION START');
@@ -393,6 +471,7 @@ function createLaunchSequence(ctx, onCue = () => {}) {
 
   function tick(dt) {
     if (!active) return;
+    if (reading) { elapsed += dt; return; }
     time = Math.min(time + dt, T.end);
     for (const [at, name] of cues) {
       if (time >= at && !cuesFired.has(name)) {
@@ -405,6 +484,14 @@ function createLaunchSequence(ctx, onCue = () => {}) {
   function begin() {
     time = 0;
     active = true;
+    reading = true;
+    elapsed = 0;
+    hover = -1;
+    seen.clear();
+    choose(-1);
+    panel.hidden = false;
+    document.getElementById('flight-controls').hidden = true;
+    buttons[0].focus({preventScroll:true});
     cuesFired.clear();
   }
 
@@ -418,9 +505,10 @@ function createLaunchSequence(ctx, onCue = () => {}) {
     get time() { return time; },
     get duration() { return T.end; },
     get briefingText() {
-      if (time >= T.ignition) return '';
-      const card = cards[Math.floor(time / CARD_TIME)];
-      return `${card.title}。${card.lines.join('')}`;
+      if (!reading) return '';
+      if (selected < 0) return '天马行星带编年史。请选择年份，或点火出击。';
+      const [year,title,lines] = events[selected];
+      return `${year} 年，${title}。${lines.join('')}`;
     },
     phases: T,
   };
