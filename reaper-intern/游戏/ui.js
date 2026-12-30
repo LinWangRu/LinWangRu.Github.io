@@ -64,7 +64,7 @@ function overlay(){
   if(select){
     heading(skin.chapter);
     levels.forEach((l,i)=>{
-      const x=left+54+i%3*303, y=280+floor(i/3)*134, enabled=i<=unlocked();
+      const x=720-143, y=280+floor(i/3)*134, enabled=i<=unlocked();
       const hover=enabled&&hit(x,y,286,116,()=>start(i));
       plate(x,y,286,116,hover?skin.gold+'34':skin.dark+'bd',enabled?skin.gold+'a0':'#444454');
       text(`${stageNo(i)}   ${l.name}`,x+143,y+38,24,enabled?ivory:'#807d8a');
@@ -97,7 +97,7 @@ function overlay(){
     }
     text(o.tip,720,479,19,skin.light,'center',family,400,686);
     if(age>.28){
-      button(443,512,260,66,o.stars?(level===levels.length-1?'查看结局':skin.next):'再试一次',advance,true);
+      button(443,512,260,66,o.stars?(level===levels.length-1?'查看结局':skin.next):'重开当天',advance,true);
       button(736,512,260,66,o.stars?'重玩本关':historyStack.length?'撤回上一步':'重新观察',()=>o.stars||!historyStack.length?start(level):rewind());
       const hover=hit(600,604,240,50,()=>switchTo('title'));
       text('返回标题',720,630,21,hover?ivory:dim);

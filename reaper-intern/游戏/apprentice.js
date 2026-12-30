@@ -1,6 +1,6 @@
 'use strict';
-// Each contract extends the previous rectangular patrol area from the northwest corner.
-const permits=[[2,1],[3,2],[4,2],[4,3],[5,3],[5,4]];
+// The assignment covers the two adjacent neighborhoods in the northwest.
+const permits=[[2,1]];
 function permitted(d){const [cols,rows]=permits[level];return d.i%5<cols&&floor(d.i/5)<rows;}
 function inPatrol(x,z){const [cols,rows]=permits[level];return x>=-bounds.x&&x<=cols*blockSize-bounds.x&&z>=-bounds.z&&z<=rows*blockSize-bounds.z;}
 function patrolDistricts(){return districts.filter(permitted);}
@@ -26,6 +26,7 @@ function mouseView(e,point){
 }
 function inspectCard(o){inspect(o);panel='inspect';pointerAction=null;releaseLook();snd('tap');}
 function dismiss(){
+  if(panel==='dispatch'){panel=null;resolve();return;}
   if(panel){panel=null;focusItem=null;}
   else if(placeItem){placeItem=null;focusItem=null;}
   else if(mapPinned){mapPinned=false;planView=false;}

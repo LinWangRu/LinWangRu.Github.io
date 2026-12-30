@@ -1,19 +1,4 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0d1918"><title>死神的实习期 · 六份委托实录</title>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0d1918"><title>死神的实习期 · 卢米的一天</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#0d1717;color:#e7f1eb;font-family:system-ui,"Microsoft YaHei",sans-serif}main{max-width:1080px;margin:auto;padding:clamp(16px,4vw,44px)}header,footer{display:flex;align-items:center;justify-content:space-between;gap:16px}h1{margin:.45em 0 .75em;font-size:clamp(23px,4.2vw,38px);font-family:serif;font-weight:600}a{color:#aedbcc;text-underline-offset:4px}video{width:100%;aspect-ratio:16/9;background:#060b0b;display:block;border:1px solid #50645c;border-radius:5px}nav{margin:16px 0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}button{font:inherit;border:1px solid #415952;border-radius:5px;background:#162623;color:#bfd3c9;padding:10px;text-align:left;cursor:pointer}button[aria-current=true]{border-color:#a7d4bc;background:#244137;color:#fff}button:focus-visible,a:focus-visible{outline:2px solid #f5d198}footer{font-size:14px;color:#a6bdb2}a:hover,button:hover{color:#fff}@media(max-width:600px){nav{grid-template-columns:repeat(2,1fr)}header{align-items:baseline}}
-</style></head><body><main><header><h1>死神的实习期 · 实录</h1><a href="./">进入游戏</a></header><video id="movie" controls playsinline preload="metadata" poster="cover.webp?v=silver9" aria-label="六关有声实录"></video><nav aria-label="按关选择录像" id="chapters"></nav><footer><span id="current" aria-live="polite"></span><a href="../indie.html">返回作品集</a></footer></main>
-<script>
-const chapters=[{"title": "01　卢米的一天", "duration": "02:59", "files": ["film/chapter-1-00.mp4"]}, {"title": "02　最后一支舞", "duration": "04:45", "files": ["film/chapter-2-00.mp4", "film/chapter-2-01.mp4"]}, {"title": "03　焰火散场", "duration": "05:49", "files": ["film/chapter-3-00.mp4", "film/chapter-3-01.mp4"]}, {"title": "04　坠钟时刻", "duration": "08:40", "files": ["film/chapter-4-00.mp4", "film/chapter-4-01.mp4", "film/chapter-4-02.mp4"]}, {"title": "05　夜市返场", "duration": "11:12", "files": ["film/chapter-5-00.mp4", "film/chapter-5-01.mp4", "film/chapter-5-02.mp4", "film/chapter-5-03.mp4"]}, {"title": "06　最后一班车", "duration": "14:29", "files": ["film/chapter-6-00.mp4", "film/chapter-6-01.mp4", "film/chapter-6-02.mp4", "film/chapter-6-03.mp4", "film/chapter-6-04.mp4"]}];
-const player=document.querySelector('#movie'),nav=document.querySelector('#chapters'),current=document.querySelector('#current');
-let chapter=0,part=0;
-function display(index,segment,play){
-  chapter=index;part=segment;const data=chapters[index];player.src=data.files[segment];
-  nav.querySelectorAll('button').forEach((button,i)=>button.setAttribute('aria-current',String(i===index)));
-  current.textContent=data.title+'　'+data.duration;
-  if(play)player.play().catch(()=>{});
-}
-chapters.forEach((data,i)=>{const b=document.createElement('button');b.type='button';b.textContent=data.title+'　'+data.duration;b.addEventListener('click',()=>display(i,0,true));nav.append(b)});
-player.addEventListener('ended',()=>{if(part+1<chapters[chapter].files.length)display(chapter,part+1,true);else if(chapter+1<chapters.length)display(chapter+1,0,true)});
-display(0,0,false);
-</script></body></html>
+*{box-sizing:border-box}body{margin:0;background:#101a1d;color:#e6efdf;font:16px system-ui,"Microsoft YaHei",sans-serif}main{max-width:1050px;margin:0 auto;padding:clamp(15px,4vw,42px)}header,footer{display:flex;justify-content:space-between;align-items:baseline;gap:16px}h1{font:600 clamp(25px,4vw,38px) serif}a{color:#b1d6c4;text-underline-offset:4px}video{width:100%;aspect-ratio:16/9;background:#070d10}footer{margin-top:16px;color:#b4c2c3}</style></head><body><main><header><h1>卢米的一天</h1><a href="./">进入游戏</a></header><video id="movie" controls playsinline preload="metadata" poster="cover.webp?v=lumi1" src="lumi.mp4" aria-label="卢米的单关有声实录"></video><footer><span>办公室路线 · 逐件查验</span><a href="../indie.html">返回作品集</a></footer></main></body></html>

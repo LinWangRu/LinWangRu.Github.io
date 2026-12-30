@@ -1,14 +1,5 @@
 'use strict';
-// Each district's attendant brings a different delivery through its first plaza.
-// The canopy is a magical parcel catcher. Its position follows its owner's hands.
-const deliveries=[
-  ['柚子','果市分拣员','回收散落的南瓜','藤筐','#b65e38',1],
-  ['玛索','剧院道具师','清点游行道具','戏箱','#785297',0],
-  ['陶陶','港务抄件员','收集漂流邮包','邮车','#307e8a',0],
-  ['缇克','钟楼修理员','回收走失的发条','齿轮箱','#966333',2.2],
-  ['小葵','乐谱管理员','收起巡演乐器','谱箱','#8b4660',-1],
-  ['阿棠','末班车检票员','装运遗失物','票箱','#396c88',1.6]
-];
+const deliveries=[['柚子','果市分拣员','回收散落的南瓜','藤筐','#b65e38',1]];
 function attendant(){
   const [name,role,task,load,color,line]=deliveries[level];
   const d=districts[homeIds[level]],t=firstVisits[level];

@@ -25,14 +25,13 @@ doorLink('cafe',-5.6,3.9,'上楼 · 卢米的家','flat',roomPoint('flat',0,4.5)
 for(const floor of ['lobby','studio'])doorLink(floor,5.6,-3.8,'呼叫电梯','lift',roomPoint('lift',0,1.05),'board');
 doorLink('lift',-.85,-1.1,'一层 · 大堂','lobby',roomPoint('lobby',4.7,-3.1),'ride');doorLink('lift',.85,-1.1,'三层 · 制版室','studio',roomPoint('studio',4.7,-3.1),'ride');
 const rites={
- flat:{title:'倒走的星钟',kind:'dial',clue:'钟面上有四道月相刻痕，指针逆向旋转。',chain:['逆转星盘','梦钟','收魂']},
- cafe:{title:'月相瓷盏',kind:'dial',clue:'杯碟边缘有弯月纹，水面映着窗外的天光。',chain:['杯中弯月','冥蝶','收魂']},
- studio:{title:'幽灵复写机',kind:'type'},
- diner:{title:'月影八音盒',kind:'dial',clue:'盒盖嵌着弯月，黄铜音梳上落了一层灰。',chain:['月相乐盒','影子圆舞曲','收魂']},
- theatre:{title:'镜幕提词器',kind:'stage'}
+ flat:{title:'床头闹钟',kind:'dial',clue:'闹铃设在六点。钟座旁放着卢米的员工证。'},
+ cafe:{title:'早餐杯碟',kind:'dial',clue:'杯底压着一张早餐小票。'},
+ studio:{title:'校样登记台',kind:'type',clue:'日期栏写着今天的日期。值班员在这里签收样稿。'},
+ diner:{title:'桌上八音盒',kind:'dial',clue:'老板每天把它上紧一次，吃晚饭的熟客都认得这首曲子。'},
+ theatre:{title:'演出节目单',kind:'stage',clue:'晚场八点开演，十点半散场。'}
 };
-function chapterSpots(){return Object.entries(rites).filter(([,r])=>r.kind==='dial').map(([room,r])=>({...roomPoint(room,0,-2.6),label:r.title,tag:'rite',room}));}
-const ritualSpots=chapterSpots();
+const ritualSpots=Object.entries(rites).map(([room,r])=>({...roomPoint(room,0,-2.6),label:r.title,tag:'rite',room}));
 function timelineOf(name){
   const nodes=[];
   function inside(t,room,x,z,activity){nodes.push({t,...roomPoint(room,x,z),room,activity});}
@@ -50,7 +49,7 @@ function timelineOf(name){
 function residentJourney(p,i){return level===0&&['卢米','杰米'].includes(p.name)?timelineOf(p.name):trip(p,i);}
 function useSuite(point){
   if(!point||distance(point,cameraState.guide)>3.5||night.end||screenMode!=='play')return;
-  if(point.tag==='rite'){if(night.day===1&&!notes.checked.includes(point.room))notes.checked.push(point.room);night.puzzle={room:point.room,step:point.step,dial:0,msg:''};panel='rite';releaseLook();return;}
+  if(point.tag==='rite'){const id=point.key||point.room;if(!notes.checked.includes(id))notes.checked.push(id);night.puzzle={room:point.room,key:id};panel='rite';releaseLook();return;}
   if(point.tag==='ride'){
     cameraState.ride={to:point.to,position:point.position,elapsed:0};snd('chime');return;
   }
@@ -60,19 +59,16 @@ function enterSuite(key,pos){const previousRoom=roomAt(cameraState.guide);Object
 function suiteOptions(){if(level!==0)return [];const p=cameraState.guide;return [...suitePorts,...ritualSpots,...relayStops].filter(s=>distance(s,p)<16&&sight(s,p));}
 function useNearest(){const a=suiteOptions().filter(s=>distance(s,cameraState.guide)<=3.5).sort((a,b)=>distance(a,cameraState.guide)-distance(b,cameraState.guide));if(a.length){useSuite(a[0]);return true;}return false;}
 function ritualSheet(){
-  const q=night.puzzle;if(relays[q.room]){relaySheet(q);return;}
-  const r=rites[q.room];box(0,0,W,H,'#070e20cb');plate(318,134,804,495,'#192537',brass,18);text(rooms[q.room].title,365,186,20,mint,'left');text(r.title,365,249,43,ivory,'left',art);text(r.clue,365,309,20,ivory,'left',family,500,700);
-  let valid=false;
-  if(r.kind==='dial'){const phases=['新月','弯月','满月','残月'];text('月相刻度　'+phases[q.dial],720,394,28,brass);smallButton(382,461,197,'转动月盘',()=>q.dial=(q.dial+1)%4);valid=q.dial===1;}
-  smallButton(704,461,170,'启动灵界回路',()=>{
-    if(!valid){q.msg='符号没有对齐。';snd('turn');return;}
-    const anchor=ritualSpots.find(s=>s.room===q.room);const caught=night.people.filter(p=>!p.dead&&distance(p,anchor)<2.55);
-    if(!caught.length){q.msg='阵纹没有收下人影。';return;}
-    checkpoint();night.ritualPar=1;night.actions++;for(const p of caught)kill(p,{chain:r.chain});panel=null;night.puzzle=null;night.end=1.25;night.playing=true;snd('lantern');resumeLook();
-  });smallButton(895,461,159,'关闭 · 右键',dismiss);text(q.msg||'',720,563,19,mint);
+  const q=night.puzzle,object=officeObjects[q.key]||rites[q.room];
+  box(0,0,W,H,'#070e20cb');plate(318,134,804,495,'#192537',brass,18);
+  text(rooms[q.room].title,365,186,20,mint,'left');text(object.title,365,249,43,ivory,'left',art);
+  text(object.clue,365,315,22,ivory,'left',family,500,700);
+  if(q.room==='studio')officeCard(q.key);
+  else otherCard(q.room,q.key);
+  smallButton(895,461,159,'关闭 · 右键',dismiss);
 }
 function floorStaff(){return [['cafe','柯拉','糕点师'],['studio','小墨','学徒'],['diner','白露','侍者'],['theatre','罗茜','舞者']].map(([room,name,role],i)=>{
- const journey=[];for(let t=0;t<=dayLength+60;t+=60){for(const [n,x,z,activity] of [[0,2.7,-.3,'整理当班物件'],[14,2.7,-.3,'查验回收台'],[18,.65,-.7,'经过阵纹'],[23,.65,-.7,'离开回收台'],[29,2.7,-.3,'回到岗位']])journey.push({t:t+n,...roomPoint(room,x,z),room,activity});}
+ const journey=[];for(let t=0;t<=dayLength+60;t+=60){for(const [n,x,z,activity] of [[0,2.7,-.3,'整理当班物件'],[14,2.7,-.3,'查验回收台'],[18,.65,-.7,'经过中央工作台'],[23,.65,-.7,'离开回收台'],[29,2.7,-.3,'回到岗位']])journey.push({t:t+n,...roomPoint(room,x,z),room,activity});}
  return {name,role,target:false,journey,x:journey[0].x,z:journey[0].z,walk:0,angle:0};});}
 function walkToVenue(v){
  if(roomAt(cameraState.guide)){logEvent('先从本层出口回街道，再开始引路',brass);return;}

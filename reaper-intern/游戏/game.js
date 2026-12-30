@@ -37,6 +37,7 @@ function dayGate(){
   panel='tomorrow';pointerAction=null;releaseLook();
 }
 function key(code){
+  if(panel==='dispatch'){if(code==='Enter'){panel=null;resolve();}return;}
   if(code==='Space'&&!night.end){panel=null;toggleMap();return;}
   if(code==='KeyB'||code==='Tab'){setBook();return;}
   if(panel){
@@ -49,7 +50,6 @@ function key(code){
   if(code==='KeyV')setCursorMode();
   if(code==='KeyT')forwardClock();
   if(code==='KeyN')dayGate();
-  if(code==='KeyL')lightLantern();
   if(code==='KeyF')faceTarget();
   if(code==='KeyE'&&!planView){
     if(useNearest())return;
@@ -286,16 +286,10 @@ function worldUi(){
       if(at!==o&&!canPlace(o,at))color=redInk;
       if(!withinReach(o))color=dim;
       if(movable(o))circle3(at,.78,color,chosen?color+'2f':null,chosen?3:1.5);
-      if(o.kind==='bell')circle3(o,bellWidth(),brass,'#ffc86433',1.8,bellDepth);
-      if(o.kind==='powder'&&(chosen||o.timer||at!==o))circle3(at,blastRadius,o.timer?redInk:brass,'#eb724537');
-      if(o.kind==='spring')line3(at,{x:at.x,z:at.z+1.83*o.flip},mint);
-      if(o.kind==='spool')line3(at,{x:at.x+2,z:at.z},'#8fe2ff');
-      if(o.kind==='cord')line3(o,item('bell',o.home),brass);
     }
     box(pt.x-pt.w/2,pt.y-15,pt.w,30,chosen?color:o.target?'#90283d':'#102238ed',color,o.kind?6:15,1.4);
     text(pt.label,pt.x,pt.y+1,17,chosen?coal:o.target?ivory:color,'center',family,700);
   }
-  if(night.light?.until>night.time)circle3(night.light,lampRadius,mint,'#75ffe94d');
   for(const e of night.effects){
     const t=night.time-e.at,pt=project(e,.85);
     if(!pt.visible)continue;
@@ -319,7 +313,7 @@ function header(){
   const first=night.day===1;
   box(0,0,W,93,vgrad(0,93,'#081522ff','#0a152de9','#0d173000'));
   plate(22,17,256,56,'#0d182cec',first?mint:brass);
-  text(first?(level===0?'第一天  ·  见习执勤':'第一天  ·  冥界观察'):'第二天  ·  现世执行',150,46,24,first?mint:brass,'center',art);
+  text(first?(level===0?'第一天  ·  见习执勤':'第一天  ·  冥界观察'):'第二天  ·  现场值班',150,46,24,first?mint:brass,'center',art);
   text(timeLabel(night.time),335,45,31,ivory,'center',roman,700);
   text(night.playing?`${speed}×`:'暂停',410,46,17,mint);
   text(`${stageNo(level)}   ${levels[level].name}    /    ${locationName(cameraState.guide)}`,486,46,22,ivory,'left',family,600,455);
@@ -349,7 +343,6 @@ function timeRail(){
   smallButton(491,743,128,'朝向目标 F',faceTarget);
   smallButton(631,743,106,'重开 R',restartDay);
   if(first)smallButton(879,743,181,'进入第二天 N',dayGate,true,notes.checked.length>0&&notes.sites.some(entry=>entry.target));
-  else smallButton(879,743,181,night.light?'提灯已用':'点灯  L',lightLantern,!night.light);
   text(touchDevice?'左侧滑动走路 · 拖空地转向':'鼠标转头 · Shift 跑 · V 切换光标',1242,768,16,dim,'center',family,400,340);
 }
 function visibleResident(p){return distance(p,cameraState.guide)<=26&&sight(cameraState.guide,p);}
@@ -359,13 +352,13 @@ function fieldHud(){
   const me=cameraState.guide;
   const bottom=149+l.targets*44;
   plate(23,93,268,bottom-68,'#0e192dea','#bc9b6b');
-  text('死亡名单',43,122,23,brass,'left',art);
+  text('当班名单',43,122,23,brass,'left',art);
   for(let i=0;i<l.targets;i++){
     const p=night.people[i],y=160+44*i;
     text((p.dead?'✓ ':'◆ ')+p.name,43,y,19,p.dead?mint:redInk,'left',family,700);
     text(p.dead?'已死':`${roomAt(p)!==roomAt(me)?locationName(onChart(p))+' · ':first||visibleResident(p)?floor(distance(p,me))+' m · ':''}${p.role}`,270,y,16,ivory,'right');
   }
-  text(first?`目击 ${notes.sites.length} 条`:'保护全部路人',42,bottom-2,16,mint,'left');
+  text(first?`目击 ${notes.sites.length} 条`:'跟进卢米的行程',42,bottom-2,16,mint,'left');
   if(target&&roomAt(target)===roomAt(me)&&(first||visibleResident(target))){
     const a=Math.atan2(target.x-me.x,me.z-target.z)-cameraState.angle;
     const pt=labelLayout.get(target);
@@ -412,6 +405,7 @@ function draw(){
   if(level===0&&!panel&&!planView){const next=suiteOptions().filter(o=>distance(o,cameraState.guide)<=3.5).sort((a,b)=>distance(a,cameraState.guide)-distance(b,cameraState.guide))[0];if(next)smallButton(515,476,410,'E　'+next.label,()=>useSuite(next));}
   if(panel){
     buttons=[];
+    if(panel==='dispatch')dispatchCard();
     if(panel==='book')handBook();
     if(panel==='inspect')inspectionSheet();
     if(panel==='rite')ritualSheet();

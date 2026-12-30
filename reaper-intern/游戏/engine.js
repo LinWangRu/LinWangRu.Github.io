@@ -12,9 +12,9 @@ let screenMode='title', age=0, clock=0, level=0, outcome=null;
 let lastPress=null;
 let buttons=[], cursor={x:-1,y:-1}, shakes=0, flare=0;
 const pressed=new Set(), touches=new Map(), motes=[];
-const saveKey=document.title+'.bell-city.v3';
+const saveKey=document.title+'.lumi.v1';
 let best=[];
-try {const saved=JSON.parse(localStorage.getItem(saveKey)); if (Array.isArray(saved)&&saved.length<=6&&saved.every(v=>Number.isInteger(v)&&v>=1&&v<=3)) best=saved;} catch {}
+try {const saved=JSON.parse(localStorage.getItem(saveKey)); if (Array.isArray(saved)&&saved.length<=1&&saved.every(v=>Number.isInteger(v)&&v>=1&&v<=3)) best=saved;} catch {}
 const unlocked=()=>min(levels.length-1,best.length);
 const sumStars=()=>best.reduce((a,b)=>a+b,0);
 const stageNo=i=>String(i+1).padStart(2,'0');
@@ -90,7 +90,8 @@ function switchTo(mode){
   AudioDesk.pause(mode==='pause');
 }
 function start(i){
-  level=i;motes.length=0;shakes=flare=0;outcome=null;game.init();switchTo('play');snd('open');
+  if(i!==0)return;
+  level=0;motes.length=0;shakes=flare=0;outcome=null;game.init();switchTo('play');snd('open');
 }
 function finish(stars,title,detail,tip){
   if(screenMode!=='play')return;
@@ -129,6 +130,7 @@ function boot(){
     if(screenMode==='play'&&e.code==='Tab')e.preventDefault();
     if(['Space','ArrowUp','ArrowLeft','ArrowRight','ArrowDown'].includes(e.code))e.preventDefault();
     if(e.repeat)return;
+    if(screenMode==='play'&&panel==='dispatch'){if(['Enter','Space','Escape'].includes(e.code)){panel=null;resolve();}return;}
     pressed.add(e.code);
     if(e.code==='KeyZ'&&screenMode==='result'&&!outcome.stars&&historyStack.length)rewind();
     else if(e.code==='Escape'||e.code==='KeyP'){

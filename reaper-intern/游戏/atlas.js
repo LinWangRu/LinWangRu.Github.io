@@ -119,6 +119,7 @@ function handBook(){
     const row=lines[index];
     if(row)text(`${timeLabel(row.t)}   ${row.name} · ${row.place}   ${row.action}`,222,y,18,ivory,'left',family,500,468);
     const o=night.items[items[index]];
+    if(officeObjects[items[index]])text(rooms[relayStops.find(s=>s.key===items[index]).room].title+' · '+officeObjects[items[index]].title,727,y,18,brass,'left',family,500,465);
     if(rites[items[index]])text(`${rooms[items[index]].title} · ${rites[items[index]].title}`,727,y,18,brass,'left',family,500,465);
     if(o)text(`${windowText(o)}    ${propSite(o).name} · ${goods[o.kind].label}`,727,y,18,skin.light,'left',family,500,465);
   }

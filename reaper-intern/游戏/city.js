@@ -18,7 +18,7 @@ const districts=quarterNames.map((name,i)=>({name,i,x:(i%5-2)*blockSize,z:(floor
   color:palettes[i%palettes.length],buildings:[],solids:[]}));
 const patrol=districts.map((_,i)=>districts[floor(i/5)*5+(floor(i/5)%2===0?i%5:4-i%5)]);
 const circuitLength=patrol.slice(1).reduce((total,d,i)=>total+distance(d,patrol[i]),0);
-const homeIds=[0,1,2,3,4,19];
+const homeIds=[0];
 function districtAt(p){
   if(p.x>900){const room=roomAt(p);if(room)return districts[venues[room.building].d];}
   const col=limit(floor((p.x+bounds.x)/blockSize),0,4);
@@ -67,19 +67,9 @@ function timeLabel(t){
   const mins=360+floor(t+.00001);
   return `${String(floor(mins/60)).padStart(2,'0')}:${String(mins%60).padStart(2,'0')}`;
 }
-const timetables=[
-  [0,1,0,1,0,1,0],[1,6,7,2,1,2,1],[2,7,6,5,6,7,2],
-  [3,8,7,12,13,8,3],[4,9,8,13,14,9,4],[19,18,17,16,15,16,17]
-];
-const errands=[
-  ['挑选南瓜','看早场戏','午市取货','剧院送花','在茶摊休息','散场领票','回家'],
-  ['校准怀表','等电车','看花展','送修钟表','巡检大钟','结账','散场'],
-  ['交接货物','在树下休息','给旅客送行','探望朋友','吃午餐','逛花市','回港'],
-  ['值早班','寄信','送钥匙','看展','接孩子','取回执','敲晚钟'],
-  ['排练','吃早餐','寄乐谱','公开课','午后演出','庆功','谢幕'],
-  ['验货','开例会','订花','取点心','看船出港','晚餐','赴宴']
-];
-const firstVisits=[45,81,132,171,206,243];
+const timetables=[[0,1,0,1,0,1,0]];
+const errands=[['挑选南瓜','看早场戏','午市取货','剧院送花','在茶摊休息','散场领票','回家']];
+const firstVisits=[45];
 function visitHours(index){
   const first=firstVisits[level];
   if(index===0)return [first,first+60];
@@ -163,7 +153,12 @@ function scheduled(p,t){
   return {x:mix(from.x,to.x,fraction),z:mix(from.z,to.z,fraction),activity:from.activity,heading:fraction<1&&from.room===to.room&&distance(from,to)>.001?Math.atan2(to.x-from.x,to.z-from.z):null};
 }
 function updateClockPerson(p,t){
-  const q=(level===0&&p.name==='杰米'&&jamieCue(p,t))||scheduled(p,t);
+  let q=officePosition(p,t)||scheduled(p,t);
+  const cue=night.theatre.ticket;
+  if(p.name==='杰米'&&cue&&t>=cue&&t<985){
+    const end=roomPoint('theatre',3.1,-1.8),start=scheduled(p,cue),f=sat((t-cue)/4);
+    q={x:mix(start.x,end.x,f),z:mix(start.z,end.z,f),heading:Math.atan2(end.x-start.x,end.z-start.z),activity:f<1?'到前厅问票':'在前厅核对票号'};
+  }
   p.angle=q.heading??0;p.x=q.x;p.z=q.z;p.activity=q.activity;p.walk=q.heading===null?0:t*4.7;
 }
 function publicLife(){
@@ -235,10 +230,7 @@ function createItems(){
   for(const d of patrolDistricts()){
     const visit=route.findIndex(s=>s===d);
     const early=visit===0;
-    let items=early?levels[level].items:[['cat',-8,0],['fish',-6,3.8],['cart',-4,0],['barrier',7,4.7]];
-    if(!early&&d.i%3===1)items=[['spool',-8,0],['cart',-4,0],['record',4,-4.4],['barrier',7,4.7]];
-    if(!early&&d.i%3===2)items=[['spool',-8,2],['spring',1,2],['cord',1,-3],['bell',4.5,0],['barrier',8,4]];
-    if(items.some(([k])=>k==='cart')&&!items.some(([k])=>k==='powder')){const cart=items.find(([k])=>k==='cart');items=[...items,['seal',3,cart[2]]];}
+    const items=early?levels[0].items:[['record',4,-4.4],['barrier',7,4.7]];
     for(const [kind,x,z] of items){
       const o={kind,...atDistrict(d,x,z),home:d.i,visits:visit<0?[1+d.i%5]:route.flatMap((v,j)=>v===d?[j]:[]),angle:0,spent:false,on:false,timer:0,flip:1,id:result.length};
       if(kind==='cat')o.rest={x:o.x,z:o.z};

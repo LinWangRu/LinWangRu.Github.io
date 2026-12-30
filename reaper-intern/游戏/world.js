@@ -282,14 +282,14 @@ function drawMarket(){
   camera.position.set(cam.x,1.68+.024*sin(cam.step*4.6),cam.z);
   camera.rotation.set(cameraState.pitch,-cameraState.angle,0,'YXZ');
   updateDistricts();
-  const here=roomAt(cam);drawRelayProps(here);for(const room of Object.values(rooms))if(room.g)room.g.visible=room===here;
+  const here=roomAt(cam);drawOfficeProps(here);for(const room of Object.values(rooms))if(room.g)room.g.visible=room===here;
   night.people.forEach((p,i)=>{
     if(p.dead||distance(cam,p)>53||roomAt(p)!==here){if(citizens[i])citizens[i].visible=false;return;}
     const g=citizens[i]??=makeActor(p,i);
     g.visible=true;
 
     g.position.set(p.x,0,p.z);g.body.rotation.y=p.dance?sin(night.time*6):p.angle;
-    if(p.carrier){g.wagon.rotation.y=p.angle;g.aura.visible=collecting(p);g.aura.scale.setScalar(1+.065*sin(night.time*5));
+    if(p.carrier){g.wagon.rotation.y=p.angle;g.aura.visible=false;g.aura.scale.setScalar(1+.065*sin(night.time*5));
       if(g.cargo.userData.load!==p.collected){g.cargo.clear();g.cargo.userData.load=p.collected;if(p.collected){const cargo=template(p.collected,propBuilders[p.collected]);cargo.scale.setScalar(.57);g.cargo.add(cargo);}}}
     g.body.rotation.x=p.slip?-.63:0;
     g.body.position.y=p.dance?.17*abs(sin(night.time*8)):.054*abs(sin(p.walk));
