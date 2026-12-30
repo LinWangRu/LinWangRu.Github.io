@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>影子比我快一步</title>
+  <link rel="icon" href="data:,">
+  <style>
+    @font-face {font-family:Art;src:url('游戏/title.ttf') format('truetype');font-display:swap}
+    * {margin:0;box-sizing:border-box}
+    html,body {width:100%;height:100%;background:#070810;overflow:hidden;touch-action:none;user-select:none}
+    body {display:grid;place-items:center}
+    canvas {width:min(100vw,177.77778vh);height:auto;aspect-ratio:16/9;outline:none;-webkit-tap-highlight-color:transparent}
+    @media (orientation: portrait) {canvas {width:min(100vh,177.77778vw);transform:rotate(90deg);position:absolute;left:50%;top:50%;translate:-50% -50%}}
+  </style>
+</head>
+<body>
+  <canvas width="1920" height="1080" tabindex="0" aria-label="影子比我快一步，回车开始，Esc 暂停，R 重试"></canvas>
+  <script src="游戏/asset_lab.js"></script>
+  <script src="游戏/audio.js"></script>
+  <script src="游戏/engine.js"></script>
+  <script src="游戏/ui.js"></script>
+  <script src="游戏/score.js"></script>
+  <script src="游戏/scene.js"></script>
+  <script src="游戏/actors.js"></script>
+  <script src="游戏/game.js"></script>
+  <script>boot()</script>
+</body>
+</html>
