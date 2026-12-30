@@ -51,7 +51,6 @@ function key(code){
   if(code==='KeyN')dayGate();
   if(code==='KeyL')lightLantern();
   if(code==='KeyF')faceTarget();
-  if(code==='KeyH'){tipOpen=!tipOpen;night.helped=true;}
   if(code==='KeyE'&&!planView){
     if(useNearest())return;
     const o=pick({x:720,y:405})||focusItem;
@@ -129,10 +128,14 @@ function dragPreview(o){
   return a?.o===o&&a.moving&&night.day===2?a.point:null;
 }
 function objHeight(o){
-  return {spool:1.53,peel:.58,cart:2.1,cat:1.38,fish:.42,pumpkin:1.4,record:2.05,powder:1.37,barrier:1.04,cord:1.2,spring:.91,bell:5.52}[o.kind];
+  return {seal:.5,spool:1.53,peel:.58,cart:2.1,cat:1.38,fish:.42,pumpkin:1.4,record:2.05,powder:1.37,barrier:1.04,cord:1.2,spring:.91,bell:5.52}[o.kind];
 }
 function pick(pos){
   if(planView||panel||!inCase())return null;
+  for(const [o,pt] of labelLayout){
+    if(abs(pt.x-pos.x)>pt.w/2+2||abs(pt.y-pos.y)>15)continue;
+    if((o.kind&&withinReach(o))||(o.tag&&distance(o,cameraState.guide)<=3.5))return o;
+  }
   let best=Infinity,chosen=null;
   for(const [o,pt] of labelLayout){
     if(o.tag){
@@ -177,7 +180,7 @@ function down(e){
   if(!o&&e.pointerType==='mouse'&&!freeCursor)resumeLook();
   const stick=!o&&e.pointerType==='touch'&&cursor.x<360&&cursor.y>336;
   pointerAction={id:e.pointerId,start:cursor,o,moving:false,stick,vx:0,vy:0,point:null,angle:cameraState.angle,pitch:cameraState.pitch};
-  tipOpen=false;
+  
 }
 function drag(e){
   const a=pointerAction;
@@ -221,11 +224,11 @@ function up(e,type){
 function zoom(delta){
   if(!planView&&!panel&&inCase())cameraState.pitch=limit(cameraState.pitch-delta*.00085,-1.27,1.21);
 }
-function circle3(o,r,color,fill,thickness=1.8){
+function circle3(o,r,color,fill,thickness=1.8,depth=r){
   c.beginPath();
   for(let j=0;j<=40;j++){
     const a=TAU*j/40;
-    const p=project({x:o.x+cos(a)*r,z:o.z+sin(a)*r},.045);
+    const p=project({x:o.x+cos(a)*r,z:o.z+sin(a)*depth},.045);
     if(!p.visible)return;
     if(j===0)c.moveTo(p.x,p.y);else c.lineTo(p.x,p.y);
   }
@@ -257,11 +260,13 @@ function labelPositions(){
     }
   }
   for(const s of suiteOptions())place(s,s,1.45,(distance(s,g)<=3.5?'E · ':'')+s.label);
-  for(const p of night.people)if(!p.dead&&!p.civilian)place(p,p,2.55,(p.target?'◆ ':'')+p.name+(p.carrier?' · '+(collecting(p)?'收件中':p.load):p.music?' ♪':''));
   for(const o of night.items){
     if(o.spent||o.kind==='pumpkin'||(o.kind==='spool'&&o.on))continue;
     const anchor=dragPreview(o)||o;
     place(o,anchor,objHeight(o),o.timer?`${o.timer.toFixed(1)}s`:goods[o.kind].label);
+  }
+  for(const p of night.people){
+    if(!p.dead&&!p.civilian)place(p,p,2.55,(p.target?'◆ ':'')+p.name+(p.carrier?' · '+(collecting(p)?'收件中':p.load):p.music?' ♪':''));
   }
 }
 function worldUi(){
@@ -281,17 +286,8 @@ function worldUi(){
       if(at!==o&&!canPlace(o,at))color=redInk;
       if(!withinReach(o))color=dim;
       if(movable(o))circle3(at,.78,color,chosen?color+'2f':null,chosen?3:1.5);
-      if(o.kind==='bell')circle3(o,bellRadius,brass,'#ffc86433');
+      if(o.kind==='bell')circle3(o,bellWidth(),brass,'#ffc86433',1.8,bellDepth);
       if(o.kind==='powder'&&(chosen||o.timer||at!==o))circle3(at,blastRadius,o.timer?redInk:brass,'#eb724537');
-      if(o.kind==='fish'&&at!==o){
-        const cat=item('cat',o.home),cart=item('cart',o.home);
-        line3(cat,at,brass);
-        const d=distance(at,cat)||1,dx=(at.x-cat.x)/d,dz=(at.z-cat.z)/d;
-        const near=(cart.x-cat.x)*dx+(cart.z-cat.z)*dz;
-        if(!cart.spent&&near>0&&near<d+.6&&hypot(cat.x+near*dx-cart.x,cat.z+near*dz-cart.z)<.96){
-          line3(cart,{x:cart.x+dx*14,z:cart.z+dz*14},'#ff9f69');
-        }
-      }
       if(o.kind==='spring')line3(at,{x:at.x,z:at.z+1.83*o.flip},mint);
       if(o.kind==='spool')line3(at,{x:at.x+2,z:at.z},'#8fe2ff');
       if(o.kind==='cord')line3(o,item('bell',o.home),brass);
@@ -352,7 +348,6 @@ function timeRail(){
   smallButton(320,743,159,first&&!historyStack.length?'回看 10 分':'撤回  Z',rewind,first||historyStack.length>0);
   smallButton(491,743,128,'朝向目标 F',faceTarget);
   smallButton(631,743,106,'重开 R',restartDay);
-  smallButton(749,743,118,'提示 H',()=>key('KeyH'),true,tipOpen);
   if(first)smallButton(879,743,181,'进入第二天 N',dayGate,true,notes.checked.length>0&&notes.sites.some(entry=>entry.target));
   else smallButton(879,743,181,night.light?'提灯已用':'点灯  L',lightLantern,!night.light);
   text(touchDevice?'左侧滑动走路 · 拖空地转向':'鼠标转头 · Shift 跑 · V 切换光标',1242,768,16,dim,'center',family,400,340);
@@ -392,12 +387,9 @@ function fieldHud(){
     box(231,527-i*36,27+message.length*17,32,'#0e1b2eeb',null,6);
     text(message,244,543-i*36,17,color,'left');
   }
-  const card=level===0?'按 E 进门、乘梯或查看灵界道具。拖动时间轴观察；第一天可直接完成名单。':first?'左键查验物件，右键关闭。留意推车的收件时段，按 B 查看目击记录。':'首次干预前可点时间轴等待。留意附近行人，Z 可撤回上次干预。';
-  const condition=selected?(first?'查验':available(selected)?'可干预':'时段外'):'';
-  const roomKey=roomAt(me)?.key;
-  const relay=level===0&&relays[roomKey];
-  const title=relay?`${rooms[roomKey].title}　·　已干预 ${night.relays[roomKey].length} / 3　·　${relay.map(s=>s.name).join(' → ')}`:selected?`${goods[selected.kind].label}  ·  ${condition}    ${windowText(selected)}`:briefings[level];
-  const body=tipOpen?l.hint:selected?goods[selected.kind].hint:card;
+  const card=first?'左键查验　·　右键关闭　·　B 手账':'左键操作　·　右键关闭　·　Z 撤回';
+  const title=selected?goods[selected.kind].label:locationName(me);
+  const body=selected?goods[selected.kind].description:card;
   plate(211,577,871,83,'#0c1a2de9',selected?goods[selected.kind].color:'#af9266');
   text(title,234,602,20,brass,'left',family,600,836);
   text(body,234,635,18,ivory,'left',family,500,842);
@@ -437,3 +429,8 @@ const game={init:initCase,update,key,draw,title:cover,down,up,drag,zoom,
   cancel(){pointerAction=null;},
   pointer(){if(!inCase()||panel)return 'default';if(pointerAction)return 'grabbing';return pick(cursor)||planView?'pointer':'crosshair';}
 };
+
+
+
+
+

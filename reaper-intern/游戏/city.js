@@ -238,6 +238,7 @@ function createItems(){
     let items=early?levels[level].items:[['cat',-8,0],['fish',-6,3.8],['cart',-4,0],['barrier',7,4.7]];
     if(!early&&d.i%3===1)items=[['spool',-8,0],['cart',-4,0],['record',4,-4.4],['barrier',7,4.7]];
     if(!early&&d.i%3===2)items=[['spool',-8,2],['spring',1,2],['cord',1,-3],['bell',4.5,0],['barrier',8,4]];
+    if(items.some(([k])=>k==='cart')&&!items.some(([k])=>k==='powder')){const cart=items.find(([k])=>k==='cart');items=[...items,['seal',3,cart[2]]];}
     for(const [kind,x,z] of items){
       const o={kind,...atDistrict(d,x,z),home:d.i,visits:visit<0?[1+d.i%5]:route.flatMap((v,j)=>v===d?[j]:[]),angle:0,spent:false,on:false,timer:0,flip:1,id:result.length};
       result.push(o);

@@ -1,6 +1,8 @@
 'use strict';
-const blastRadius=2.58, bellRadius=1.83, lampRadius=2.25, lampDuration=3.2;
-let night, historyStack, focusItem, tipOpen, planView, pointerAction, mapPinned;
+function bellWidth(){return level===3?2.95:1.83;}
+const bellDepth=1.83;
+const blastRadius=2.58, lampRadius=2.25, lampDuration=3.2;
+let night, historyStack, focusItem, planView, pointerAction, mapPinned;
 let cameraState, notes, panel, speed, selectedTime, transit, notePage;
 function item(kind,home=homeIds[level]){return night.items.find(o=>o.kind===kind&&o.home===home);}
 function initCase(){
@@ -10,7 +12,7 @@ function initCase(){
 }
 function prepareDay(day){
   const d=districts[homeIds[level]];
-  night={day,relays:{studio:[],theatre:[]},lastRelay:0,time:0,playing:day===1,acc:0,actions:0,helped:false,shake:0,items:createItems(),people:[],messages:[],effects:[],end:0,death:null,light:null};
+  night={day,relays:{studio:[],theatre:[]},lastRelay:0,time:0,playing:day===1,acc:0,actions:0,shake:0,items:createItems(),people:[],messages:[],effects:[],end:0,death:null,light:null};
   levels[level].people.forEach((person,i)=>{
     const p={...person,target:i<levels[level].targets,walk:0,angle:0,dead:false,delay:0};
     p.journey=residentJourney(p,i);p.x=p.journey[0].x;p.z=p.journey[0].z;
@@ -18,7 +20,7 @@ function prepareDay(day){
   });
   night.people.push(attendant(),...publicLife());if(level===0)night.people.push(...floorStaff());
   cameraState={angle:0,pitch:-.105,guide:{...(level===0?roomPoint('flat',0,3.1):atDistrict(d,-1.25,9)),step:0}};
-  historyStack=[];focusItem=null;tipOpen=false;pointerAction=null;planView=false;mapPinned=false;
+  historyStack=[];focusItem=null;pointerAction=null;planView=false;mapPinned=false;
   placeItem=null;panel=null;notePage=0;speed=normalClock;transit=null;selectedTime=0;outcome=null;
   buildMarket();syncObservation(0);
   logEvent(day===1?(level===0?'06:00 · 卢米起床。门前按 E，空格查看管区。':'第一天 · 点击物件查时机，跟随红名观察行程'):'第二天 · 时间已停，按 X 开走，可提前移动到现场',day===1?mint:brass);
@@ -63,7 +65,7 @@ function observe(){
   }
 }
 function inspect(o){
-  focusItem=o;tipOpen=false;
+  focusItem=o;
   if(night.day===1&&!notes.checked.includes(o.id)){
     notes.checked.push(o.id);snd('tap');
     logEvent(`${goods[o.kind].label}  ${windowText(o)}  ·  已记入手账`,brass);
@@ -81,10 +83,9 @@ function checkpoint(){
 function rewind(){
   if(night.day===1&&!historyStack.length){seek(night.time-10);return;}
   if(!historyStack.length)return;
-  const helped=night.helped;
   const snap=historyStack.pop();night=snap.state;cameraState=snap.view;
-  night.puzzle=null;night.playing=false;night.helped=helped;night.acc=0;outcome=null;speed=normalClock;
-  motes.length=0;shakes=flare=0;focusItem=null;placeItem=null;tipOpen=false;pointerAction=null;panel=null;transit=null;
+  night.puzzle=null;night.playing=false;night.acc=0;outcome=null;speed=normalClock;
+  motes.length=0;shakes=flare=0;focusItem=null;placeItem=null;pointerAction=null;panel=null;transit=null;
   if(screenMode==='result')switchTo('play');
   buildMarket();snd('rewind');logEvent('已撤回 · 时间暂停，按 X 继续',mint);
 }
@@ -168,15 +169,15 @@ function kill(p,source){
 }
 function ignite(o,source){
   if(o.spent||o.timer)return;
-  o.chain=[...source.chain,'焰火'];
+  o.chain=[...source.chain,'冥火显影'];
   o.timer=1.05;snd('fizz');effect(o,'move','#ffad75');logEvent('引线点燃',brass);
 }
 function dropBell(o,source){
   if(o.spent)return;
   o.spent=true;
   const bell=item('bell',o.home);
-  bell.chain=[...source.chain,'绞盘','铜钟'];
-  bell.timer=.76;snd('wood');logEvent('绞盘松开，铜钟下坠',brass);
+  bell.chain=[...source.chain,'绞盘','钟鸣渡魂'];
+  bell.timer=.76;snd('wood');logEvent('绞盘松开，钟舌摆动',brass);
 }
 function sheltered(origin,p){
   const dx=p.x-origin.x,dz=p.z-origin.z;
@@ -196,7 +197,7 @@ function releaseCart(cart,dx,dz,source){
   effect(cart,'wood',brass);snd('wood');snd('roll');logEvent('瓜车翻倒，南瓜滚出',brass);
 }
 function explode(o){
-  o.spent=true;night.shake=.31;snd('boom');effect(o,'blast','#ffb154');logEvent('焰火炸开',brass);
+  o.spent=true;night.shake=.31;snd('boom');effect(o,'blast','#ffb154');logEvent('冥火映出灵魂',brass);
   for(const p of night.people)if(distance(o,p)<=blastRadius&&!sheltered(o,p))kill(p,o);
   for(const b of night.items){
     if(b===o||b.spent||distance(o,b)>blastRadius||sheltered(o,b))continue;
@@ -218,6 +219,11 @@ function advanceBall(ball,dt){
       ball.chain.push('弹板');
       [ball.dx,ball.dz]=[ball.dz*o.flip,ball.dx*o.flip];ball.angle=Math.atan2(ball.dx,ball.dz);
       effect(o,'wood',mint);snd('turn');logEvent('弹板改变滚动方向',mint);
+    }else if(o.kind==='seal'){
+      o.spent=true;ball.stopped=true;ball.x=o.x;ball.z=o.z;
+      const ring={x:o.x+4,z:o.z};effect(ring,'seal',mint);snd('chime');
+      for(const p of night.people)if(!p.dead&&distance(p,ring)<2.45)kill(p,{chain:[...ball.chain,'秤盘下沉','月蚀印收魂']});
+      return;
     }else if(['cord','powder','cart','barrier'].includes(o.kind)){
       ball.spent=true;effect(o,'wood',brass);
       if(o.kind==='cord')dropBell(o,ball);
@@ -228,9 +234,8 @@ function advanceBall(ball,dt){
     }
   }
   if(toy)return;
-  for(const p of night.people)if(distance(ball,p)<.91&&!p.dead){
-    kill(p,ball);night.shake=.18;snd('wood');
-  }
+  if(night.people.some(p=>!p.dead&&distance(ball,p)<.91)){ball.stopped=true;snd('wood');logEvent('行人拦住了滚瓜',mint);}
+
 }
 function slide(p,dt){
   if(!p.slip&&!night.hasPeel)return false;
@@ -258,14 +263,14 @@ function slide(p,dt){
 function resolve(){
   const l=levels[level];
   if(night.death){
-    const p=night.death;finish(0,'名单之外',`${p.role}${p.name}被${p.cause}误伤`,'按 Z 回到上次干预之前，换个时机或路线。');return;
+    const p=night.death;finish(0,'名单之外',`${p.role}${p.name}被${p.cause}误伤`,'Z 撤回');return;
   }
   if(!night.people.every(p=>!p.target||p.dead)){
     finish(0,'暮钟已响','名单上仍有人存活','重开第二天或重新观察。');return;
   }
   const par=night.ritualPar??l.par;
-  const score=1+Number(night.actions<=par)+Number(!night.helped);
-  finish(score,'名单已清',`目标死亡 ${l.targets} 人   ·   路人零伤亡   ·   干预 ${night.actions} 次`,score===3?'':`在 ${par} 次干预内完成且不查提示，可获三星。`);
+  const score=2+Number(night.actions<=par);
+  finish(score,'名单已清',`目标死亡 ${l.targets} 人   ·   路人零伤亡   ·   干预 ${night.actions} 次`,'');
 }
 function simulate(dt){
   night.time+=dt;night.shake=max(0,night.shake-dt);
@@ -296,18 +301,21 @@ function simulate(dt){
   solveBodies(dt);
   for(const o of night.items){
     if(o.spent)continue;
-    if(o.kind==='pumpkin'||(o.kind==='spool'&&o.on))advanceBall(o,dt);
+    if(!o.stopped&&(o.kind==='pumpkin'||(o.kind==='spool'&&o.on)))advanceBall(o,dt);
     if(!o.timer)continue;
     o.timer=max(0,o.timer-dt);
     if(o.timer===0){
       if(o.kind==='powder')explode(o);
       if(o.kind==='bell'){
-        o.spent=true;night.shake=.28;effect(o,'wood',brass);snd('chime');logEvent('铜钟砸落',brass);
-        for(const p of night.people)if(distance(p,o)<=bellRadius)kill(p,o);
+        o.spent=true;night.shake=.28;effect(o,'wood',brass);snd('chime');logEvent('钟鸣响起',brass);
+        for(const p of night.people)if(hypot((p.x-o.x)/bellWidth(),(p.z-o.z)/bellDepth)<=1)kill(p,o);
       }
     }
   }
-  const ongoing=night.people.some(p=>p.slip&&!p.dead)||night.items.some(o=>o.timer>0||(!o.spent&&(o.kind==='pumpkin'||(o.kind==='spool'&&o.on))));
+  const ongoing=night.people.some(p=>p.slip&&!p.dead)||night.items.some(o=>o.timer>0||(!o.spent&&!o.stopped&&(o.kind==='pumpkin'||(o.kind==='spool'&&o.on))));
   const clear=night.people.every(p=>!p.target||p.dead);
   if(night.death||((clear||night.time>=dayLength)&&!ongoing&&!night.items.some(o=>o.kind==='cat'&&o.on)))night.end=1.25;
 }
+
+
+

@@ -29,7 +29,7 @@ function dismiss(){
   if(panel){panel=null;focusItem=null;}
   else if(placeItem){placeItem=null;focusItem=null;}
   else if(mapPinned){mapPinned=false;planView=false;}
-  else{focusItem=null;tipOpen=false;}
+  else{focusItem=null;}
   pointerAction=null;resumeLook();
 }
 function inspectionSheet(){
@@ -37,7 +37,7 @@ function inspectionSheet(){
   const info=goods[o.kind],ready=night.day===2&&available(o)&&movable(o);
   box(0,0,W,H,'#0710229c');plate(385,163,670,437,'#152436',info.color,17);
   text(propSite(o).name+'   /   物件查验',435,214,18,dim,'left');text(info.label,435,277,45,info.color,'left',art);
-  segment(435,314,1004,314,'#ccaa7477');text(info.hint,435,354,20,ivory,'left',family,500,563);
+  segment(435,314,1004,314,'#ccaa7477');text(info.description,435,354,20,ivory,'left',family,500,563);
   text('可干预时段',435,412,17,brass,'left');text(windowText(o),435,447,20,ivory,'left',family,500,557);
   if(ready){
     smallButton(435,495,163,'选择落点',()=>{placeItem=o;panel=null;releaseLook();});

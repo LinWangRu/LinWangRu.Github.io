@@ -9,6 +9,7 @@ const art='Art, STKaiti, serif';
 const roman='Georgia, "Times New Roman", serif';
 const snd = AudioDesk.cue;
 let screenMode='title', age=0, clock=0, level=0, outcome=null;
+let lastPress=null;
 let buttons=[], cursor={x:-1,y:-1}, shakes=0, flare=0;
 const pressed=new Set(), touches=new Map(), motes=[];
 const saveKey=document.title+'.bell-city.v3';
@@ -110,7 +111,7 @@ function boot(){
   canvas.addEventListener('pointermove',e=>{touchDevice=e.pointerType==='touch';const pt=coords(e);mouseView(e,pt);cursor=looking()?{x:720,y:405}:pt;game.drag(e);});
   canvas.addEventListener('pointerleave',()=>{cursor={x:-1,y:-1};});
   canvas.addEventListener('pointerdown',e=>{
-    e.preventDefault();touchDevice=e.pointerType==='touch';
+    lastPress={...coords(e),when:performance.now()};e.preventDefault();touchDevice=e.pointerType==='touch';
     if(e.button===2){if(screenMode==='play')dismiss();return;}
     if(e.button!==0)return;
     if(!looking())canvas.setPointerCapture(e.pointerId);cursor=looking()?{x:720,y:405}:coords(e);
@@ -163,8 +164,13 @@ function boot(){
     }
     if(!['title','play'].includes(screenMode)){buttons=[];overlay();}
     if(screenMode!=='pause')tools();
-    canvas.style.cursor=at(cursor)?'pointer':game.pointer();
+    if(freeCursor&&screenMode==='play'&&!touchDevice&&cursor.x>=0){
+      local(cursor.x,cursor.y,()=>path('M0 0L0 17L4.2 12.5L8.4 18.8L11 17L7 10.6L14.1 10Z','#e6fff6','#28453e',1.2));
+      const elapsed=lastPress?(performance.now()-lastPress.when)/420:1;if(elapsed<1)fade(1-elapsed,()=>ring(lastPress.x,lastPress.y,7+elapsed*14,mint,1.5));
+    }
+    canvas.style.cursor=freeCursor&&screenMode==='play'?'none':at(cursor)?'pointer':game.pointer();
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
 }
+

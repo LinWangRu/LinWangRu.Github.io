@@ -2,14 +2,14 @@
 // Each station changes another object's state in the room. Only committed changes count.
 const relays={
   studio:[
-    {x:-4.7,z:1.7,name:'折纸台',verb:'放飞送版纸鹤',event:'纸鹤送空版',clue:'桌上是一张空白灵版。折好的纸鹤认得对面滚筒上的邮戳。'},
-    {x:3.9,z:1.7,name:'月纹滚筒',verb:'滚印月纹',event:'滚筒印出月纹底片',clue:'滚筒只吃空白灵版。纸鹤停稳后压印，底片就会滑向复写机。'},
-    {x:0,z:-2.6,name:'幽灵复写机',verb:'合上复写框',event:'复写框收影',clue:'月纹底片能留下框中所有人的倒影。合框前先看校对员旁边有没有学徒。'}
+    {x:-4.7,z:1.7,name:'折纸台',verb:'放飞送版纸鹤',event:'纸鹤送空版',clue:'纸沿盖着一枚星历印务的邮戳。'},
+    {x:3.9,z:1.7,name:'月纹滚筒',verb:'滚印月纹',event:'滚筒印出月纹底片',clue:'铜滚筒边缘沾着银墨。'},
+    {x:0,z:-2.6,name:'幽灵复写机',verb:'合上复写框',event:'复写框收影',clue:'框下的玻璃映着校样台。'}
   ],
   theatre:[
-    {x:-5.5,z:-1.7,name:'返场铃',verb:'敲演员返场铃',event:'返场铃响',clue:'节目单上，杰米负责应答返场铃。他在观众席时听见铃声，会去侧台对词。'},
-    {x:5.2,z:-2.65,name:'侧台回声镜',verb:'将回声转向主幕',event:'侧台镜接住应词',clue:'镜子只能接住站在侧台的人的声音。等杰米到场应词，再转镜把尾音送向主幕。'},
-    {x:0,z:-2.6,name:'镜幕提词器',verb:'落下独角影幕',event:'影幕凭回声收影',clue:'主幕听见回声才会显影。观众席前排和舞者的过道都在幕影里。'}
+    {x:-5.5,z:-1.7,name:'返场铃',verb:'敲演员返场铃',event:'返场铃响',clue:'木柄上系着演员的红丝带。'},
+    {x:5.2,z:-2.65,name:'侧台回声镜',verb:'将回声转向主幕',event:'侧台镜接住应词',clue:'镜框在台词响起时会轻轻颤动。'},
+    {x:0,z:-2.6,name:'镜幕提词器',verb:'落下独角影幕',event:'影幕凭回声收影',clue:'墨色的幕布垂在提词窗里。'}
   ]
 };
 const relayStops=Object.entries(relays).flatMap(([room,stations])=>stations.map((s,step)=>({...roomPoint(room,s.x,s.z),room,step,label:s.name,tag:'rite'})));
@@ -25,14 +25,14 @@ function jamieCue(p,t){
 function relayBlock(room,step){
   const trail=night.relays[room],s=relays[room];
   if(step<trail.length)return '这次干预已经生效。';
-  if(step>trail.length)return '尚缺上游环节 · '+s[trail.length].name;
+  if(step>trail.length)return '装置尚未响应。';
   if(room==='studio'){
     if(step===1&&night.time<trail[0].at+3)return '纸鹤还在途中。';
     if(step===2&&night.time<trail[1].at+2)return '底片正在滑入复写框。';
   }else{
     const friend=night.people.find(p=>p.name==='杰米');
-    if(night.time<845||night.time>=985||!friend||roomAt(friend)?.key!=='theatre')return '请在两人入座至谢幕前操作。';
-    if(step===1&&(night.time<trail[0].at+3||distance(friend,roomPoint(room,4.45,-1.62))>1.15))return '等杰米到侧台应词。';
+    if(night.time<845||night.time>=985||!friend||roomAt(friend)?.key!=='theatre')return '后台没有回应。';
+    if(step===1&&(night.time<trail[0].at+3||distance(friend,roomPoint(room,4.45,-1.62))>1.15))return '镜面没有回声。';
     if(step===2&&night.time<trail[1].at+2)return '尾音还没有传到主幕。';
   }
   return '';
@@ -42,13 +42,10 @@ function relaySheet(q){
   box(0,0,W,H,'#070e20cb');plate(318,134,804,495,'#192537',brass,18);
   text(rooms[room].title,365,184,21,mint,'left');text(station.name,365,247,42,ivory,'left',art);
   text(station.clue,365,306,21,ivory,'left',family,500,700);
-  for(let i=0;i<stations.length;i++){
-    const x=390+i*229,done=trail[i];text(stations[i].name,x,378,23,done?mint:i===step?brass:dim,'left');
-    text(done?timeLabel(done.at)+'  已干预':i===step?'当前位置':'待干预',x,413,17,done?mint:dim,'left');
-  }
+  text(trail[step]?'已操作　'+timeLabel(trail[step].at):'当前状态　'+(blocked?'静止':'可操作'),365,392,23,brass,'left');
   smallButton(620,461,252,station.verb,()=>commitRelay(q),!blocked);
   smallButton(895,461,159,'关闭 · 右键',dismiss);
-  text(q.msg||blocked||(step===2?'确认阵纹内的人，再收影。':'离开面板后，时钟继续，现场会作出反应。'),720,563,19,mint);
+  text(q.msg||blocked||'',720,563,19,mint);
 }
 function commitRelay(q){
   const {room,step}=q;if(relayBlock(room,step))return;
@@ -66,7 +63,7 @@ function commitRelay(q){
     const chain=trail.map(e=>e.event);
     if(room==='theatre')chain.splice(1,0,'杰米离席应词');
     night.ritualPar=3;for(const p of caught)kill(p,{chain});night.end=1.25;
-  }else logEvent(station.event+' · 去'+relays[room][step+1].name,mint);
+  }else logEvent(station.event,mint);
   resumeLook();
 }
 function buildRelayProps(r){

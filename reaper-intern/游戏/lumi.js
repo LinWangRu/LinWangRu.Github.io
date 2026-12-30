@@ -25,10 +25,10 @@ doorLink('cafe',-5.6,3.9,'上楼 · 卢米的家','flat',roomPoint('flat',0,4.5)
 for(const floor of ['lobby','studio'])doorLink(floor,5.6,-3.8,'呼叫电梯','lift',roomPoint('lift',0,1.05),'board');
 doorLink('lift',-.85,-1.1,'一层 · 大堂','lobby',roomPoint('lobby',4.7,-3.1),'ride');doorLink('lift',.85,-1.1,'三层 · 制版室','studio',roomPoint('studio',4.7,-3.1),'ride');
 const rites={
- flat:{title:'倒走的星钟',kind:'dial',clue:'星钟缺少一枚弯月。将星盘拨到弯月，再敲响梦钟。',chain:['逆转星盘','梦钟','收魂']},
- cafe:{title:'月相瓷盏',kind:'dial',clue:'杯碟刻着弯月。将杯中的倒影转成同一月相，让茶雾唤来冥蝶。',chain:['杯中弯月','冥蝶','收魂']},
+ flat:{title:'倒走的星钟',kind:'dial',clue:'钟面上有四道月相刻痕，指针逆向旋转。',chain:['逆转星盘','梦钟','收魂']},
+ cafe:{title:'月相瓷盏',kind:'dial',clue:'杯碟边缘有弯月纹，水面映着窗外的天光。',chain:['杯中弯月','冥蝶','收魂']},
  studio:{title:'幽灵复写机',kind:'type'},
- diner:{title:'月影八音盒',kind:'dial',clue:'谱盖上是弯月。对齐月相，再让无声的乐盒演奏。',chain:['月相乐盒','影子圆舞曲','收魂']},
+ diner:{title:'月影八音盒',kind:'dial',clue:'盒盖嵌着弯月，黄铜音梳上落了一层灰。',chain:['月相乐盒','影子圆舞曲','收魂']},
  theatre:{title:'镜幕提词器',kind:'stage'}
 };
 function chapterSpots(){return Object.entries(rites).filter(([,r])=>r.kind==='dial').map(([room,r])=>({...roomPoint(room,0,-2.6),label:r.title,tag:'rite',room}));}
@@ -67,9 +67,9 @@ function ritualSheet(){
   smallButton(704,461,170,'启动灵界回路',()=>{
     if(!valid){q.msg='符号没有对齐。';snd('turn');return;}
     const anchor=ritualSpots.find(s=>s.room===q.room);const caught=night.people.filter(p=>!p.dead&&distance(p,anchor)<2.55);
-    if(!caught.length){q.msg='阵纹内没有影子。观察人物的位置，再选时刻。';return;}
+    if(!caught.length){q.msg='阵纹没有收下人影。';return;}
     checkpoint();night.ritualPar=1;night.actions++;for(const p of caught)kill(p,{chain:r.chain});panel=null;night.puzzle=null;night.end=1.25;night.playing=true;snd('lantern');resumeLook();
-  });smallButton(895,461,159,'关闭 · 右键',dismiss);text(q.msg||'阵纹只会收走圈内的影子。',720,563,19,mint);
+  });smallButton(895,461,159,'关闭 · 右键',dismiss);text(q.msg||'',720,563,19,mint);
 }
 function floorStaff(){return [['cafe','柯拉','糕点师'],['studio','小墨','学徒'],['diner','白露','侍者'],['theatre','罗茜','舞者']].map(([room,name,role],i)=>{
  const journey=[];for(let t=0;t<=dayLength+60;t+=60){for(const [n,x,z,activity] of [[0,2.7,-.3,'整理当班物件'],[14,2.7,-.3,'查验回收台'],[18,.65,-.7,'经过阵纹'],[23,.65,-.7,'离开回收台'],[29,2.7,-.3,'回到岗位']])journey.push({t:t+n,...roomPoint(room,x,z),room,activity});}

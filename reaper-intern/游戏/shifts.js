@@ -27,11 +27,3 @@ function interception(ball){
   effect(courier,'parcel',mint);snd('parcel');logEvent(`${courier.name}把${object}收进${courier.load}，连锁中断`,mint);
   return true;
 }
-const briefings=[
-  '卢米今天上早班。四栋建筑可进入，靠近门、楼梯、电梯或灵界道具按 E。',
-  '剧院开早场。妮娜听见舞曲会离开原位，道具师正在巡场。',
-  '货栈交班。侍者来回送餐，两名客人分别等在过道两侧。',
-  '钟楼开门。裁缝赶着送布，修理员会来广场回收发条。',
-  '音乐厅排练。两名乐手会响应音乐，画家和巡夜人各走各的路。',
-  '商埠末班车待发。三个名字同时到场，舞者、报童与检票员也在赶车。'
-];

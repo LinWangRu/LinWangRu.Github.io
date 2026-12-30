@@ -123,6 +123,11 @@ function giantFruit(g){
   orb(g,.15,.677,.06,.24,.052,.13,'#67933a').rotation.y=-.4;
 }
 const propBuilders={
+  seal(g){
+    tube(g,0,.13,0,.58,.76,.26,bronze,24);tube(g,0,.30,0,.68,.46,.09,'#b6b095',24);
+    hoop(g,0,.36,0,.52,.03,'!#8cd9bc');rod(g,[.65,.034,0],[1.55,.034,0],.025,bronze);
+    hoop(g,4,.033,0,2.45,.033,'!#9ad5bf');
+  },
   peel(g){
     for(let j=0;j<4;j++){
       const tip=group(g);tip.rotation.y=j*PI/2+.29;
@@ -295,7 +300,7 @@ function drawMarket(){
   night.items.forEach((o,i)=>{
     if(distance(cam,o)>50)return;
     const g=objects[i]??=makeActor(o,i),b=g.body;
-    g.visible=!o.spent||['cart','bell','cord'].includes(o.kind);
+    g.visible=!o.spent||['cart','bell','cord','seal'].includes(o.kind);
 
     const pt=dragPreview(o)||o;
     g.position.set(pt.x,0,pt.z);b.position.y=0;b.rotation.set(0,0,0);g.rotation.y=0;
@@ -314,11 +319,12 @@ function drawMarket(){
     if(o.kind==='spool')g.rotation.y=o.on?o.angle:PI/2;
     if(o.kind==='spring')b.rotation.y=-o.flip*PI/4;
     if(o.kind==='cord'&&o.spent)b.rotation.z=.71;
-    if(o.kind==='bell')b.position.y=o.spent?.04:o.timer?3.8*(1-(1-o.timer/.76)**2):3.8;
+    if(o.kind==='bell'){b.position.y=3.8;b.rotation.z=o.timer?.24*sin(PI*2*o.timer/.76):0;}
     if(o.kind==='record'&&o.on)b.rotation.y=.21*sin(night.time*5);
     if(o.kind==='powder'&&o.timer)b.rotation.z=.099*sin(night.time*31);
     if(pt!==o)b.position.y+=.32;
   });
+  stage3.classList.toggle('observation',night.day===1);
   renderer.render(world,camera);
 }
 function project(p,height=0){
