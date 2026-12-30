@@ -277,7 +277,7 @@ function drawMarket(){
   camera.position.set(cam.x,1.68+.024*sin(cam.step*4.6),cam.z);
   camera.rotation.set(cameraState.pitch,-cameraState.angle,0,'YXZ');
   updateDistricts();
-  const here=roomAt(cam);for(const room of Object.values(rooms))if(room.g)room.g.visible=room===here;
+  const here=roomAt(cam);drawRelayProps(here);for(const room of Object.values(rooms))if(room.g)room.g.visible=room===here;
   night.people.forEach((p,i)=>{
     if(p.dead||distance(cam,p)>53||roomAt(p)!==here){if(citizens[i])citizens[i].visible=false;return;}
     const g=citizens[i]??=makeActor(p,i);

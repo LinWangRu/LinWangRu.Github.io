@@ -135,7 +135,13 @@ function pick(pos){
   if(planView||panel||!inCase())return null;
   let best=Infinity,chosen=null;
   for(const [o,pt] of labelLayout){
-    if(o.tag){if(distance(o,cameraState.guide)<=3.5&&abs(pt.x-pos.x)<pt.w/2+5&&abs(pt.y-pos.y)<22)return o;continue;}
+    if(o.tag){
+      if(distance(o,cameraState.guide)>3.5)continue;
+      if(abs(pt.x-pos.x)<pt.w/2+5&&abs(pt.y-pos.y)<22)return o;
+      const mark=project(o,1.45),offset=hypot(mark.x-pos.x,mark.y-pos.y);
+      if(mark.visible&&offset<65&&offset<best){chosen=o;best=offset;}
+      continue;
+    }
     if(!o.kind||!withinReach(o))continue;
     const center=project(o,o.kind==='bell'?4.43:objHeight(o)*.51);
     const dist=hypot(pos.x-center.x,pos.y-center.y);
@@ -165,9 +171,9 @@ function down(e){
     if(roomAt(cameraState.guide))logEvent('从出口回街道后可以导航',brass);else if(inPatrol(p.x,p.z))navigateTo(districtAt(p));else logEvent('雾区属于其他辖区',brass);
     return;
   }
-  const o=e.button===0?pick(cursor):null;
+  const o=e.button===0?pick(looking()?{x:720,y:405}:cursor):null;
   if(o?.tag){useSuite(o);return;}
-  if(looking()){if(o)inspectCard(o);else if(!o)useNearest();return;}
+  if(looking()){if(o)inspectCard(o);return;}
   if(!o&&e.pointerType==='mouse'&&!freeCursor)resumeLook();
   const stick=!o&&e.pointerType==='touch'&&cursor.x<360&&cursor.y>336;
   pointerAction={id:e.pointerId,start:cursor,o,moving:false,stick,vx:0,vy:0,point:null,angle:cameraState.angle,pitch:cameraState.pitch};
@@ -340,10 +346,10 @@ function timeRail(){
     segment(224+a*948/dayLength,688,224+b*948/dayLength,688,brass,4);
   }
   diamond(x,697,8,ivory,coal,1.6);
-  text(first?`已查验 ${notes.checked.length} 件`:`干预 ${night.actions} / ${levels[level].par} 次`,1306,701,17,ivory);
+  text(level===0?`已干预 ${night.actions} 次`:first?`已查验 ${notes.checked.length} 件`:`干预 ${night.actions} / ${levels[level].par} 次`,1306,701,17,ivory);
   smallButton(25,743,156,night.playing?'停时  X':'开始  X',toggleTime,true,night.playing);
   smallButton(193,743,115,`${speed}×  T`,forwardClock);
-  smallButton(320,743,159,first?'回看 10 分':'撤回  Z',rewind,first||historyStack.length>0);
+  smallButton(320,743,159,first&&!historyStack.length?'回看 10 分':'撤回  Z',rewind,first||historyStack.length>0);
   smallButton(491,743,128,'朝向目标 F',faceTarget);
   smallButton(631,743,106,'重开 R',restartDay);
   smallButton(749,743,118,'提示 H',()=>key('KeyH'),true,tipOpen);
@@ -388,7 +394,9 @@ function fieldHud(){
   }
   const card=level===0?'按 E 进门、乘梯或查看灵界道具。拖动时间轴观察；第一天可直接完成名单。':first?'左键查验物件，右键关闭。留意推车的收件时段，按 B 查看目击记录。':'首次干预前可点时间轴等待。留意附近行人，Z 可撤回上次干预。';
   const condition=selected?(first?'查验':available(selected)?'可干预':'时段外'):'';
-  const title=selected?`${goods[selected.kind].label}  ·  ${condition}    ${windowText(selected)}`:briefings[level];
+  const roomKey=roomAt(me)?.key;
+  const relay=level===0&&relays[roomKey];
+  const title=relay?`${rooms[roomKey].title}　·　已干预 ${night.relays[roomKey].length} / 3　·　${relay.map(s=>s.name).join(' → ')}`:selected?`${goods[selected.kind].label}  ·  ${condition}    ${windowText(selected)}`:briefings[level];
   const body=tipOpen?l.hint:selected?goods[selected.kind].hint:card;
   plate(211,577,871,83,'#0c1a2de9',selected?goods[selected.kind].color:'#af9266');
   text(title,234,602,20,brass,'left',family,600,836);

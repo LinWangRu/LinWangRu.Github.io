@@ -55,8 +55,9 @@ function furnish(r){
     if(r.key==='theatre'){chair(2.65,-.72,'#a74956',PI);r.solids.at(-1).seat=true;}
     if(r.key==='cafe'||r.key==='diner'){table(1.03,-1.6,1.02,.84);tube(solid,1.04,1.0,-1.58,.30,.23,.045,linen);orb(solid,1.02,1.09,-1.57,.21,.09,.12,'#d5974d');cup(1.35,1.07,-1.81);}
   }
-  hoop(solid,0,.032,-2.6,2.55,.018,'!#aedbcf');plaque(rites[r.key].title,0,1.75,-3.17,1.88);
+  hoop(solid,0,.032,-2.6,relayRadius(r.key),.018,'!#aedbcf');plaque(rites[r.key].title,0,1.75,-3.17,1.88);
  }
+ if(relays[r.key])buildRelayProps(r);
  bake(solid);for(const [text,x,y,z,width] of signs)citySign(g,text,x,y,z,width,.53,z>5?PI:0,'#493e4c');g.visible=false;
 }
 function buildSuites(){if(!rooms.flat.g)for(const r of Object.values(rooms))furnish(r);}

@@ -163,7 +163,7 @@ function scheduled(p,t){
   return {x:mix(from.x,to.x,fraction),z:mix(from.z,to.z,fraction),activity:from.activity,heading:fraction<1&&from.room===to.room&&distance(from,to)>.001?Math.atan2(to.x-from.x,to.z-from.z):null};
 }
 function updateClockPerson(p,t){
-  const q=scheduled(p,t);
+  const q=(level===0&&p.name==='杰米'&&jamieCue(p,t))||scheduled(p,t);
   p.angle=q.heading??0;p.x=q.x;p.z=q.z;p.activity=q.activity;p.walk=q.heading===null?0:t*4.7;
 }
 function publicLife(){

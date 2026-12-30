@@ -10,7 +10,7 @@ function initCase(){
 }
 function prepareDay(day){
   const d=districts[homeIds[level]];
-  night={day,time:0,playing:day===1,acc:0,actions:0,helped:false,shake:0,items:createItems(),people:[],messages:[],effects:[],end:0,death:null,light:null};
+  night={day,relays:{studio:[],theatre:[]},lastRelay:0,time:0,playing:day===1,acc:0,actions:0,helped:false,shake:0,items:createItems(),people:[],messages:[],effects:[],end:0,death:null,light:null};
   levels[level].people.forEach((person,i)=>{
     const p={...person,target:i<levels[level].targets,walk:0,angle:0,dead:false,delay:0};
     p.journey=residentJourney(p,i);p.x=p.journey[0].x;p.z=p.journey[0].z;
@@ -44,6 +44,7 @@ function syncObservation(t,dt=0){
 function seek(t){
   if(night.day!==1)return;
   night.playing=false;night.acc=0;night.effects=[];
+  if(t<night.lastRelay){t=night.lastRelay;logEvent('已回到上次干预时刻。按 Z 撤回可继续往前观察。',brass);}
   syncObservation(t);observe();
 }
 function observe(){
@@ -262,8 +263,9 @@ function resolve(){
   if(!night.people.every(p=>!p.target||p.dead)){
     finish(0,'暮钟已响','名单上仍有人存活','重开第二天或重新观察。');return;
   }
-  const score=1+Number(night.actions<=l.par)+Number(!night.helped);
-  finish(score,'名单已清',`目标死亡 ${l.targets} 人   ·   路人零伤亡   ·   干预 ${night.actions} 次`,score===3?'':`在 ${l.par} 次干预内完成且不查提示，可获三星。`);
+  const par=night.ritualPar??l.par;
+  const score=1+Number(night.actions<=par)+Number(!night.helped);
+  finish(score,'名单已清',`目标死亡 ${l.targets} 人   ·   路人零伤亡   ·   干预 ${night.actions} 次`,score===3?'':`在 ${par} 次干预内完成且不查提示，可获三星。`);
 }
 function simulate(dt){
   night.time+=dt;night.shake=max(0,night.shake-dt);

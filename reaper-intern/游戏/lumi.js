@@ -27,11 +27,11 @@ doorLink('lift',-.85,-1.1,'一层 · 大堂','lobby',roomPoint('lobby',4.7,-3.1)
 const rites={
  flat:{title:'倒走的星钟',kind:'dial',clue:'星钟缺少一枚弯月。将星盘拨到弯月，再敲响梦钟。',chain:['逆转星盘','梦钟','收魂']},
  cafe:{title:'月相瓷盏',kind:'dial',clue:'杯碟刻着弯月。将杯中的倒影转成同一月相，让茶雾唤来冥蝶。',chain:['杯中弯月','冥蝶','收魂']},
- studio:{title:'幽灵复写机',kind:'type',clue:'铜版的空格从左至右是星、月。排妥两枚活字，再压印影子。',chain:['星月铅字','影印游魂','收魂']},
+ studio:{title:'幽灵复写机',kind:'type'},
  diner:{title:'月影八音盒',kind:'dial',clue:'谱盖上是弯月。对齐月相，再让无声的乐盒演奏。',chain:['月相乐盒','影子圆舞曲','收魂']},
- theatre:{title:'镜幕提词器',kind:'stage',clue:'海报写着「独角戏」。先收起合唱影幕，再点亮独角灯，让镜幕带走主角的影子。',chain:['独角灯','镜幕谢场','收魂']}
+ theatre:{title:'镜幕提词器',kind:'stage'}
 };
-function chapterSpots(){return Object.entries(rites).map(([room,r])=>({...roomPoint(room,0,-2.6),label:r.title,tag:'rite',room}));}
+function chapterSpots(){return Object.entries(rites).filter(([,r])=>r.kind==='dial').map(([room,r])=>({...roomPoint(room,0,-2.6),label:r.title,tag:'rite',room}));}
 const ritualSpots=chapterSpots();
 function timelineOf(name){
   const nodes=[];
@@ -50,26 +50,25 @@ function timelineOf(name){
 function residentJourney(p,i){return level===0&&['卢米','杰米'].includes(p.name)?timelineOf(p.name):trip(p,i);}
 function useSuite(point){
   if(!point||distance(point,cameraState.guide)>3.5||night.end||screenMode!=='play')return;
-  if(point.tag==='rite'){if(night.day===1&&!notes.checked.includes(point.room))notes.checked.push(point.room);night.puzzle={room:point.room,dial:0,letters:'',solo:false,lamp:false,msg:''};panel='rite';releaseLook();return;}
+  if(point.tag==='rite'){if(night.day===1&&!notes.checked.includes(point.room))notes.checked.push(point.room);night.puzzle={room:point.room,step:point.step,dial:0,msg:''};panel='rite';releaseLook();return;}
   if(point.tag==='ride'){
     cameraState.ride={to:point.to,position:point.position,elapsed:0};snd('chime');return;
   }
   enterSuite(point.to,point.position);
 }
 function enterSuite(key,pos){const previousRoom=roomAt(cameraState.guide);Object.assign(cameraState.guide,pos);cameraState.angle=!key&&previousRoom&&venues[previousRoom.building].front===1?PI:0;cameraState.pitch=-.10;focusItem=null;pointerAction=null;placeItem=null;transit=null;panel=null;logEvent(key?rooms[key].title:'回到街道',brass);}
-function suiteOptions(){if(level!==0)return [];const p=cameraState.guide;return [...suitePorts,...ritualSpots].filter(s=>distance(s,p)<16&&sight(s,p));}
+function suiteOptions(){if(level!==0)return [];const p=cameraState.guide;return [...suitePorts,...ritualSpots,...relayStops].filter(s=>distance(s,p)<16&&sight(s,p));}
 function useNearest(){const a=suiteOptions().filter(s=>distance(s,cameraState.guide)<=3.5).sort((a,b)=>distance(a,cameraState.guide)-distance(b,cameraState.guide));if(a.length){useSuite(a[0]);return true;}return false;}
 function ritualSheet(){
-  const q=night.puzzle,r=rites[q.room];box(0,0,W,H,'#070e20cb');plate(318,134,804,495,'#192537',brass,18);text(rooms[q.room].title,365,186,20,mint,'left');text(r.title,365,249,43,ivory,'left',art);text(r.clue,365,309,20,ivory,'left',family,500,700);
+  const q=night.puzzle;if(relays[q.room]){relaySheet(q);return;}
+  const r=rites[q.room];box(0,0,W,H,'#070e20cb');plate(318,134,804,495,'#192537',brass,18);text(rooms[q.room].title,365,186,20,mint,'left');text(r.title,365,249,43,ivory,'left',art);text(r.clue,365,309,20,ivory,'left',family,500,700);
   let valid=false;
   if(r.kind==='dial'){const phases=['新月','弯月','满月','残月'];text('月相刻度　'+phases[q.dial],720,394,28,brass);smallButton(382,461,197,'转动月盘',()=>q.dial=(q.dial+1)%4);valid=q.dial===1;}
-  if(r.kind==='type'){text('影版　'+(q.letters||'□□'),720,394,28,brass);for(const [i,s] of ['星','月'].entries())smallButton(370+i*109,461,95,s+' 字',()=>q.letters=(q.letters+s).slice(-2));valid=q.letters==='星月';}
-  if(r.kind==='stage'){text((q.solo?'独角幕':'合唱幕')+'　 /　'+(q.lamp?'灯亮':'灯暗'),720,394,28,brass);smallButton(360,461,135,'换幕',()=>{q.solo=!q.solo;q.lamp=false;});smallButton(509,461,135,'点独角灯',()=>q.lamp=q.solo);valid=q.solo&&q.lamp;}
   smallButton(704,461,170,'启动灵界回路',()=>{
     if(!valid){q.msg='符号没有对齐。';snd('turn');return;}
     const anchor=ritualSpots.find(s=>s.room===q.room);const caught=night.people.filter(p=>!p.dead&&distance(p,anchor)<2.55);
     if(!caught.length){q.msg='阵纹内没有影子。观察人物的位置，再选时刻。';return;}
-    checkpoint();night.actions++;for(const p of caught)kill(p,{chain:r.chain});panel=null;night.puzzle=null;night.end=1.25;night.playing=true;snd('lantern');resumeLook();
+    checkpoint();night.ritualPar=1;night.actions++;for(const p of caught)kill(p,{chain:r.chain});panel=null;night.puzzle=null;night.end=1.25;night.playing=true;snd('lantern');resumeLook();
   });smallButton(895,461,159,'关闭 · 右键',dismiss);text(q.msg||'阵纹只会收走圈内的影子。',720,563,19,mint);
 }
 function floorStaff(){return [['cafe','柯拉','糕点师'],['studio','小墨','学徒'],['diner','白露','侍者'],['theatre','罗茜','舞者']].map(([room,name,role],i)=>{

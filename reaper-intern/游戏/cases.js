@@ -18,7 +18,7 @@ const goods={
 const person=(name,role,route,pace=1.45,music=false)=>({name,role,route,pace,music});
 const levels=[
   {name:'卢米的一天',par:1,story:'从晨光里的公寓到散场后的剧院，跟随卢米度过一天。',
-    hint:'观察各室的阵纹。月相瓷盏、幽灵复写机与镜幕提词器各能单独完成名单。',
+    hint:'早餐观察杯碟的月相。公司跟随纸鹤和底片，剧院留意谁会回应返场铃。',
     items:[['cat',-8,1],['fish',-6,4],['cart',-4,1]],
     people:[person('卢米','校对员',[[4,1],[7,1]],.76),person('贝拉','花匠',[[1,-4],[6,-3]]),person('米洛','邮差',[[-3,4],[5,4]],1.75),person('杰米','剧院朋友',[[1,3],[4,4]])],targets:1},
   {name:'最后一支舞',par:2,story:'舞者挡在钟表商前面。她能听见远处的音乐。',
