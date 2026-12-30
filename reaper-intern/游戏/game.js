@@ -12,7 +12,7 @@ function cover(visible){
   mainButtons(130,617);
 }
 function inCase(){return screenMode==='play'&&night&&!night.end;}
-function wantsPlan(){return mapPinned||holding('ShiftLeft','ShiftRight');}
+function wantsPlan(){return mapPinned;}
 function smallButton(x,y,w,label,fn,enabled=true,active=false){
   const hover=enabled&&hit(x,y,w,47,fn);
   const color=active?mint:hover?ivory:enabled?brass:'#858395';
@@ -20,23 +20,24 @@ function smallButton(x,y,w,label,fn,enabled=true,active=false){
   text(label,x+w/2,y+24,19,color,'center',family,600,w-12);
 }
 const labelLayout=new Map();
-const touchDevice=navigator.maxTouchPoints>0;
+let touchDevice=matchMedia('(pointer:coarse)').matches;
 function setBook(){
-  panel=panel==='book'?null:'book';pointerAction=null;notePage=0;snd('tap');
+  panel=panel==='book'?null:'book';pointerAction=null;notePage=0;placeItem=null;if(panel)releaseLook();else resumeLook();snd('tap');
 }
 function toggleMap(){
-  mapPinned=!mapPinned;pointerAction=null;focusItem=null;snd('turn');
+  mapPinned=!mapPinned;planView=mapPinned;pointerAction=null;focusItem=null;placeItem=null;if(mapPinned)releaseLook();else resumeLook();snd('turn');
 }
 function forwardClock(){
-  speed=speed===1?4:speed===4?12:1;
+  speed=speed===3?6:speed===6?12:speed===12?1:3;
   night.playing=true;
 }
 function dayGate(){
   if(night.day!==1||night.end)return;
   if(!notes.sites.some(entry=>entry.target)||!notes.checked.length){logEvent('走近目标，再点击一件道具查验时段。',brass);return;}
-  panel='tomorrow';pointerAction=null;
+  panel='tomorrow';pointerAction=null;releaseLook();
 }
 function key(code){
+  if(code==='Space'&&!night.end){panel=null;toggleMap();return;}
   if(code==='KeyB'||code==='Tab'){setBook();return;}
   if(panel){
     if(panel==='tomorrow'&&code==='Enter')nextDay();
@@ -44,7 +45,8 @@ function key(code){
   }
   if(code==='KeyZ'){rewind();return;}
   if(night.end)return;
-  if(code==='Space')toggleTime();
+  if(code==='KeyX')toggleTime();
+  if(code==='KeyV')setCursorMode();
   if(code==='KeyT')forwardClock();
   if(code==='KeyN')dayGate();
   if(code==='KeyL')lightLantern();
@@ -52,7 +54,7 @@ function key(code){
   if(code==='KeyH'){tipOpen=!tipOpen;night.helped=true;}
   if(code==='KeyE'&&!planView){
     const o=pick({x:720,y:405})||focusItem;
-    if(o)interact(o,null);
+    if(o)inspectCard(o);
   }
   if(night.day===1){
     if(code==='BracketRight')seek(night.time+10);
@@ -84,11 +86,11 @@ function locomotion(dt){
   }
   if(a||b){
     transit=null;
-    const k=walkSpeed*dt/max(1,hypot(a,b));
+    const k=walkSpeed*(holding('ShiftLeft','ShiftRight')?sprintFactor:1)*dt/max(1,hypot(a,b));
     const angle=planView?0:cameraState.angle;
     moveGuide(k*(a*cos(angle)+b*sin(angle)),k*(a*sin(angle)-b*cos(angle)));
   }else if(transit){
-    let remaining=dt*walkSpeed;
+    let remaining=dt*walkSpeed*(holding('ShiftLeft','ShiftRight')?sprintFactor:1);
     while(remaining>0&&transit.length){
       const dest=transit[0],length=distance(g,dest);
       if(length<.0001){transit.shift();continue;}
@@ -103,7 +105,7 @@ function locomotion(dt){
   }
 }
 function update(dt){
-  if(panel)return;
+  if(panel||placeItem)return;
   if(!pointerAction)planView=wantsPlan();
   if(!night.end)locomotion(dt);
   if(night.day===1){
@@ -143,11 +145,12 @@ function pick(pos){
 function seekPointer(){seek(round((cursor.x-224)/948*dayLength));}
 function down(e){
   if(!inCase()||pointerAction||panel)return;
+  if(placeItem){const point=floorPoint(cursor);if(canPlace(placeItem,point)){const o=placeItem;placeItem=null;interact(o,point);resumeLook();}else logEvent('请选择广场里的空地，右键取消',brass);return;}
   if(night.day===2&&inside(215,676,966,47)){
     if(night.actions){logEvent('干预已开始，使用 T 加速观察后续',brass);return;}
     const t=limit(round((cursor.x-224)/948*dayLength),0,dayLength-1);
     if(t<night.time){logEvent('现世只能向后等待',brass);return;}
-    syncObservation(t);night.acc=0;night.playing=false;speed=1;logEvent(`等到了 ${timeLabel(t)}`,mint);return;
+    syncObservation(t);night.acc=0;night.playing=false;logEvent(`等到了 ${timeLabel(t)}`,mint);return;
   }
   if(night.day===1&&inside(215,676,966,47)){
     pointerAction={id:e.pointerId,timeline:true};seekPointer();return;
@@ -155,10 +158,12 @@ function down(e){
   if(cursor.y<84||cursor.y>731)return;
   if(planView){
     const p=atlasWorld(cursor);
-    if(abs(p.x)<bounds.x&&abs(p.z)<bounds.z)navigateTo(districtAt(p));
+    if(inPatrol(p.x,p.z))navigateTo(districtAt(p));
     return;
   }
   const o=e.button===0?pick(cursor):null;
+  if(looking()){if(o)inspectCard(o);return;}
+  if(!o&&e.pointerType==='mouse'&&!freeCursor)resumeLook();
   const stick=!o&&e.pointerType==='touch'&&cursor.x<360&&cursor.y>336;
   pointerAction={id:e.pointerId,start:cursor,o,moving:false,stick,vx:0,vy:0,point:null,angle:cameraState.angle,pitch:cameraState.pitch};
   tipOpen=false;
@@ -181,7 +186,7 @@ function drag(e){
         if(abs(other.z-a.point.z)<.23)a.point.z=other.z;
       }
     }
-  }else{
+  }else if(e.pointerType==='touch'){
     cameraState.angle=a.angle+dx*.0047;
     cameraState.pitch=limit(a.pitch-dy*.0039,-1.27,1.21);
   }
@@ -193,7 +198,7 @@ function up(e,type){
   if(type!=='pointerup'||!inCase()||a.timeline||a.stick)return;
   if(a.o){
     if(a.moving&&!a.point)return;
-    interact(a.o,a.point);
+    if(a.moving)interact(a.o,a.point);else inspectCard(a.o);
   }else if(!a.moving){
     focusItem=null;
     if(e.pointerType==='touch'){
@@ -311,7 +316,7 @@ function header(){
   text(night.playing?`${speed}×`:'暂停',410,46,17,mint);
   text(`${stageNo(level)}   ${levels[level].name}    /    ${districtAt(cameraState.guide).name}`,486,46,22,ivory,'left',family,600,455);
   smallButton(977,21,117,'手账  B',setBook,true,panel==='book');
-  smallButton(1106,21,132,'全图 Shift',toggleMap,true,planView);
+  smallButton(1106,21,132,'地图 空格',toggleMap,true,planView);
 }
 function timeRail(){
   box(0,673,W,137,vgrad(673,137,'#091528cb','#0b152aff','#090f1fff'));
@@ -330,7 +335,7 @@ function timeRail(){
   }
   diamond(x,697,8,ivory,coal,1.6);
   text(first?`已查验 ${notes.checked.length} 件`:`干预 ${night.actions} / ${levels[level].par} 次`,1306,701,17,ivory);
-  smallButton(25,743,156,night.playing?'停时  空格':'开始  空格',toggleTime,true,night.playing);
+  smallButton(25,743,156,night.playing?'停时  X':'开始  X',toggleTime,true,night.playing);
   smallButton(193,743,115,`${speed}×  T`,forwardClock);
   smallButton(320,743,159,first?'回看 10 分':'撤回  Z',rewind,first||historyStack.length>0);
   smallButton(491,743,128,'朝向目标 F',faceTarget);
@@ -338,7 +343,7 @@ function timeRail(){
   smallButton(749,743,118,'提示 H',()=>key('KeyH'),true,tipOpen);
   if(first)smallButton(879,743,181,'进入第二天 N',dayGate,true,notes.checked.length>0&&notes.sites.some(entry=>entry.target));
   else smallButton(879,743,181,night.light?'提灯已用':'点灯  L',lightLantern,!night.light);
-  text(touchDevice?'左侧滑动走路 · 拖空地转向':'WASD 走路  ·  拖空地转向  ·  滚轮俯仰',1242,768,16,dim,'center',family,400,340);
+  text(touchDevice?'左侧滑动走路 · 拖空地转向':'鼠标转头 · Shift 跑 · V 切换光标',1242,768,16,dim,'center',family,400,340);
 }
 function visibleResident(p){return distance(p,cameraState.guide)<=26&&sight(cameraState.guide,p);}
 function fieldHud(){
@@ -367,30 +372,27 @@ function fieldHud(){
       text(`${target.name}  ·  ${target.activity}   /   ${districtAt(target).name}`,330,118,18,ivory,'left',family,500,380);
     }
   }
-  const selected=pointerAction?.o||pick(cursor)||(focusItem&&!focusItem.spent&&withinReach(focusItem)?focusItem:null);
+  drawRegalia(me.step);
+  const selected=pointerAction?.o||placeItem||(focusItem&&!focusItem.spent&&withinReach(focusItem)?focusItem:null);
   const last=night.messages.filter(v=>clock-v.stamp<5.2).slice(0,2);
   for(let i=0;i<last.length;i++){
     const {message,color}=last[i];
-    box(23,527-i*36,27+message.length*17,32,'#0e1b2eeb',null,6);
-    text(message,37,543-i*36,17,color,'left');
+    box(231,527-i*36,27+message.length*17,32,'#0e1b2eeb',null,6);
+    text(message,244,543-i*36,17,color,'left');
   }
-  const card=first?'观察名字和手推车；停在广场收件时，车上的收件环会亮起。B 查看目击记录。':'首次干预前可点时间轴等待。留意附近行人，Z 可撤回上次干预。';
+  const card=first?'左键查验物件，右键关闭。留意推车的收件时段，按 B 查看目击记录。':'首次干预前可点时间轴等待。留意附近行人，Z 可撤回上次干预。';
   const condition=selected?(first?'查验':available(selected)?'可干预':'时段外'):'';
   const title=selected?`${goods[selected.kind].label}  ·  ${condition}    ${windowText(selected)}`:briefings[level];
   const body=tipOpen?l.hint:selected?goods[selected.kind].hint:card;
-  plate(24,577,888,83,'#0c1a2de9',selected?goods[selected.kind].color:'#af9266');
-  text(title,48,602,20,brass,'left',family,600,836);
-  text(body,48,635,18,ivory,'left',family,500,842);
+  plate(211,577,871,83,'#0c1a2de9',selected?goods[selected.kind].color:'#af9266');
+  text(title,234,602,20,brass,'left',family,600,836);
+  text(body,234,635,18,ivory,'left',family,500,842);
   if(!touchDevice){ring(720,405,5,'#fff9dec9',1.5);ellipse(720,405,1.2,1.2,ivory);}
   else if(pointerAction?.stick){
     const {start,vx,vy}=pointerAction;ellipse(start.x,start.y,62,62,'#ffffff22',mint,1.5);ellipse(start.x+vx*39,start.y+vy*39,22,22,'#ffffff93');
   }
-  const swing=.033*sin(me.step*3.6)+.045*sin(clock*1.55);
-  local(1290,568+4*sin(clock*2),()=>{
-    path('M152 -137L80 -100L26 -51L22 -19L50 -17L72 -47L151 -58Z',plum,brass,3);
-    for(let j=0;j<3;j++)box(20+j*13,-49+j*3,13,27,'#ffe4b7',rim,6,2);
-    segment(31,-23,31,1,brass,3);local(31,58,lamp,.83,.83,swing);
-  });
+  if(placeItem){plate(441,170,558,45,'#13283bef',brass);text('左键选择 '+goods[placeItem.kind].label+' 的落点  ·  右键取消',720,193,20,brass);}
+
 }
 function draw(){
   if(planView)atlas();
@@ -403,6 +405,7 @@ function draw(){
   if(panel){
     buttons=[];
     if(panel==='book')handBook();
+    if(panel==='inspect')inspectionSheet();
     if(panel==='tomorrow'){
       box(0,0,W,H,'#071021c9');plate(325,202,790,380,'#142336',brass,18);
       text('封存第一天',720,276,46,ivory,'center',art);

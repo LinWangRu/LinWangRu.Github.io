@@ -85,6 +85,7 @@ function coords(e){
 function holding(...codes){return codes.some(k=>pressed.has(k)||[...touches.values()].includes(k));}
 function switchTo(mode){
   game.cancel();screenMode=mode;age=0;buttons=[];pressed.clear();touches.clear();
+  if(mode==='play')resumeLook();else releaseLook();
   AudioDesk.pause(mode==='pause');
 }
 function start(i){
@@ -106,10 +107,13 @@ function advance(){
 }
 function pauseGame(){if(screenMode==='play')switchTo('pause');else if(screenMode==='pause')switchTo('play');}
 function boot(){
-  canvas.addEventListener('pointermove',e=>{cursor=coords(e);game.drag(e);});
+  canvas.addEventListener('pointermove',e=>{touchDevice=e.pointerType==='touch';const pt=coords(e);mouseView(e,pt);cursor=looking()?{x:720,y:405}:pt;game.drag(e);});
   canvas.addEventListener('pointerleave',()=>{cursor={x:-1,y:-1};});
   canvas.addEventListener('pointerdown',e=>{
-    e.preventDefault();canvas.setPointerCapture(e.pointerId);cursor=coords(e);
+    e.preventDefault();touchDevice=e.pointerType==='touch';
+    if(e.button===2){if(screenMode==='play')dismiss();return;}
+    if(e.button!==0)return;
+    if(!looking())canvas.setPointerCapture(e.pointerId);cursor=looking()?{x:720,y:405}:coords(e);
     const b=at(cursor);
     if(b){if(b.hold)touches.set(e.pointerId,b.hold);b.fn();}
     else game.down(e);
@@ -127,6 +131,7 @@ function boot(){
     pressed.add(e.code);
     if(e.code==='KeyZ'&&screenMode==='result'&&!outcome.stars&&historyStack.length)rewind();
     else if(e.code==='Escape'||e.code==='KeyP'){
+      if(screenMode==='play'&&(panel||mapPinned||placeItem)){dismiss();return;}
       if(screenMode==='select'||screenMode==='ending')switchTo('title');else pauseGame();
     }else if(e.code==='KeyR'&&['play','pause','result'].includes(screenMode))restartDay();
     else if(e.code==='KeyM')cycleSound();

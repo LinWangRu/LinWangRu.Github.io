@@ -47,7 +47,7 @@ for(const d of districts){
   }
 }
 function walkable(x,z){
-  if(abs(x)>bounds.x||abs(z)>bounds.z)return false;
+  if(!inPatrol(x,z))return false;
   return !districtAt({x,z}).solids.some(b=>abs(b.x-x)<b.w/2+.32&&abs(b.z-z)<b.depth/2+.32);
 }
 function sight(a,b){
@@ -64,11 +64,11 @@ function timeLabel(t){
   return `${String(floor(mins/60)).padStart(2,'0')}:${String(mins%60).padStart(2,'0')}`;
 }
 const timetables=[
-  [0,1,6,5,10,5,0],[1,6,7,2,3,2,1],[2,7,12,11,6,7,2],
-  [3,8,9,14,13,8,3],[4,9,8,13,14,9,4],[19,18,17,16,15,16,17]
+  [0,1,0,1,0,1,0],[1,6,7,2,1,2,1],[2,7,6,5,6,7,2],
+  [3,8,7,12,13,8,3],[4,9,8,13,14,9,4],[19,18,17,16,15,16,17]
 ];
 const errands=[
-  ['挑选南瓜','看早场戏','接站','翻旧书','听天文课','取包裹','回家'],
+  ['挑选南瓜','看早场戏','午市取货','剧院送花','在茶摊休息','散场领票','回家'],
   ['校准怀表','等电车','看花展','送修钟表','巡检大钟','结账','散场'],
   ['交接货物','在树下休息','给旅客送行','探望朋友','吃午餐','逛花市','回港'],
   ['值早班','寄信','送钥匙','看展','接孩子','取回执','敲晚钟'],
@@ -90,7 +90,7 @@ function trip(p,i){
     const offsets=[[-1,0],[0,1],[1,0],[0,-1]];
     for(let j=1;j<route.length;j++){
       const prev=route[j-1],col=prev.i%5,row=floor(prev.i/5);
-      const valid=offsets.filter(([dx,dz])=>col+dx>=0&&col+dx<5&&row+dz>=0&&row+dz<4);
+      const valid=offsets.filter(([dx,dz])=>col+dx>=0&&col+dx<permits[level][0]&&row+dz>=0&&row+dz<permits[level][1]);
       const [dx,dz]=valid[(i+j+level)%valid.length];route[j]=districts[(row+dz)*5+col+dx];
     }
   }
@@ -100,6 +100,11 @@ function trip(p,i){
   const start=firstVisits[level];
   const lane=-3.6+i*1.2;
   const door=atDistrict(first,east*(5+i*.75),lane);
+  if(level===0&&p.role==='邮差'){
+    add(0,atDistrict(districts[1],-4,lane),'从剧院取早班信');
+    add(17,atDistrict(first,53,lane),'到月桂路口');add(21,atDistrict(first,49,lane),'过街送信');
+    add(start-9,atDistrict(first,13,lane),'进入市集投递');
+  }else{
   add(0,door,'离开公寓');
   add(14,atDistrict(first,east*15,lane),'买早餐');
   if(start>60){
@@ -112,6 +117,7 @@ function trip(p,i){
     add(start-34,atDistrict(first,east*21,lane),'取回包裹');
   }
   add(start-17,atDistrict(first,east*8,-2+i*.68),'前往'+first.name);
+  }
   route.forEach((d,j)=>{
     const [arrive,leave]=visitHours(j);
     const offset=j===0?p.route[0]:p.target?[3.7+(i%3)*.88,0]:[-5+i*2,4.5];
@@ -158,19 +164,27 @@ function updateClockPerson(p,t){
 }
 function publicLife(){
   const crowd=[];
-  for(const d of districts){
+  for(const d of patrolDistricts()){
     for(let j=0;j<5;j++){
       const side=j%2===0?1:-1;
       const x=side*(j===2?2.4:7.24),z=side*6.6;
       const route=j<3?[[x,-38],[x,38]]:[[-38,z],[38,z]];
       const a=atDistrict(d,...route[0]),b=atDistrict(d,...route[1]);
       crowd.push({name:['旅客','店员','行人','学生','顾客'][j],role:['旅客','花匠','报童','学徒','糕点师'][j],x:a.x,z:a.z,home:d.i,
-        start:a,finish:b,pace:1.1+j*.09,phase:mod(d.i*17+j*31,152),civilian:true,target:false,walk:0,angle:0});
+        commutes:j===3||j===4,start:a,finish:b,pace:1.1+j*.09,phase:mod(d.i*17+j*31,152),civilian:true,target:false,walk:0,angle:0});
     }
   }
   return crowd;
 }
 function civilianAt(p,t){
+  const depart=firstVisits[level]+64+p.phase%13;
+  if(p.commutes&&t>depart){
+    const home=districts[p.home],dx=home.i%5+1<permits[level][0]?1:-1;
+    const from=civilianAt(p,depart),dest=atDistrict(home,dx*(blockSize+3),from.z-home.z);
+    const length=distance(from,dest),span=length/p.pace,cycle=mod(t-depart,2*span+18);
+    const f=cycle<span?cycle/span:cycle<span+9?1:max(0,1-(cycle-span-9)/span);
+    return {x:mix(from.x,dest.x,f),z:from.z,activity:f===1?'在邻区交接':f===0?'回到社区':'沿灯市步行街通勤'};
+  }
   const ft=mod(t*p.pace+p.phase,152);
   let along=(1-abs(ft/76-1))*76-38;
   const edge=abs(along),hold=edge>=35;
@@ -214,7 +228,7 @@ function propSite(o){return districts[o.home];}
 function createItems(){
   const route=routeForLevel();
   const result=[];
-  for(const d of districts){
+  for(const d of patrolDistricts()){
     const visit=route.findIndex(s=>s===d);
     const early=visit===0;
     let items=early?levels[level].items:[['cat',-8,0],['fish',-6,3.8],['cart',-4,0],['barrier',7,4.7]];

@@ -4,7 +4,7 @@ let night, historyStack, focusItem, tipOpen, planView, pointerAction, mapPinned;
 let cameraState, notes, panel, speed, selectedTime, transit, notePage;
 function item(kind,home=homeIds[level]){return night.items.find(o=>o.kind===kind&&o.home===home);}
 function initCase(){
-  createCity();
+  createCity();setPermitRails();
   notes={sites:[],observed:[],checked:[]};
   prepareDay(1);
 }
@@ -19,9 +19,9 @@ function prepareDay(day){
   night.people.push(attendant(),...publicLife());
   cameraState={angle:0,pitch:-.105,guide:{...atDistrict(d,-1.25,9),step:0}};
   historyStack=[];focusItem=null;tipOpen=false;pointerAction=null;planView=false;mapPinned=false;
-  panel=null;notePage=0;speed=1;transit=null;selectedTime=0;outcome=null;
+  placeItem=null;panel=null;notePage=0;speed=normalClock;transit=null;selectedTime=0;outcome=null;
   buildMarket();syncObservation(0);
-  logEvent(day===1?'第一天 · 点击物件查时机，跟随红名观察行程':'第二天 · 时间已停，空格开走，可提前移动到现场',day===1?mint:brass);
+  logEvent(day===1?'第一天 · 点击物件查时机，跟随红名观察行程':'第二天 · 时间已停，按 X 开走，可提前移动到现场',day===1?mint:brass);
 }
 function restartDay(){
   const day=night.day;
@@ -31,7 +31,7 @@ function nextDay(){
   if(night.day!==1||!notes.sites.some(entry=>entry.target)||!notes.checked.length){
     logEvent('先观察一名目标，再查验一件带金标的道具',brass);return;
   }
-  prepareDay(2);snd('chime');
+  prepareDay(2);resumeLook();snd('chime');
 }
 function syncObservation(t){
   night.time=limit(t,0,dayLength);
@@ -43,7 +43,7 @@ function syncObservation(t){
 function seek(t){
   if(night.day!==1)return;
   night.playing=false;night.acc=0;night.effects=[];
-  syncObservation(t);speed=1;observe();
+  syncObservation(t);observe();
 }
 function observe(){
   if(night.day!==1)return;
@@ -81,10 +81,10 @@ function rewind(){
   if(!historyStack.length)return;
   const helped=night.helped;
   const snap=historyStack.pop();night=snap.state;cameraState=snap.view;
-  night.playing=false;night.helped=helped;night.acc=0;outcome=null;speed=1;
-  motes.length=0;shakes=flare=0;focusItem=null;tipOpen=false;pointerAction=null;panel=null;transit=null;
+  night.playing=false;night.helped=helped;night.acc=0;outcome=null;speed=normalClock;
+  motes.length=0;shakes=flare=0;focusItem=null;placeItem=null;tipOpen=false;pointerAction=null;panel=null;transit=null;
   if(screenMode==='result')switchTo('play');
-  buildMarket();snd('rewind');logEvent('已撤回 · 时间暂停，空格继续',mint);
+  buildMarket();snd('rewind');logEvent('已撤回 · 时间暂停，按 X 继续',mint);
 }
 function toggleTime(){
   if(night.end||pointerAction||panel)return;
@@ -120,7 +120,7 @@ function interact(o,point){
   const moved=point&&distance(point,o)>.16;
   if(!moved&&!['spring','record','spool'].includes(o.kind))return;
   if(moved&&!canPlace(o,point)){logEvent('请放到同一块广场的空地上',redInk);return;}
-  checkpoint();night.actions++;speed=1;
+  checkpoint();night.actions++;
   if(moved){
     o.x=point.x;o.z=point.z;snd('turn');effect(o,'move',brass);
     if(o.kind==='fish'){

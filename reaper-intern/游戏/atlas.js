@@ -1,16 +1,18 @@
 'use strict';
-const mapScale=1.445;
+let mapScale=1.445,originX=0,originZ=0;
+function mapExtent(){const [cols,rows]=permits[level];mapScale=min(690/(blockSize*cols),545/(blockSize*rows));originX=-bounds.x+cols*blockSize/2;originZ=-bounds.z+rows*blockSize/2;}
 const atlasX=822,atlasY=371;
-function atlasPoint(p){return {x:atlasX+p.x*mapScale,y:atlasY+p.z*mapScale};}
-function atlasWorld(pt){return {x:(pt.x-atlasX)/mapScale,z:(pt.y-atlasY)/mapScale};}
-let mapLayer;
+function atlasPoint(p){return {x:atlasX+(p.x-originX)*mapScale,y:atlasY+(p.z-originZ)*mapScale};}
+function atlasWorld(pt){return {x:originX+(pt.x-atlasX)/mapScale,z:originZ+(pt.y-atlasY)/mapScale};}
+let mapLayer,mapLevel=-1;
 function drawGrid(){
   box(0,0,W,H,'#0c1727');
   for(let i=0;i<90;i++)segment(i*18,0,i*18,H,'#bbf4ff08');
   for(let i=0;i<45;i++)segment(0,i*18,W,i*18,'#bbf4ff08');
   const w=blockSize*mapScale;
-  box(atlasX-2.5*w-6,atlasY-2*w-6,5*w+12,4*w+12,'#625e59',brass,7);
-  for(const d of districts){
+  const [cols,rows]=permits[level],left=atlasX-cols*w/2,top=atlasY-rows*w/2;
+  box(left-6,top-6,cols*w+12,rows*w+12,'#625e59',brass,7);
+  for(const d of patrolDistricts()){
     const {x,y}=atlasPoint(d);
     box(x-w/2+7,y-w/2+7,w-14,w-14,[7,17].includes(d.i)?'#235454':'#233649','#4a6161',4);
     for(const b of d.buildings){
@@ -22,20 +24,21 @@ function drawGrid(){
     segment(x-w/2,y-w/2,x+w/2,y-w/2,'#e5c17992');
     segment(x-w/2,y-w/2,x-w/2,y+w/2,'#e5c17992');c.restore();
   }
-  for(let i=0;i<avenues.length;i++)text(avenues[i],448,atlasY+(i-2)*w,14,brass,'right');
-  for(let i=0;i<streets.length;i++)text(streets[i],atlasX+(i-2.5)*w,atlasY+2*w+18,14,brass);
+  for(let i=0;i<=rows;i++)text(avenues[i],448,top+i*w,14,brass,'right');
+  for(let i=0;i<=cols;i++)text(streets[i],left+i*w,top+rows*w+18,14,brass);
+  segment(left,top+w/2,left+cols*w,top+w/2,'#c4b58e52',2);text('灯市步行街',atlasX,top+w/2+20,14,brass);
   text('北',1276,145,25,skin.light,'center',art);
   path('M1276 165L1260 214L1276 201L1292 214Z',brass);
   text('暮钟城',1276,259,32,ivory,'center',art);
-  segment(1231,303,1324,303,mint,2);text('60 m',1277,326,16,mint);
+  segment(1277-15*mapScale,303,1277+15*mapScale,303,mint,2);text('30 m',1277,326,16,mint);
 }
 function atlas(){
-  if(!mapLayer)mapLayer=surface(W,H,drawGrid,1.3);
+  if(mapLevel!==level){mapExtent();mapLayer=surface(W,H,drawGrid,1.3);mapLevel=level;}
   c.drawImage(mapLayer,0,0,W,H);
   const me=atlasPoint(cameraState.guide);
   const route=routeForLevel();
   for(const car of traffic){
-    const p=atlasPoint(trafficAt(car,night.time));
+    const pos=trafficAt(car,night.time);if(!inPatrol(pos.x,pos.z))continue;const p=atlasPoint(pos);
     box(p.x-1.6,p.y-1.6,car.horizontal?6:3,car.horizontal?3:6,'#ffc971');
   }
   for(const o of night.items){
@@ -50,7 +53,7 @@ function atlas(){
     else ellipse(loc.x,loc.y,p.civilian?1.65:3,p.civilian?1.65:3,p.civilian?'#8ddab797':mint);
   }
   const meD=districtAt(cameraState.guide),spot=atlasPoint(meD);
-  box(spot.x-62,spot.y-62,124,124,null,mint,5,2);
+  const half=blockSize*mapScale/2-9;box(spot.x-half,spot.y-half,half*2,half*2,null,mint,5,2);
   if(transit){
     c.save();c.setLineDash([6,6]);let last=me;
     for(const node of transit){
@@ -70,9 +73,9 @@ function atlas(){
   text('白箭头  自己     红菱形  目标',48,392,18,redInk,'left');
   text('青色点  路人     橙色点  车辆',48,427,18,mint,'left');
   text('金菱形  已查验的道具',48,462,18,brass,'left');
-  text('巡城步道',48,541,25,ivory,'left',art);
-  text(`从${patrol[0].name}到${patrol.at(-1).name}`,48,580,18,dim,'left');
-  text(`${circuitLength} 米  ·  途经全部 20 个街区`,48,615,18,brass,'left');
+  text('本次巡区',48,541,25,ivory,'left',art);
+  text(level===0?'苹果市集与蔷薇剧院':'随委托逐步开放新社区',48,580,18,dim,'left');
+  text(`${patrolStreets().length} 条街  ·  ${patrolDistricts().length} 个社区`,48,615,18,brass,'left');
   const target=night.people.find(p=>p.target&&!p.dead);
   if(target){
     text('名单方位',1277,429,22,redInk);
@@ -86,6 +89,7 @@ function atlas(){
   }
 }
 function navigateTo(d){
+  if(!permitted(d)){logEvent('此社区尚未开放',brass);return;}
   const p=cameraState.guide,start=districtAt(p);
   const path=[];
   const offsetX=abs(p.x-start.x),offsetZ=abs(p.z-start.z);
@@ -96,7 +100,7 @@ function navigateTo(d){
   }else if(offsetX>offsetZ)path.push({x:p.x,z:start.z});
   else path.push({x:start.x,z:p.z});
   path.push({x:start.x,z:start.z},{x:d.x,z:start.z},{x:d.x,z:d.z});
-  transit=path;mapPinned=false;
+  transit=path;mapPinned=false;planView=false;resumeLook();
   logEvent(`步行前往${d.name} · WASD 可中断`,mint);
 }
 function handBook(){
