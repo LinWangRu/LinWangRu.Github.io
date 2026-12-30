@@ -81,13 +81,24 @@ function overlay(){
     text('Esc  继续      ·      M  调节音量',720,636,19,dim);
   }else if(screenMode==='result'){
     const o=outcome;heading(o.title);
-    if(o.stars)stars(720,305,min(o.stars,floor(age*7)+1),63);
-    else ornament(720,301,286,'#d98072');
-    text(o.detail,720,383,27,ivory,'center',family,600,690);
-    text(o.tip,720,445,22,skin.light,'center',family,400,686);
+    if(o.stars)stars(720,278,min(o.stars,floor(age*7)+1),63);
+    else ornament(720,277,286,'#d98072');
+    text(o.detail,720,337,26,ivory,'center',family,600,690);
+    const chains=new Map();
+    for(const p of night.death?[night.death]:night.people.filter(p=>p.dead)){
+      const chain=p.chain.join(' → ');
+      if(!chains.has(chain))chains.set(chain,[]);
+      chains.get(chain).push(p.name);
+    }
+    let row=411-(chains.size-1)*16;
+    for(const [chain,names] of chains){
+      text(`${chain} → ${names.join('、')}`,720,row,21,o.stars?mint:redInk,'center',family,500,680);
+      row+=34;
+    }
+    text(o.tip,720,479,19,skin.light,'center',family,400,686);
     if(age>.28){
       button(443,512,260,66,o.stars?(level===levels.length-1?'查看结局':skin.next):'再试一次',advance,true);
-      button(736,512,260,66,o.stars?'重玩本关':skin.select,()=>o.stars?start(level):switchTo('select'));
+      button(736,512,260,66,o.stars?'重玩本关':'撤回上一步',()=>o.stars?start(level):rewind());
       const hover=hit(600,604,240,50,()=>switchTo('title'));
       text('返回标题',720,630,21,hover?ivory:dim);
     }

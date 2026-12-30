@@ -63,14 +63,3 @@ function reaper(x,y,s){
     local(-167,113,()=>{segment(0,0,0,37,brass,3);local(0,93,lamp);},1,1,.13*sin(clock*2));
   },s);
 }
-function spirit(x,y,type,active){
-  local(x,y+3*sin(x+clock*3),()=>{
-    const color=type?mint:'#ffd7ac';
-    if(active)glow(0,0,78,76,type?'#4bffd7aa':'#fb4040ac');
-    path('M-28 23V-9Q-25 -34 0 -31Q26 -32 28 -6L31 27L14 19L2 30L-12 20Z',vgrad(-31,62,ivory,color,type?'#308f8d':'#b76960'),rim,3);
-    if(!type)twin(()=>path('M8 -25L23 -41L26 -9Z',color,rim,2));
-    for(const s of [-1,1])ellipse(s*10,-5,3.7,6,rim);
-    ink('M-5 6Q0 11 5 6',rim,2);if(type){ring(0,-38,11,brass,2);star(0,-38,8,brass);}
-    if(active&&type)star(0,17,11,ivory);
-  });
-}

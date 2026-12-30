@@ -1,6 +1,6 @@
 'use strict';
 const canvas = document.querySelector('canvas');
-let c = canvas.getContext('2d', {alpha:false});
+let c = canvas.getContext('2d', {alpha:true});
 const {sin,cos,PI,min,max,abs,floor,hypot,round} = Math;
 const {rng, mix, sat, smooth, TAU, mod} = AssetLab;
 const W=1440, H=810, ivory='#fff6de', dim='#c1bed0';
@@ -11,9 +11,9 @@ const snd = AudioDesk.cue;
 let screenMode='title', age=0, clock=0, level=0, outcome=null;
 let buttons=[], cursor={x:-1,y:-1}, shakes=0, flare=0;
 const pressed=new Set(), touches=new Map(), motes=[];
-const saveKey=document.title+'.campaign.v1';
+const saveKey=document.title+'.night-market.v2';
 let best=[];
-try {const saved=JSON.parse(localStorage.getItem(saveKey)); if (Array.isArray(saved)) best=saved;} catch {}
+try {const saved=JSON.parse(localStorage.getItem(saveKey)); if (Array.isArray(saved)&&saved.length<=6&&saved.every(v=>Number.isInteger(v)&&v>=1&&v<=3)) best=saved;} catch {}
 const unlocked=()=>min(levels.length-1,best.length);
 const sumStars=()=>best.reduce((a,b)=>a+b,0);
 const stageNo=i=>String(i+1).padStart(2,'0');
@@ -84,7 +84,7 @@ function coords(e){
 }
 function holding(...codes){return codes.some(k=>pressed.has(k)||[...touches.values()].includes(k));}
 function switchTo(mode){
-  screenMode=mode;age=0;buttons=[];pressed.clear();touches.clear();
+  game.cancel();screenMode=mode;age=0;buttons=[];pressed.clear();touches.clear();
   AudioDesk.pause(mode==='pause');
 }
 function start(i){
@@ -106,22 +106,26 @@ function advance(){
 }
 function pauseGame(){if(screenMode==='play')switchTo('pause');else if(screenMode==='pause')switchTo('play');}
 function boot(){
-  canvas.addEventListener('pointermove',e=>{cursor=coords(e);});
+  canvas.addEventListener('pointermove',e=>{cursor=coords(e);game.drag(e);});
   canvas.addEventListener('pointerleave',()=>{cursor={x:-1,y:-1};});
   canvas.addEventListener('pointerdown',e=>{
     e.preventDefault();canvas.setPointerCapture(e.pointerId);cursor=coords(e);
     const b=at(cursor);
     if(b){if(b.hold)touches.set(e.pointerId,b.hold);b.fn();}
+    else game.down(e);
   });
   for(const type of ['pointerup','lostpointercapture','pointercancel']) canvas.addEventListener(type,e=>{
-    touches.delete(e.pointerId);if(e.pointerType!=='mouse')cursor={x:-1,y:-1};
+    game.up(e,type);touches.delete(e.pointerId);if(e.pointerType!=='mouse')cursor={x:-1,y:-1};
   });
+  canvas.addEventListener('contextmenu',e=>e.preventDefault());
+  canvas.addEventListener('wheel',e=>{e.preventDefault();game.zoom(e.deltaY);},{passive:false});
   window.addEventListener('keydown',e=>{
     if(e.ctrlKey||e.altKey||e.metaKey)return;
     if(['Space','ArrowUp','ArrowLeft','ArrowRight','ArrowDown'].includes(e.code))e.preventDefault();
     if(e.repeat)return;
     pressed.add(e.code);
-    if(e.code==='Escape'||e.code==='KeyP'){
+    if(e.code==='KeyZ'&&screenMode==='result'&&!outcome.stars)rewind();
+    else if(e.code==='Escape'||e.code==='KeyP'){
       if(screenMode==='select'||screenMode==='ending')switchTo('title');else pauseGame();
     }else if(e.code==='KeyR'&&['play','pause','result'].includes(screenMode))start(level);
     else if(e.code==='KeyM')cycleSound();
@@ -135,10 +139,11 @@ function boot(){
   document.fonts.load('80px Art');
   let last=performance.now();
   function frame(now){
-    const dt=min(.066,max(0,(now-last)/1000));last=now;
+    const dt=min(.18,max(0,(now-last)/1000));last=now;
     if(screenMode!=='pause')clock+=dt;
     age+=dt;buttons=[];
     c.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);c.lineJoin='round';c.lineCap='round';
+    c.clearRect(0,0,W,H);
     if(screenMode==='play')game.update(dt);
     if(['title','select','ending'].includes(screenMode)){
       game.title(screenMode==='title');
@@ -152,7 +157,7 @@ function boot(){
     }
     if(!['title','play'].includes(screenMode)){buttons=[];overlay();}
     if(screenMode!=='pause')tools();
-    canvas.style.cursor=at(cursor)?'pointer':'default';
+    canvas.style.cursor=at(cursor)?'pointer':game.pointer();
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);

@@ -1,164 +1,5 @@
 'use strict';
-const skin={gold:'#d8b16e',light:'#fff1c7',dark:'#101624',panel:'#283949',stars:3,start:'领取委托',resume:'继续当班',select:'档案室',chapter:'轮班档案',next:'下一份委托',finale:'转正通知书',epilogue:['最后一缕魂火亮起时，钟楼敲响了黎明。','“实习考核合格，猫咪们一致同意你留任。”','落款处印着六枚小小的爪印。']};
-// Each pair is column, row. A slash sends an eastbound light north.
-const levels=[
-  {name:'初响',source:'03',souls:['61'],cats:['63','34'],mirrors:{33:'\\',31:'\\'},par:2,
-    guide:['点金镜切换斜面，','引导左侧魂火转弯。','让魂火抵达白色幽灵，','别碰到猫。'],hint:'先让光向上，再向右。'},
-  {name:'逆行的钟',source:'02',souls:['00'],cats:['62','21','64'],mirrors:{22:'/',24:'/',54:'\\',50:'/',41:'/'},par:4,
-    guide:['魂火沿直线前进。','碰到金镜时，','照着镜面的角度','转过一个直角。'],hint:'绕到最下方再折回顶层。'},
-  {name:'双生灯',source:'02',souls:['60','64'],cats:['62','34','10'],mirrors:{32:'\\',30:'\\',52:'/',54:'/',14:'/'},split:['32'],par:4,
-    guide:['青色双棱镜会分光，','一束直行，一束转弯。','同一次敲钟里，','要接齐所有幽灵。'],hint:'分光向上，直行光再向下。'},
-  {name:'齿轮契约',source:'04',souls:['03'],cats:['20','61','54'],mirrors:{24:'\\',21:'\\',51:'/',53:'\\',11:'/',40:'/'},linked:['24','51'],par:3,
-    guide:['带有链环的两面镜子','共用一个转轴。','转动其中一个，','另一个也会翻面。'],hint:'经过两面链镜，从右向左归来。'},
-  {name:'午夜换班',source:'03',souls:['04'],cats:['60','33','31'],mirrors:{23:'\\',20:'\\',50:'/',54:'\\',12:'/',41:'/'},bell:'22',violet:'20',par:3,
-    guide:['紫镜无法手动调整。','光穿过紫色铃铛时，','它会立刻翻面。','留意经过的先后。'],hint:'铃铛正上方的紫镜会变成 ／。'},
-  {name:'第十三声',source:'02',souls:['60','61','04'],cats:['23','62','31'],mirrors:{22:'\\',20:'\\',50:'/',51:'/',42:'/',44:'\\',33:'\\',10:'/'},split:['22','50'],linked:['20','42'],bell:'21',violet:'44',par:4,
-    guide:['最后一份委托。','分光、链镜和铃铛','将在一次钟声里运作。','三盏灯都要点亮。'],hint:'先用上路敲铃，下路才能向左。'}
-];
-const pos=id=>[513+139*Number(id[0]),187+117*Number(id[1])];
-const directions=[[1,0],[0,1],[-1,0],[0,-1]];
-let job;
-function resetChain(){
-  const l=levels[level];
-  Object.assign(job,{live:false,lit:new Set(),segments:[],flipped:false,pulses:[],tick:0,steps:0,cat:null,rest:0});
-  job.pulses.push({at:l.source,d:0});
-}
-function turn(id){
-  if(job.live)return;
-  const l=levels[level];
-  for(const key of l.linked?.includes(id)?l.linked:[id]){
-    job.mirrors[key]=job.mirrors[key]==='/'?'\\':'/';job.rotations[key]=clock;
-  }
-  job.moves++;snd('turn',Number(id[0])/5-.6);
-}
-function fireClock(){
-  if(job.live)return;
-  resetChain();job.live=true;snd('chime');
-}
-function mirrorAt(id){
-  const m=job.mirrors[id];
-  return id===levels[level].violet&&job.flipped?(m==='/'?'\\':'/'):m;
-}
-function propagate(){
-  const l=levels[level],arrivals=[];
-  job.steps++;
-  for(const p of job.pulses){
-    const [dx,dy]=directions[p.d];
-    const col=Number(p.at[0])+dx,row=Number(p.at[1])+dy;
-    const [x,y]=pos(p.at);
-    const inside=col>=0&&col<7&&row>=0&&row<5;
-    job.segments.push([x,y,x+dx*(inside?139:58),y+dy*(inside?117:54)]);
-    if(inside)arrivals.push({at:`${col}${row}`,d:p.d});
-  }
-  job.pulses=[];
-  if(arrivals.some(p=>p.at===l.bell)){
-    job.flipped=!job.flipped;snd('shift');burst(...pos(l.violet),'#e5afff');
-  }
-  const seen=new Set();
-  function next(at,d){
-    const key=at+d;
-    if(!seen.has(key))job.pulses.push({at,d});seen.add(key);
-  }
-  for(const {at,d} of arrivals){
-    const [x,y]=pos(at);
-    if(l.cats.includes(at)){
-      job.cat=at;snd('kitten');impact(x,y,'#ed7962');
-    }else if(l.souls.includes(at)){
-      job.lit.add(at);snd('saved');burst(x,y,mint,31,134,-74);
-    }else if(job.mirrors[at]){
-      if(l.split?.includes(at))next(at,d);
-      next(at,mirrorAt(at)==='/'?3-d:d^1);
-      burst(x,y,brass,9,64);snd('bend',x/W-.5);
-    }else next(at,d);
-  }
-  if(!job.pulses.length||job.cat||job.steps>=44){job.pulses=[];job.rest=.91;}
-}
-function update(dt){
-  if(!job.live)return;
-  const l=levels[level];
-  if(job.rest){
-    job.rest-=dt;
-    if(job.rest<=0){
-      const success=job.lit.size===l.souls.length&&!job.cat&&job.steps<44;
-      if(success){
-        const stars=1+Number(job.moves<=l.par)+Number(!job.help);
-        finish(stars,'委托完成',`接引 ${job.lit.size} 位幽灵  ·  转镜 ${job.moves} 次  ·  猫咪平安`,stars===3?'“这位实习生，今天也准时下班了。”':`${l.par} 次内完成且不查提示，可获三星。`);
-      }else{
-        job.live=false;job.failed=true;
-        job.reason=job.cat?'猫咪受惊了！':job.steps>=44?'魂火陷入循环':'魂火错过了幽灵';
-        snd('lose');
-      }
-    }
-    return;
-  }
-  job.tick+=dt/.253;
-  if(job.tick>=1){job.tick-=1;propagate();}
-}
-function mirror(id,x,y){
-  const l=levels[level],locked=id===l.violet,split=l.split?.includes(id),linked=l.linked?.includes(id);
-  const color=locked?'#de9cff':split?mint:brass;
-  const hover=!job.live&&!locked&&hit(x-54,y-52,108,104,()=>{if(job.failed){resetChain();job.failed=false;}turn(id);});
-  if(hover)glow(x,y,75,75,color+'7a');
-  local(x,y,()=>{
-    ellipse(0,0,43,43,'#1b2434',hover?ivory:color,2.4);
-    for(let i=0;i<12;i++)local(0,0,()=>box(-2,-39,4,6,color),1,1,i*PI/6);
-    ring(0,0,30,color+'99',1.4);
-    const anim=1-smooth((clock-(job.rotations[id]??-1))/.19);
-    local(0,0,()=>{
-      box(-48,-9,96,18,vgrad(-9,18,'#fff6df',color,'#895d56'),rim,8,2.5);
-      if(split)box(-41,-2,82,5,'#124459',null,3);
-      for(let x of [-40,40])ellipse(x,0,4,4,rim);
-    },1,1,(mirrorAt(id)==='/'?-1:1)*PI/4*(1-2*anim));
-    if(linked){
-      for(let i of [-1,1])ellipse(32+i*5,-31-i*5,6,11,'#2c1c2d','#ffb473',3,.73);
-    }
-    if(locked)star(0,-32,11,ivory);
-  });
-}
-function beam(x,y,u,v){
-  segment(x,y,u,v,'#40ffcd26',18);segment(x,y,u,v,'#42facb99',8);segment(x,y,u,v,'#e9fff8',3);
-}
-function drawBoard(){
-  const l=levels[level];tower();
-  plate(428,109,992,622,'#0e1b28f5','#af875e',25);
-  plate(436,117,976,606,null,'#907c5d7a',20);
-  for(let i=0;i<7;i++)segment(513+i*139,153,513+i*139,689,'#4656637a',1.5);
-  for(let i=0;i<5;i++)segment(476,187+i*117,1383,187+i*117,'#4656637a',1.5);
-  for(let i=0;i<7;i++)for(let j=0;j<5;j++){
-    const id=`${i}${j}`,[x,y]=pos(id);
-    diamond(x,y,4,'#997550');ring(x,y,14,'#71645143');
-    if(job.mirrors[id])mirror(id,x,y);
-    if(id===l.bell)local(x,y,()=>{
-      glow(0,0,65,65,'#c683fd6b');ellipse(0,25,9,10,brass);ring(0,-30,9,brass,3);
-      path('M-31 21Q-21 14 -21 -8Q-20 -31 0 -29Q20 -31 21 -8Q21 14 31 21Z',vgrad(-29,53,'#eed3ff','#974acf'),brass,3);star(0,-6,14,ivory);
-    },1,1,job.flipped?sin(clock*10)*.25:0);
-    if(l.cats.includes(id)||l.souls.includes(id))spirit(x,y,l.souls.includes(id),job.lit.has(id)||job.cat===id);
-  }
-  const [sx,sy]=pos(l.source);
-  local(sx,sy,lamp,.72);ink(`M${sx+36} ${sy-10}l12 10 -12 10`,mint,4);
-  for(const p of job.segments)beam(...p);
-  if(job.live)for(const p of job.pulses){
-    const [x,y]=pos(p.at),[dx,dy]=directions[p.d];
-    const u=max(455,min(1404,x+dx*139*job.tick)),v=max(132,min(708,y+dy*117*job.tick));
-    beam(x,y,u,v);glow(u,v,41,41,'#64ffdcb0');star(u,v,21,ivory);
-  }
-  plate(33,23,372,76,'#111927dc',brass);
-  text(`${stageNo(level)}   ${l.name}`,219,63,34,ivory,'center',art);
-  text(`接引   ${job.lit.size} / ${l.souls.length}`,478,61,25,mint,'left');
-  text(`转镜   ${job.moves} 次    ·    三星 ${l.par} 次内且不用提示`,1209,61,22,skin.light,'right');
-  reaper(230,298,.56);
-  plate(31,449,374,281,'#111827f7',brass);
-  text(job.failed?job.reason:job.live?'钟声响起…':'实习手册',218,490,29,job.failed?'#ff9c7d':brass,'center',art);
-  const guide=job.failed?['点镜子继续调整，','或按 R 重新布置。','观察刚才的光路，','让所有猫咪安睡。']:l.guide;
-  guide.forEach((s,i)=>text(s,218,545+i*42,23,ivory));
-  if(job.help)text(l.hint,906,768,23,mint);
-  else text('白色幽灵需要接引    ·    橙色猫咪禁止触碰',920,769,22,ivory);
-  if(!job.live){
-    button(31,746,215,52,job.failed?'再次敲钟':'敲 响 钟 楼',fireClock,true);
-    button(258,746,147,52,job.help?'重置':'提示',()=>{if(job.help)start(level);else job.help=true;});
-    const hover=hit(1261,741,150,56,()=>start(level));text('重置   R',1334,770,22,hover?mint:brass);
-  }
-}
+const redInk='#ff7e7e';
 function cover(visible){
   tower(true);reaper(1003,446,1.13);
   box(0,0,787,H,hgrad(0,787,'#0c1326fc','#121b31eb','#0b102300'));
@@ -167,14 +8,343 @@ function cover(visible){
   text('T H E    L A S T    B E L L',359,207,21,brass,'center',roman);
   text('死神的',283,318,127,ivory,'center',art);
   text('实习期',439,456,139,vgrad(379,129,'#fffacc','#8ef9dd'),'center',art);
-  text('午夜钟声将至，把迷途的灵魂送回星河。',354,558,23,skin.light);
+  text('拨弄夜市里的小物件，让意外只找上名单里的人。',363,558,22,skin.light);
   mainButtons(130,617);
 }
-const game={title:cover,update,draw:drawBoard,
-  init(){job={mirrors:{...levels[level].mirrors},rotations:{},help:false,moves:0,failed:false};resetChain();},
-  key(k){if(k==='Space'||k==='Enter')fireClock();if(k==='KeyH'&&!job.live)job.help=true;}
+function inCase(){return screenMode==='play'&&night&&!night.end;}
+function wantsPlan(){return mapPinned||holding('ShiftLeft','ShiftRight');}
+function update(dt){
+  if(!pointerAction)planView=wantsPlan();
+  const s=cameraState,guide=s.guide;
+  const dx=Number(holding('KeyD','ArrowRight'))-Number(holding('KeyA','ArrowLeft'));
+  const dz=Number(holding('KeyS','ArrowDown'))-Number(holding('KeyW','ArrowUp'));
+  if(!planView&&!pointerAction)s.angle+=dt*1.56*(Number(holding('KeyE'))-Number(holding('KeyQ')));
+  if(dx||dz){
+    const angle=planView?0:s.angle;
+    const a=dt*7.05/hypot(dx,dz);
+    guide.goalX=limit(guide.x+a*(dx*cos(angle)+dz*sin(angle)),-10.3,10.3);
+    guide.goalZ=limit(guide.z+a*(dz*cos(angle)-dx*sin(angle)),-5.5,5.5);
+  }
+  if(distance(guide,{x:guide.goalX,z:guide.goalZ})>.001){
+    walkTo(guide,{x:guide.goalX,z:guide.goalZ},7.3,dt);
+    if(!planView&&s.zoom>1.03){s.x=guide.x*.8;s.z=guide.z*.8;}
+  }
+  if(!night.playing||pointerAction?.o)return;
+  night.acc+=dt;
+  while(night.acc>=1/120&&night.playing&&screenMode==='play'){
+    simulate(1/120);night.acc-=1/120;
+  }
+}
+function key(code){
+  if(code==='Space'||code==='Enter')toggleTime();
+  if(code==='KeyZ')rewind();
+  if(code==='KeyH')hint();
+  if(code==='KeyF')resetCamera();
+  if(code==='KeyL')lightLantern();
+}
+function resetCamera(){
+  Object.assign(cameraState,{x:0,z:0,zoom:1,pitch:.78,angle:.20});
+  snd('turn');
+}
+function hint(){
+  tipOpen=!tipOpen;night.helped=true;snd('tap');
+}
+function objHeight(o){
+  if(o.kind==='bell')return o.spent?1.41:5.2;
+  return {spool:1.52,peel:.54,cart:2.17,cat:1.31,fish:.55,pumpkin:1.49,record:2.05,powder:1.37,barrier:1.04,cord:1.2,spring:.91}[o.kind];
+}
+function labelOf(o){
+  const h=planView?0:objHeight(o);
+  const p=project(o,h);return {x:p.x,y:p.y-(planView?(o.kind==='bell'?83:39):18)};
+}
+const labelLayout=new Map();
+function layoutLabels(){
+  labelLayout.clear();
+  const occupied=[{x:120,y:159,w:205,h:96+levels[level].targets*34}];
+  function place(o,anchor,w){
+    if(anchor.x<-20||anchor.x>1460||anchor.y<-55||anchor.y>770)return;
+    const x=limit(anchor.x,12+w/2,W-12-w/2),y=limit(anchor.y,107,660);
+    const offsets=[[0,0],[0,-34],[0,34],[-w,0],[w,0],[0,-68],[0,68],[-w,-34],[w,-34]];
+    for(const [dx,dy] of offsets){
+      const px=x+dx,py=y+dy;
+      if(px-w/2<0||px+w/2>W||py<88||py>665)continue;
+      if(occupied.some(r=>abs(r.x-px)<(r.w+w)/2+5&&abs(r.y-py)<(r.h+28)/2+3))continue;
+      occupied.push({x:px,y:py,w,h:28});
+      labelLayout.set(o,{x:px,y:py});
+      if(dx||dy)segment(px,py,anchor.x,anchor.y+9,'#fff1b89e',1.4);
+      return;
+    }
+    labelLayout.set(o,{x,y});
+  }
+  for(const p of night.people){
+    if(p.dead)continue;
+    const pt=project(p,planView?0:2.44);
+    place(p,{x:pt.x,y:pt.y-(planView?38:16)},(p.name.length+(p.music?2:0)+(p.target?2:0)+(inLight(p)?2:0))*17+11);
+  }
+  for(const o of night.items){
+    if(o.spent||o.kind==='cat'||o.kind==='pumpkin'||(o.kind==='spool'&&o.on))continue;
+    const moving=pointerAction?.o===o&&pointerAction.moving;
+    place(o,labelOf(moving?{...o,...pointerAction.point}:o),goods[o.kind].label.length*17+25);
+  }
+}
+function pick(pos){
+  if(!inCase())return null;
+  let best=Infinity,picked=null;
+  for(const o of night.items){
+    if(o.spent||o.kind==='pumpkin'||o.kind==='cat'||(o.kind==='spool'&&o.on))continue;
+    const label=labelLayout.get(o)||labelOf(o),center=project(o,objHeight(o)*.53);
+    const d=min(hypot(pos.x-center.x,pos.y-center.y),hypot(pos.x-label.x,pos.y-label.y)*1.15);
+    if(d<best&&d<(planView?36:44)){picked=o;best=d;}
+  }
+  return picked;
+}
+function down(e){
+  if(!inCase()||pointerAction||cursor.y>687||cursor.y<86)return;
+  const o=e.button===0?pick(cursor):null;
+  pointerAction={id:e.pointerId,o,start:cursor,point:floorPoint(cursor),moving:false,orbit:e.button===2,cam:{...cameraState}};
+  focusItem=o;tipOpen=false;
+}
+function drag(e){
+  const a=pointerAction;
+  if(!a||a.id!==e.pointerId)return;
+  const dx=cursor.x-a.start.x,dy=cursor.y-a.start.y;
+  if(!a.moving&&hypot(dx,dy)<5)return;
+  a.moving=true;
+  const s=cameraState;
+  if(a.o){
+    if(!movable(a.o)){a.moving=false;return;}
+    a.point=floorPoint(cursor);
+    for(const obj of night.items){
+      if(obj===a.o||obj.spent)continue;
+      if(abs(obj.x-a.point.x)<.17)a.point.x=obj.x;
+      if(abs(obj.z-a.point.z)<.17)a.point.z=obj.z;
+    }
+  }else if(planView){
+    const p=floorPoint(cursor);s.guide.goalX=limit(p.x,-10.3,10.3);s.guide.goalZ=limit(p.z,-5.4,5.4);
+  }else if(a.orbit){
+    s.angle=a.cam.angle-dx*.005;s.pitch=limit(a.cam.pitch+dy*.004,.44,1.36);
+  }else{
+    const h=dx*.02/s.zoom,v=dy*.027/s.zoom;
+    s.x=limit(a.cam.x-h*cos(s.angle)-v*sin(s.angle),-10,10);
+    s.z=limit(a.cam.z-v*cos(s.angle)+h*sin(s.angle),-5.6,5.6);
+  }
+}
+function up(e,type){
+  const a=pointerAction;
+  if(!a||a.id!==e.pointerId)return;
+  pointerAction=null;
+  if(type!=='pointerup'||!inCase())return;
+  if(a.o){
+    if(a.moving&&!canPlace(a.o,a.point)){snd('turn');logEvent('这里放不下，换个位置',redInk);return;}
+    interact(a.o,a.moving?a.point:null);
+  }else if(!a.moving&&!a.orbit){
+    const p=floorPoint(coords(e)),g=cameraState.guide;
+    g.goalX=limit(p.x,-10.3,10.3);g.goalZ=limit(p.z,-5.4,5.4);
+  }
+}
+function zoom(delta){
+  if(!inCase()||planView||pointerAction)return;
+  cameraState.zoom=limit(cameraState.zoom*Math.exp(-delta*.0013),.87,2.45);
+}
+function circle3(o,r,color,fill,thickness=1.8){
+  c.beginPath();
+  for(let j=0;j<=40;j++){
+    const a=TAU*j/40;
+    const p=project({x:o.x+cos(a)*r,z:o.z+sin(a)*r},.032);
+    if(j===0)c.moveTo(p.x,p.y);else c.lineTo(p.x,p.y);
+  }
+  if(fill){c.fillStyle=fill;c.fill();}
+  c.strokeStyle=color;c.lineWidth=thickness;c.stroke();
+}
+function line3(a,b,color,arrows=true){
+  const p=project(a,.081),q=project(b,.081);
+  c.save();c.setLineDash([8,7]);c.lineDashOffset=-night.time*28;
+  segment(p.x,p.y,q.x,q.y,color,2.6);c.restore();
+  if(arrows)local(q.x,q.y,()=>path('M0 0L-14 -6L-12 0L-14 6Z',color),1,1,Math.atan2(q.y-p.y,q.x-p.x));
+}
+function preview(o){
+  const target=pointerAction?.o===o&&pointerAction.moving?pointerAction.point:o;
+  if(o.kind==='bell'&&!o.spent){
+    circle3(o,bellRadius,brass+'cd','#f7a33e1c');
+    if(planView)circle3(o,.92,brass+'ad',null);
+  }
+  if(o.kind==='powder'&&!o.spent&&(o.timer||planView||o===focusItem||o===pick(cursor))){
+    circle3(target,blastRadius,o.timer?redInk:brass,o.timer?'#f7352766':'#ffcf6525');
+  }
+  if(o.kind==='record'&&o.on){
+    const pt=project(o,1.7);text('♪',pt.x+32,pt.y+sin(clock*3)*7,32,'#ffdafa');
+  }
+  if(o.kind==='cord'&&!o.spent)line3(o,item('bell'),brass,false);
+  if(o.kind==='spool'&&!o.on&&!o.spent)line3(target,{x:target.x+1.91,z:target.z},'#8fe2ff');
+  if(o.kind==='spring'){
+    const out={x:target.x,z:target.z+o.flip*1.4};line3(target,out,mint);
+  }
+  if(o.kind==='fish'&&(target!==o||item('cat').on)){
+    const cat=item('cat');line3(cat,target,brass);
+    const cart=item('cart');
+    if(cart.spent)return;
+    const d=distance(cat,target)||.001,dx=(target.x-cat.x)/d,dz=(target.z-cat.z)/d;
+    const t=(cart.x-cat.x)*dx+(cart.z-cat.z)*dz;
+    const miss=hypot(cat.x+t*dx-cart.x,cat.z+t*dz-cart.z);
+    if(miss<.96&&t>0&&t<d+.65){
+      let end={x:cart.x,z:cart.z};
+      for(let j=0;j<240;j++){
+        end.x+=dx*.1;end.z+=dz*.1;
+        if(abs(end.x)>10.55||abs(end.z)>5.68)break;
+        if(night.items.some(k=>['barrier','spring','powder','cord'].includes(k.kind)&&distance(k,end)<.81))break;
+      }
+      line3(cart,end,'#ffaf68');
+    }
+  }
+}
+function worldUi(){
+  layoutLabels();
+  const hover=pick(cursor);
+  const light=night.light;
+  const guide=cameraState.guide;
+  if(light&&light.until>night.time){
+    const remaining=light.until-night.time;
+    circle3(light,lampRadius,mint,'#56ead635',2.6);
+    circle3(light,lampRadius*remaining/lampDuration,'#adfbf990',null,1.5);
+    const pt=project(light);
+    glow(pt.x,pt.y,64,56,'#62ffdc84');
+    text(`${remaining.toFixed(1)}s`,pt.x,pt.y+26,17,mint,'center',family,700);
+  }else if(!light&&(planView||level===3||inside(838,747,125,47))){
+    c.save();c.setLineDash([4,6]);
+    circle3(guide,lampRadius,'#99ffe3bd','#56ead615');
+    c.restore();
+  }
+  if(distance(guide,{x:guide.goalX,z:guide.goalZ})>.25){
+    circle3({x:guide.goalX,z:guide.goalZ},.44,mint,'#66ffd638');
+  }
+  for(const o of night.items)preview(o);
+  if(planView){
+    night.people.forEach((p,i)=>{
+      if(!p.dead&&!inLight(p))line3(p,destination(p,i),p.target?'#ff9095':mint);
+    });
+  }
+  for(const o of night.items){
+    if(o.spent||o.kind==='pumpkin'||o.kind==='cat'||(o.kind==='spool'&&o.on))continue;
+    const chosen=o===hover||o===focusItem;
+    const moving=pointerAction?.o===o&&pointerAction.moving;
+    const pt=moving?pointerAction.point:o;
+    const style=goods[o.kind],color=moving&&!canPlace(o,pt)?redInk:style.color;
+    if(movable(o))circle3(pt,.795,color,moving?color+'49':null,chosen?3.4:1.6);
+    const loc=labelLayout.get(o);if(!loc)continue;
+    const label=o.timer?`${o.timer.toFixed(1)}s`:style.label+(o.on?' ♪':'');
+    const w=label.length*17+22;
+    box(loc.x-w/2,loc.y-14,w,28,chosen?color:'#16162bee',color,7,1.2);
+    text(label,loc.x,loc.y+1,17,chosen?coal:color,'center',family,600);
+  }
+  for(const p of night.people){
+    if(p.dead)continue;
+    const pt=labelLayout.get(p);if(!pt)continue;
+    const y=pt.y,color=p.target?'#ff606b':'#8defd6';
+    const label=(p.target?'◆ ':'')+p.name+(p.music?' ♪':'')+(inLight(p)?' Ⅱ':'');
+    const w=label.length*17+11;
+    box(pt.x-w/2,y-14,w,28,p.target?'#921d37':'#133039ee',color,14,1.6);
+    text(label,pt.x,y,17,p.target?ivory:color,'center',family,700);
+    path(`M${pt.x-6} ${y+14}l6 6 6 -6Z`,color);
+  }
+  for(const e of night.effects){
+    const t=night.time-e.at;
+    const pt=project(e,.6);
+    if(e.type==='soul'){
+      const top=project(e,1.2+t*2.89);
+      fade(1-sat((t-.84)/.7),()=>{
+        glow(top.x,top.y,64,71,e.color+'c4');
+        local(top.x,top.y,()=>{path('M-16 15V-5Q-16 -22 0 -22Q16 -22 16 -5V15L8 9L0 17L-9 9Z',ivory,e.color,2);for(let s of [-1,1])ellipse(s*6,-4,2,4,slate);});
+      });
+    }else if(t<.68){
+      fade(1-t/.68,()=>{
+        const r=e.type==='blast'?blastRadius:1.14;
+        circle3(e,r*smooth(t/.58),e.color,e.color+'35',4);
+        glow(pt.x,pt.y,r*49,r*43,e.color+'9a');
+        for(let j=0;j<28;j++){
+          const a=j*2.4;
+          star(pt.x+cos(a)*t*74*r,pt.y+sin(a)*t*64*r-69*sin(4.6*t),4+(j%3)*3,j%2?ivory:e.color);
+        }
+      });
+    }
+  }
+}
+function smallButton(x,y,w,label,fn,enabled=true,active=false){
+  const hover=enabled&&hit(x,y,w,47,fn);
+  const color=active?mint:hover?ivory:enabled?brass:'#858395';
+  box(x,y,w,47,active?'#1c484d':hover?'#44324e':'#11172aeb',color,10,1.25);
+  text(label,x+w/2,y+24,19,color,'center',family,600,w-12);
+}
+function hud(){
+  const l=levels[level],all=night.people.filter(p=>p.target);
+  const lives=night.people.filter(p=>!p.dead&&!p.target).length;
+  box(0,0,W,100,vgrad(0,100,'#0c1024f9','#0c1024b4','#10142500'));
+  plate(22,20,252,67,'#12182ff2',brass);
+  text(`${stageNo(level)}    ${l.name}`,148,55,30,skin.light,'center',art);
+  text(l.story,301,49,21,ivory,'left',family,600,665);
+  text(`${night.time.toFixed(1)} 秒`,1068,49,21,skin.light,'center',family,600);
+  smallButton(1145,24,98,'提示  H',hint,true,tipOpen);
+  const bottom=166+all.length*41;
+  plate(22,102,197,bottom-81,'#0a1129eb','#ae8a5d');
+  text('死亡名单',42,132,23,brass,'left',art);
+  all.forEach((p,i)=>{
+    const y=172+i*41;
+    diamond(45,y,6,p.dead?mint:redInk);text(p.name,60,y,21,p.dead?mint:ivory,'left',family,600);
+    text(p.dead?'已死':p.role,198,y,16,p.dead?mint:'#fdb6a6','right');
+    if(p.dead)segment(56,y,107,y,mint,2);
+  });
+  text(`路人平安   ${lives} / ${night.people.length-l.targets}`,41,bottom-3,18,night.death?redInk:mint,'left');
+  const last=night.messages.slice(0,3);
+  last.forEach(({message,color},i)=>{
+    const w=message.length*17+26;
+    const y=659-i*36;
+    fade(1-i*.18,()=>{box(27,y-16,w,32,'#10152beb',null,6);text(message,40,y,17,color,'left');});
+  });
+  if(planView){
+    text('俯视全图',1322,124,25,mint,'center',art);
+    text('虚线为行人去向',1322,154,16,ivory);
+  }
+  const selected=pointerAction?.o||pick(cursor)||(focusItem?.spent?null:focusItem);
+  const baseTip=['拖鱼盘放猫','点击留声机开关','拖香蕉皮让人滑倒','点击发条车启动','三种起因可选','三种起因可选'][level];
+  const lampTip='点击地面移动死神，按 L 点灯。圈内行人停步 3.2 秒，依然会受伤。每关一次。';
+  let details=`拖动物品布置意外  ·  红名必须死亡，绿名必须平安  ·  ${baseTip}`;
+  if(level===3&&!night.light)details=lampTip;
+  if(selected)details=goods[selected.kind].hint;
+  if(inside(838,747,125,47))details=lampTip;
+  if(tipOpen)details=l.hint;
+  box(0,687,W,123,vgrad(687,123,'#11152be8','#090e1ffd'));
+  segment(0,687,W,687,'#c69965',1.25);
+  text(details,36,716,20,tipOpen?skin.gold:ivory,'left',family,600,938);
+  text(`干预 ${night.actions} 次   ·   三星 ${l.par} 次内且不用提示`,1400,716,18,skin.light,'right');
+  smallButton(33,747,179,night.playing?'停住时间  空格':'时间流动  空格',toggleTime,true,night.playing);
+  smallButton(224,747,136,'撤回  Z',rewind,historyStack.length>0);
+  smallButton(372,747,125,'重来  R',()=>start(level));
+  smallButton(509,747,166,mapPinned?'回到街市':'全图  Shift',()=>{mapPinned=!mapPinned;snd('turn');},true,planView);
+  smallButton(687,747,137,'复位  F',resetCamera);
+  smallButton(838,747,125,night.light?'已点灯':'点灯  L',lightLantern,!night.light);
+  text('WASD 移动   ·   右拖旋转   ·   滚轮缩放   ·   左拖平移',1403,771,17,'#c6c7da','right',family,400,421);
+}
+function draw(){
+  drawMarket();
+  if(!planView){
+    for(const loc of lampPoints){
+      const pt=project(loc,2.55);
+      glow(pt.x,pt.y,64,67,'#ffad3b50');glow(pt.x,pt.y,27,29,'#ffb73571');
+    }
+    const r=rng(584);
+    for(let j=0;j<68;j++){
+      const p=project({x:mod(r()*26+clock*.32,26)-13,z:r()*14-7},mod(r()*6+clock*.2,6));
+      fade(.36+.34*sin(j+clock),()=>star(p.x,p.y,3+r()*3,'#fff3af'));
+    }
+    box(0,45,W,650,hgrad(0,W,'#0f102f72','#15122300','#15122300','#15122300','#1013316b'));
+  }
+  worldUi();
+  if(night.shake>0){
+    const dx=night.shake*13*sin(clock*128),dy=night.shake*12*cos(clock*135);
+    stage3.style.marginLeft=`${dx}px`;stage3.style.marginTop=`${dy}px`;
+  }else{stage3.style.marginLeft='';stage3.style.marginTop='';}
+  hud();
+}
+const game={init:initCase,update,key,draw,title:cover,down,up,drag,zoom,
+  cancel(){pointerAction=null;},
+  pointer(){if(!inCase())return 'default';if(pointerAction)return 'grabbing';return pick(cursor)?'grab':'crosshair';}
 };
-
-
-
-
