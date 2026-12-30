@@ -1,16 +1,5 @@
 'use strict';
 const redInk='#ff7e7e';
-function cover(visible){
-  tower(true);reaper(1003,446,1.13);
-  box(0,0,787,H,hgrad(0,787,'#0c1326fc','#121b31eb','#0b102300'));
-  if(!visible)return;
-  ornament(359,163,455);
-  text('T H E    L A S T    B E L L',359,207,21,brass,'center',roman);
-  text('死神的',283,318,127,ivory,'center',art);
-  text('实习期',439,456,139,vgrad(379,129,'#fffacc','#8ef9dd'),'center',art);
-  text('跟随名单上的人。看清他身旁还有谁。',363,558,22,skin.light);
-  mainButtons(130,617);
-}
 function inCase(){return screenMode==='play'&&night&&!night.end;}
 function wantsPlan(){return mapPinned;}
 function smallButton(x,y,w,label,fn,enabled=true,active=false){
@@ -419,7 +408,7 @@ function draw(){
     }
   }
 }
-const game={init:initCase,update,key,draw,title:cover,down,up,drag,zoom,
+const game={init:initCase,update,key,draw,title:crystalCover,down,up,drag,zoom,
   cancel(){pointerAction=null;},
   pointer(){if(!inCase()||panel)return 'default';if(pointerAction)return 'grabbing';return pick(cursor)||planView?'pointer':'crosshair';}
 };

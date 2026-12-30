@@ -182,6 +182,11 @@ function music() {
 setInterval(music, 75);
 function cue(key, pan = 0) {
   const common = {
+    crystalIn({tone,noise}) {
+      tone(790,.57,.045,{to:645,attack:.014});
+      noise(480,1.48,.108,{to:1820,attack:.58,q:.55});
+      tone(120,.84,.085,{to:55,delay:.71,attack:.18});
+    },
     tap({metal,tone}) {metal(480,.14,.042); tone(720,.19,.055,{delay:.035});},
     open({tone,noise}) {noise(540,.55,.12,{to:2100}); tone(290,.55,.1,{to:440});},
     win({tone,metal}) {
