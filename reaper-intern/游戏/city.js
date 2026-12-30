@@ -241,6 +241,7 @@ function createItems(){
     if(items.some(([k])=>k==='cart')&&!items.some(([k])=>k==='powder')){const cart=items.find(([k])=>k==='cart');items=[...items,['seal',3,cart[2]]];}
     for(const [kind,x,z] of items){
       const o={kind,...atDistrict(d,x,z),home:d.i,visits:visit<0?[1+d.i%5]:route.flatMap((v,j)=>v===d?[j]:[]),angle:0,spent:false,on:false,timer:0,flip:1,id:result.length};
+      if(kind==='cat')o.rest={x:o.x,z:o.z};
       result.push(o);
     }
   }

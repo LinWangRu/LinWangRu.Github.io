@@ -41,6 +41,11 @@ function syncObservation(t,dt=0){
     if(p.civilian){setCivilian(p,night.time);continue;}
     updateClockPerson(p,night.time);
   }
+  for(const cat of night.items){
+    if(cat.kind!=='cat'||cat.fed||cat.on)continue;
+    if(dt>0)walkTo(cat,cat.rest,1.1,dt);
+    else Object.assign(cat,cat.rest);
+  }
   solveBodies(dt);
 }
 function seek(t){
@@ -292,10 +297,11 @@ function simulate(dt){
     p.dance=!!q.music&&arrived;p.activity=q.activity;
   });
   for(const cat of night.items){
-    if(cat.kind!=='cat'||!cat.on)continue;
+    if(cat.kind!=='cat')continue;
+    if(!cat.on){if(!cat.fed)walkTo(cat,cat.rest,1.1,dt);continue;}
     const food=item('fish',cat.home),cart=item('cart',cat.home);
     const dx=food.x-cat.x,dz=food.z-cat.z;
-    if(walkTo(cat,food,4.65,dt))cat.on=false;
+    if(walkTo(cat,food,4.65,dt)){cat.on=false;cat.fed=true;}
     if(cart&&!cart.spent&&distance(cart,cat)<.96)releaseCart(cart,dx,dz,{chain:['鱼盘','黑猫']});
   }
   solveBodies(dt);
