@@ -261,8 +261,8 @@ function citizen(g,i,target){
 }
 const dynamic=group(world);
 let citizens=[],objects=[];
-function makeActor(o,i){
-  const g=group(dynamic),body=group(g);
+function makeActor(o,i,parent=dynamic){
+  const g=group(parent),body=group(g);
   if(o.name){
     body.add(template(`person-${i%6}-${o.role}-${o.target}`,part=>{citizen(part,i%6,o.target);uniform(part,o);}));
     if(o.carrier){g.wagon=group(g);g.wagon.add(template('wagon'+o.load,part=>parcelWagon(part,o)));g.aura=hoop(g.wagon,0,1.16,.76,.72,.036,'!#84ffdb');g.cargo=group(g.wagon,0,1.17,.76);}

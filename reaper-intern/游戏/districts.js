@@ -255,10 +255,9 @@ const sky=mesh(world,geometry('sky',()=>new T.SphereGeometry(168,32,16)),new T.S
 }),0,0,0);
 sky.renderOrder=-10;
 world.fog=new T.FogExp2('#807999',.012);
-function updateDistricts(){
-  const p=cameraState.guide,t=night.time;
-  const sun=sin(t/dayLength*PI),day=night.day===2;
-  sky.position.copy(camera.position);sky.material.uniforms.tone.value=day?.53+.47*sun:.09+.23*sun;
+function updateDistricts(p=cameraState.guide,t=night.time,day=night.day===2,eye=camera.position){
+  const sun=sin(t/dayLength*PI);
+  sky.position.copy(eye);sky.material.uniforms.tone.value=day?.53+.47*sun:.09+.23*sun;
   world.fog.color.set(day?'#efc799':'#8587ad');
   skyLight.intensity=day?1.74:1.49;skyLight.color.set(day?0xffe6c8:0xbbd8ff);
   sun3.position.set(9*cos(t/840*PI),4+9*sun,5);sun3.intensity=day?2.33:1.6;
