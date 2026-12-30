@@ -4,7 +4,7 @@ let night, historyStack, focusItem, tipOpen, planView, pointerAction, mapPinned;
 let cameraState, notes, panel, speed, selectedTime, transit, notePage;
 function item(kind,home=homeIds[level]){return night.items.find(o=>o.kind===kind&&o.home===home);}
 function initCase(){
-  createCity();setPermitRails();
+  dayLength=level===0?1050:840;createCity();setPermitRails();if(level===0)buildSuites();
   notes={sites:[],observed:[],checked:[]};
   prepareDay(1);
 }
@@ -13,15 +13,15 @@ function prepareDay(day){
   night={day,time:0,playing:day===1,acc:0,actions:0,helped:false,shake:0,items:createItems(),people:[],messages:[],effects:[],end:0,death:null,light:null};
   levels[level].people.forEach((person,i)=>{
     const p={...person,target:i<levels[level].targets,walk:0,angle:0,dead:false,delay:0};
-    p.journey=trip(p,i);p.x=p.journey[0].x;p.z=p.journey[0].z;
+    p.journey=residentJourney(p,i);p.x=p.journey[0].x;p.z=p.journey[0].z;
     night.people.push(p);
   });
-  night.people.push(attendant(),...publicLife());
-  cameraState={angle:0,pitch:-.105,guide:{...atDistrict(d,-1.25,9),step:0}};
+  night.people.push(attendant(),...publicLife());if(level===0)night.people.push(...floorStaff());
+  cameraState={angle:0,pitch:-.105,guide:{...(level===0?roomPoint('flat',0,3.1):atDistrict(d,-1.25,9)),step:0}};
   historyStack=[];focusItem=null;tipOpen=false;pointerAction=null;planView=false;mapPinned=false;
   placeItem=null;panel=null;notePage=0;speed=normalClock;transit=null;selectedTime=0;outcome=null;
   buildMarket();syncObservation(0);
-  logEvent(day===1?'第一天 · 点击物件查时机，跟随红名观察行程':'第二天 · 时间已停，按 X 开走，可提前移动到现场',day===1?mint:brass);
+  logEvent(day===1?(level===0?'06:00 · 卢米起床。门前按 E，空格查看管区。':'第一天 · 点击物件查时机，跟随红名观察行程'):'第二天 · 时间已停，按 X 开走，可提前移动到现场',day===1?mint:brass);
 }
 function restartDay(){
   const day=night.day;
@@ -33,12 +33,13 @@ function nextDay(){
   }
   prepareDay(2);resumeLook();snd('chime');
 }
-function syncObservation(t){
+function syncObservation(t,dt=0){
   night.time=limit(t,0,dayLength);
   for(const p of night.people){
     if(p.civilian){setCivilian(p,night.time);continue;}
     updateClockPerson(p,night.time);
   }
+  solveBodies(dt);
 }
 function seek(t){
   if(night.day!==1)return;
@@ -56,7 +57,7 @@ function observe(){
     const key=`${p.name}-${d.i}-${p.activity}`;
     if(!notes.observed.includes(key)){
       notes.observed.push(key);
-      notes.sites.push({t:night.time,name:p.name,target:p.target,place:d.name,action:p.carrier?`${p.role} · ${p.activity}`:p.activity});
+      notes.sites.push({t:night.time,name:p.name,target:p.target,place:locationName(p),action:p.carrier?`${p.role} · ${p.activity}`:p.activity});
     }
   }
 }
@@ -77,11 +78,11 @@ function checkpoint(){
   if(historyStack.length>32)historyStack.shift();
 }
 function rewind(){
-  if(night.day===1){seek(night.time-10);return;}
+  if(night.day===1&&!historyStack.length){seek(night.time-10);return;}
   if(!historyStack.length)return;
   const helped=night.helped;
   const snap=historyStack.pop();night=snap.state;cameraState=snap.view;
-  night.playing=false;night.helped=helped;night.acc=0;outcome=null;speed=normalClock;
+  night.puzzle=null;night.playing=false;night.helped=helped;night.acc=0;outcome=null;speed=normalClock;
   motes.length=0;shakes=flare=0;focusItem=null;placeItem=null;tipOpen=false;pointerAction=null;panel=null;transit=null;
   if(screenMode==='result')switchTo('play');
   buildMarket();snd('rewind');logEvent('已撤回 · 时间暂停，按 X 继续',mint);
@@ -142,7 +143,7 @@ function interact(o,point){
 function walkTo(p,dest,speed,dt){
   const len=distance(p,dest);
   if(len<.001)return true;
-  const f=min(1,speed*dt/len);
+  const f=min(1,actorRate*speed*dt/len);
   p.angle=Math.atan2(dest.x-p.x,dest.z-p.z);
   p.x+=f*(dest.x-p.x);p.z+=f*(dest.z-p.z);p.walk=(p.walk||0)+f*len*4;
   return f===1;
@@ -290,6 +291,7 @@ function simulate(dt){
     if(walkTo(cat,food,4.65,dt))cat.on=false;
     if(cart&&!cart.spent&&distance(cart,cat)<.96)releaseCart(cart,dx,dz,{chain:['鱼盘','黑猫']});
   }
+  solveBodies(dt);
   for(const o of night.items){
     if(o.spent)continue;
     if(o.kind==='pumpkin'||(o.kind==='spool'&&o.on))advanceBall(o,dt);

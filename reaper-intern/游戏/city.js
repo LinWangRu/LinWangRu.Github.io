@@ -1,7 +1,8 @@
 'use strict';
 const distance=(a,b)=>hypot(a.x-b.x,a.z-b.z);
 const limit=(value,low,high)=>max(low,min(value,high));
-const blockSize=96, walkSpeed=3.04, dayLength=840;
+const blockSize=96, walkSpeed=3.04;
+let dayLength=840;
 const bounds={x:240,z:192};
 const quarterNames=[
   '苹果市集','蔷薇剧院','风帆货栈','大钟广场','星光音乐厅',
@@ -19,6 +20,7 @@ const patrol=districts.map((_,i)=>districts[floor(i/5)*5+(floor(i/5)%2===0?i%5:4
 const circuitLength=patrol.slice(1).reduce((total,d,i)=>total+distance(d,patrol[i]),0);
 const homeIds=[0,1,2,3,4,19];
 function districtAt(p){
+  if(p.x>900){const room=roomAt(p);if(room)return districts[venues[room.building].d];}
   const col=limit(floor((p.x+bounds.x)/blockSize),0,4);
   const row=limit(floor((p.z+bounds.z)/blockSize),0,3);
   return districts[row*5+col];
@@ -47,10 +49,12 @@ for(const d of districts){
   }
 }
 function walkable(x,z){
+  const room=roomAt(cameraState.guide);if(room){const w=room.key==='lift'?2.05:7.05,d=room.key==='lift'?1.7:5.73;return abs(x-room.x)<w&&abs(z)<d;}
   if(!inPatrol(x,z))return false;
   return !districtAt({x,z}).solids.some(b=>abs(b.x-x)<b.w/2+.32&&abs(b.z-z)<b.depth/2+.32);
 }
 function sight(a,b){
+  if(a.x>900||b.x>900)return roomAt(a)===roomAt(b);
   const dx=b.x-a.x,dz=b.z-a.z;
   for(const wall of districtAt(b).buildings){
     const u=(wall.x-a.x-wall.w/2)/(dx||1e-8),v=(wall.x-a.x+wall.w/2)/(dx||1e-8);
@@ -155,8 +159,8 @@ function scheduled(p,t){
   let n=0;
   while(n<a.length-1&&a[n+1].t<=t)n++;
   const from=a[n],to=a[n+1]||from;
-  const fraction=to===from?0:sat((t-from.t)/(to.t-from.t));
-  return {x:mix(from.x,to.x,fraction),z:mix(from.z,to.z,fraction),activity:from.activity,heading:distance(from,to)>.001?Math.atan2(to.x-from.x,to.z-from.z):null};
+  const fraction=to===from||from.room!==to.room?0:sat(actorRate*(t-from.t)/(to.t-from.t));
+  return {x:mix(from.x,to.x,fraction),z:mix(from.z,to.z,fraction),activity:from.activity,heading:fraction<1&&from.room===to.room&&distance(from,to)>.001?Math.atan2(to.x-from.x,to.z-from.z):null};
 }
 function updateClockPerson(p,t){
   const q=scheduled(p,t);
@@ -171,7 +175,7 @@ function publicLife(){
       const route=j<3?[[x,-38],[x,38]]:[[-38,z],[38,z]];
       const a=atDistrict(d,...route[0]),b=atDistrict(d,...route[1]);
       crowd.push({name:['旅客','店员','行人','学生','顾客'][j],role:['旅客','花匠','报童','学徒','糕点师'][j],x:a.x,z:a.z,home:d.i,
-        commutes:j===3||j===4,start:a,finish:b,pace:1.1+j*.09,phase:mod(d.i*17+j*31,152),civilian:true,target:false,walk:0,angle:0});
+        commutes:j===3||j===4,start:a,finish:b,pace:(1.1+j*.09)*actorRate,phase:mod(d.i*17+j*31,152),civilian:true,target:false,walk:0,angle:0});
     }
   }
   return crowd;

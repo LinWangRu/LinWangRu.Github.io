@@ -277,8 +277,9 @@ function drawMarket(){
   camera.position.set(cam.x,1.68+.024*sin(cam.step*4.6),cam.z);
   camera.rotation.set(cameraState.pitch,-cameraState.angle,0,'YXZ');
   updateDistricts();
+  const here=roomAt(cam);for(const room of Object.values(rooms))if(room.g)room.g.visible=room===here;
   night.people.forEach((p,i)=>{
-    if(p.dead||distance(cam,p)>53){if(citizens[i])citizens[i].visible=false;return;}
+    if(p.dead||distance(cam,p)>53||roomAt(p)!==here){if(citizens[i])citizens[i].visible=false;return;}
     const g=citizens[i]??=makeActor(p,i);
     g.visible=true;
 
@@ -288,6 +289,7 @@ function drawMarket(){
     g.body.rotation.x=p.slip?-.63:0;
     g.body.position.y=p.dance?.17*abs(sin(night.time*8)):.054*abs(sin(p.walk));
     g.feet.forEach((leg,j)=>leg.rotation.x=.52*sin(p.walk+PI*j));
+    if(seated(p)){g.body.rotation.y=PI;g.body.position.y=.05;g.feet.forEach(leg=>leg.rotation.x=-1.08);}
   });
   objects.forEach(g=>g.visible=false);
   night.items.forEach((o,i)=>{

@@ -264,7 +264,7 @@ function updateDistricts(){
   sun3.position.set(9*cos(t/840*PI),4+9*sun,5);sun3.intensity=day?2.33:1.6;
   moon3.intensity=day?.89:1.32;
   for(const {g,d,detail} of cityChunks){
-    const dist=distance(p,d);g.visible=dist<188;detail.visible=dist<110;
+    const dist=distance(p,d);g.visible=dist<188;detail.visible=dist<110&&permitted(d);districtVeil(cityChunks[d.i]);
   }
   traffic.forEach((car,i)=>{
     const pos=trafficAt(car,t),model=vehicleModels[i];model.visible=distance(pos,p)<113;

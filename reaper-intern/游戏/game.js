@@ -8,7 +8,7 @@ function cover(visible){
   text('T H E    L A S T    B E L L',359,207,21,brass,'center',roman);
   text('死神的',283,318,127,ivory,'center',art);
   text('实习期',439,456,139,vgrad(379,129,'#fffacc','#8ef9dd'),'center',art);
-  text('第一天跟踪，第二天动手。别让名单外的人受伤。',363,558,22,skin.light);
+  text('跟随名单上的人。看清他身旁还有谁。',363,558,22,skin.light);
   mainButtons(130,617);
 }
 function inCase(){return screenMode==='play'&&night&&!night.end;}
@@ -53,6 +53,7 @@ function key(code){
   if(code==='KeyF')faceTarget();
   if(code==='KeyH'){tipOpen=!tipOpen;night.helped=true;}
   if(code==='KeyE'&&!planView){
+    if(useNearest())return;
     const o=pick({x:720,y:405})||focusItem;
     if(o)inspectCard(o);
   }
@@ -106,11 +107,13 @@ function locomotion(dt){
 }
 function update(dt){
   if(panel||placeItem)return;
+  if(cameraState.ride){const trip=cameraState.ride;trip.elapsed+=dt;if(trip.elapsed>=1.45){cameraState.ride=null;enterSuite(trip.to,trip.position);snd('chime');}return;}
+  if(night.day===1&&night.end){night.end-=dt;if(night.end<=0)resolve();return;}
   if(!pointerAction)planView=wantsPlan();
   if(!night.end)locomotion(dt);
   if(night.day===1){
     if(night.playing){
-      syncObservation(night.time+dt*speed);
+      syncObservation(night.time+dt*speed,dt*speed);
       if(night.time>=dayLength){night.playing=false;logEvent('观察结束 · 可以拖回时间，或按 N 进入第二天',brass);}
     }
     observe();return;
@@ -132,6 +135,7 @@ function pick(pos){
   if(planView||panel||!inCase())return null;
   let best=Infinity,chosen=null;
   for(const [o,pt] of labelLayout){
+    if(o.tag){if(distance(o,cameraState.guide)<=3.5&&abs(pt.x-pos.x)<pt.w/2+5&&abs(pt.y-pos.y)<22)return o;continue;}
     if(!o.kind||!withinReach(o))continue;
     const center=project(o,o.kind==='bell'?4.43:objHeight(o)*.51);
     const dist=hypot(pos.x-center.x,pos.y-center.y);
@@ -158,11 +162,12 @@ function down(e){
   if(cursor.y<84||cursor.y>731)return;
   if(planView){
     const p=atlasWorld(cursor);
-    if(inPatrol(p.x,p.z))navigateTo(districtAt(p));
+    if(roomAt(cameraState.guide))logEvent('从出口回街道后可以导航',brass);else if(inPatrol(p.x,p.z))navigateTo(districtAt(p));else logEvent('雾区属于其他辖区',brass);
     return;
   }
   const o=e.button===0?pick(cursor):null;
-  if(looking()){if(o)inspectCard(o);return;}
+  if(o?.tag){useSuite(o);return;}
+  if(looking()){if(o)inspectCard(o);else if(!o)useNearest();return;}
   if(!o&&e.pointerType==='mouse'&&!freeCursor)resumeLook();
   const stick=!o&&e.pointerType==='touch'&&cursor.x<360&&cursor.y>336;
   pointerAction={id:e.pointerId,start:cursor,o,moving:false,stick,vx:0,vy:0,point:null,angle:cameraState.angle,pitch:cameraState.pitch};
@@ -245,6 +250,7 @@ function labelPositions(){
       return;
     }
   }
+  for(const s of suiteOptions())place(s,s,1.45,(distance(s,g)<=3.5?'E · ':'')+s.label);
   for(const p of night.people)if(!p.dead&&!p.civilian)place(p,p,2.55,(p.target?'◆ ':'')+p.name+(p.carrier?' · '+(collecting(p)?'收件中':p.load):p.music?' ♪':''));
   for(const o of night.items){
     if(o.spent||o.kind==='pumpkin'||(o.kind==='spool'&&o.on))continue;
@@ -311,10 +317,10 @@ function header(){
   const first=night.day===1;
   box(0,0,W,93,vgrad(0,93,'#081522ff','#0a152de9','#0d173000'));
   plate(22,17,256,56,'#0d182cec',first?mint:brass);
-  text(first?'第一天  ·  冥界观察':'第二天  ·  现世执行',150,46,24,first?mint:brass,'center',art);
+  text(first?(level===0?'第一天  ·  见习执勤':'第一天  ·  冥界观察'):'第二天  ·  现世执行',150,46,24,first?mint:brass,'center',art);
   text(timeLabel(night.time),335,45,31,ivory,'center',roman,700);
   text(night.playing?`${speed}×`:'暂停',410,46,17,mint);
-  text(`${stageNo(level)}   ${levels[level].name}    /    ${districtAt(cameraState.guide).name}`,486,46,22,ivory,'left',family,600,455);
+  text(`${stageNo(level)}   ${levels[level].name}    /    ${locationName(cameraState.guide)}`,486,46,22,ivory,'left',family,600,455);
   smallButton(977,21,117,'手账  B',setBook,true,panel==='book');
   smallButton(1106,21,132,'地图 空格',toggleMap,true,planView);
 }
@@ -324,8 +330,8 @@ function timeRail(){
   text(first?'拖动时间回看':night.actions?'今日进度':'点击等待至…',114,701,18,first?mint:brass);
   const x=224+948*min(1,night.time/dayLength);
   segment(224,697,1172,697,'#878ba4',3);segment(224,697,x,697,first?mint:brass,4);
-  for(let j=0;j<=14;j++){
-    const u=224+j*948/14;
+  for(let j=0;j<=floor(dayLength/60);j++){
+    const u=224+j*60*948/dayLength;
     segment(u,692,u,702,ivory,1.3);
     if(j%2===0)text(timeLabel(j*60),u,717,14,dim);
   }
@@ -356,10 +362,10 @@ function fieldHud(){
   for(let i=0;i<l.targets;i++){
     const p=night.people[i],y=160+44*i;
     text((p.dead?'✓ ':'◆ ')+p.name,43,y,19,p.dead?mint:redInk,'left',family,700);
-    text(p.dead?'已死':`${first||visibleResident(p)?floor(distance(p,me))+' m  ·  ':''}${p.role}`,270,y,16,ivory,'right');
+    text(p.dead?'已死':`${roomAt(p)!==roomAt(me)?locationName(onChart(p))+' · ':first||visibleResident(p)?floor(distance(p,me))+' m · ':''}${p.role}`,270,y,16,ivory,'right');
   }
   text(first?`目击 ${notes.sites.length} 条`:'保护全部路人',42,bottom-2,16,mint,'left');
-  if(target&&(first||visibleResident(target))){
+  if(target&&roomAt(target)===roomAt(me)&&(first||visibleResident(target))){
     const a=Math.atan2(target.x-me.x,me.z-target.z)-cameraState.angle;
     const pt=labelLayout.get(target);
     if(!pt){
@@ -369,7 +375,7 @@ function fieldHud(){
       text(target.name,x,380,18,ivory);
     }else if(first){
       box(313,97,416,40,'#0b192bd9',null,8);
-      text(`${target.name}  ·  ${target.activity}   /   ${districtAt(target).name}`,330,118,18,ivory,'left',family,500,380);
+      text(`${target.name}  ·  ${target.activity}   /   ${locationName(target)}`,330,118,18,ivory,'left',family,500,380);
     }
   }
   drawRegalia(me.step);
@@ -380,7 +386,7 @@ function fieldHud(){
     box(231,527-i*36,27+message.length*17,32,'#0e1b2eeb',null,6);
     text(message,244,543-i*36,17,color,'left');
   }
-  const card=first?'左键查验物件，右键关闭。留意推车的收件时段，按 B 查看目击记录。':'首次干预前可点时间轴等待。留意附近行人，Z 可撤回上次干预。';
+  const card=level===0?'按 E 进门、乘梯或查看灵界道具。拖动时间轴观察；第一天可直接完成名单。':first?'左键查验物件，右键关闭。留意推车的收件时段，按 B 查看目击记录。':'首次干预前可点时间轴等待。留意附近行人，Z 可撤回上次干预。';
   const condition=selected?(first?'查验':available(selected)?'可干预':'时段外'):'';
   const title=selected?`${goods[selected.kind].label}  ·  ${condition}    ${windowText(selected)}`:briefings[level];
   const body=tipOpen?l.hint:selected?goods[selected.kind].hint:card;
@@ -402,10 +408,13 @@ function draw(){
     worldUi();fieldHud();
   }
   header();timeRail();
+  if(cameraState.ride){box(440,294,560,104,'#101c2fe9',brass,12);text('电梯运行中　·　'+(cameraState.ride.to==='studio'?'向上　3F':'向下　1F'),720,349,29,mint);}
+  if(level===0&&!panel&&!planView){const next=suiteOptions().filter(o=>distance(o,cameraState.guide)<=3.5).sort((a,b)=>distance(a,cameraState.guide)-distance(b,cameraState.guide))[0];if(next)smallButton(515,476,410,'E　'+next.label,()=>useSuite(next));}
   if(panel){
     buttons=[];
     if(panel==='book')handBook();
     if(panel==='inspect')inspectionSheet();
+    if(panel==='rite')ritualSheet();
     if(panel==='tomorrow'){
       box(0,0,W,H,'#071021c9');plate(325,202,790,380,'#142336',brass,18);
       text('封存第一天',720,276,46,ivory,'center',art);
